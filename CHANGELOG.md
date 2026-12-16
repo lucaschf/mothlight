@@ -1,6 +1,6 @@
 # Changelog
 
-## [Não lançado]
+## [0.8.0]
 
 - Iluminação: as lâmpadas brilham no ar da chuva, a água do canal ondula e reflete a luz (postes, lampião e o facho), e a luz dos postes no chão ficou mais quente.
 
