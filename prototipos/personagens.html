@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lampião: personagens</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#15121a}canvas{display:block;width:100%;max-width:1200px;margin:auto}</style>
+</head><body><canvas id="cv" width="1200" height="520"></canvas>
+<script src="arte.js"></script>
+<script>
+{
+const cv = document.getElementById('cv'), c = cv.getContext('2d'), R = 2;
+cv.width = 1200 * R; cv.height = 520 * R;
+const cast = [
+  ['Lume', 'a mariposa do lampião', (x, y, t) => drawMoth(c, x, y, { t, s: 3.2, blink: t % 4 < 0.12 })],
+  ['Dona Espiral', 'caracol bibliotecária', (x, y, t) => drawSnail(c, x, y, { t, s: 3, blink: t % 5 < 0.12 })],
+  ['Bergamota', 'panda-vermelho boticária', (x, y, t) => drawPanda(c, x, y, { t, s: 3.2, blink: t % 4.5 < 0.12 })],
+  ['Tique', 'morcego relojoeira', (x, y, t) => drawBat(c, x, y, { t, s: 3.2, blink: t % 3.5 < 0.12 })],
+  ['Sombra', 'some na luz', (x, y, t) => drawShade(c, x, y, { t, s: 3.2 })]
+];
+function frame(now) {
+  const t = now / 1000;
+  c.setTransform(R, 0, 0, R, 0, 0);
+  c.fillStyle = P.paper; c.fillRect(0, 0, 1200, 520);
+  cast.forEach(([n, d, f], i) => {
+    const x = 125 + i * 238;
+    f(x, 400, t);
+    c.textAlign = 'center'; c.fillStyle = P.wine; c.font = '34px "Caveat Brush"'; c.fillText(n, x, 455);
+    c.fillStyle = P.ink; c.font = '16px Nunito'; c.fillText(d, x, 480);
+  });
+  requestAnimationFrame(frame);
+}
+document.fonts.load('20px "Caveat Brush"').finally(() => requestAnimationFrame(frame));
+}
+</script></body></html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lampião: plataforma</title>
+<meta name="claude:search" content="Protótipo de jogo de plataforma 2D fofo e sombrio. Uma menina-mariposa com um lampião atravessa uma cidade alagada na chuva, pula entre telhados e tábuas, acende postes e espanta sombras com a luz enquanto o óleo do lampião acaba. Visual de ilustração com traço grosso e paleta terrosa noturna.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#15121a;color:#efe3cf;font:16px/1.5 Nunito,sans-serif;display:grid;place-items:center;overflow-x:clip}
+main{width:min(100vw,calc((100vh - 70px) * 16 / 9),1280px);padding:12px}
+.tela{position:relative;border:3px solid #1a1418;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #3d3f4c,0 20px 60px #000a}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#221e29;touch-action:none}
+p{margin:10px 4px 0;color:#b9b6ad;font-size:14px}
+kbd{font:700 13px Nunito,sans-serif;background:#2c2835;border:1px solid #575a68;border-radius:5px;padding:1px 6px;color:#efe3cf}
+#toque{position:absolute;inset:auto 0 0 0;display:none;justify-content:space-between;padding:12px;pointer-events:none}
+#toque div{display:flex;gap:10px}
+#toque button{pointer-events:auto;width:64px;height:64px;border-radius:50%;border:3px solid #1a1418;background:#e6dac2cc;color:#1a1418;font:22px "Caveat Brush",cursive;touch-action:none;user-select:none}
+#toque button.luz{background:#ffc46bdd}
+@media (pointer:coarse){#toque{display:flex}.teclado{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="tela">
+    <canvas id="cv" width="960" height="540" aria-label="Jogo Lampião, protótipo de plataforma"></canvas>
+    <div id="toque">
+      <div><button data-k="esq" aria-label="Esquerda">◀</button><button data-k="dir" aria-label="Direita">▶</button></div>
+      <div><button class="luz" data-k="luz">luz</button><button data-k="pulo">pular</button></div>
+    </div>
+  </div>
+  <p class="teclado"><kbd>←</kbd> <kbd>→</kbd> andar · <kbd>Espaço</kbd> pular (segure para ir mais alto) · <kbd>X</kbd> clarão do lampião · <kbd>R</kbd> recomeçar</p>
+  <p>Protótipo: personagens, cenário e objetos gerados com o Gemini a partir da bíblia de arte.</p>
+</main>
+<script src="arte.js"></script>
+<script>
+{
+const cv = document.getElementById('cv'), W = 960, H = 540, R = Math.min(2, window.devicePixelRatio || 1);
+cv.width = W * R; cv.height = H * R;
+const c = cv.getContext('2d');
+const dark = makeDark(W, H, R), fx = makeParticles(), rain = makeRain(160, W, H);
+const GROUND = 440, WORLD = 4300, Z = 1.3, VW = W / Z, CAMY = GROUND - 478 / Z;
+
+// ---------- fase ----------
+const grounds = [[0, 700], [820, 680], [1650, 750], [2700, 1600]];
+const crates = [[420, 400, 40, 40], [1400, 400, 40, 40], [1440, 360, 40, 80], [1790, 400, 40, 40], [2860, 400, 40, 40]];
+const planks = [[735, 405, 70], [1535, 395, 75], [2440, 390, 70], [2545, 335, 70], [2640, 390, 60]];
+// arte gerada (../art/assets/plat-*.png); medidas tiradas das imagens
+const A = '../art/assets/', IMG = {}, srcs = { fundo: 'plat-fundo.webp', lume: 'plat-lume.png', chao: 'plat-chao.png', caixote: 'plat-caixote.png', tabua: 'plat-tabua.png',
+  posteOff: 'plat-poste-apagado.png', posteOn: 'plat-poste-aceso.png', vela: 'plat-vela.png', casa1: 'plat-casa1.png', casa2: 'plat-casa2.png', casa3: 'plat-casa3.png', casa4: 'plat-casa4.png', torre: 'plat-casa5.png',
+  snail: 'espiral.png', panda: 'bergamota.png', bat: 'tique.png', sombra: 'sombra.png' };
+const loaded = Promise.all(Object.entries(srcs).map(([k, f]) => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = A + f; IMG[k] = i; })));
+const CASA = { casa1: [217, 327, .2, .16, .84], casa2: [253, 446, .112, .087, .909], casa3: [286, 414, .2, .14, .86], casa4: [276, 439, .103, .098, .895] };
+const LANT = [[.639, .493], [.605, .498], [.683, .5], [.609, .482], [.607, .535], [.649, .527], [.502, .525], [.74, .777]], LCELL = [218, 240], LANCH = 97, LH = 82;
+const POST_H = 150, PLX = 34, PLY = 102;
+// casas: centro, imagem, altura do telhado (de pé). Ao lado de cada uma, uma tábua de apoio a meia altura.
+const houses = [[1140, 'casa1', 222], [2030, 'casa2', 218], [2240, 'casa3', 224], [3205, 'casa4', 224], [3480, 'casa1', 216]].map(([cx, k, roof]) => {
+  const [w, h, top, x0, x1] = CASA[k], sc = (GROUND - roof) / (h * (1 - top)), dw = w * sc, dh = h * sc, left = cx - dw / 2;
+  return { k, left, top: GROUND - dh, dw, dh, roof, px0: left + x0 * dw, px1: left + x1 * dw };
+});
+const solids = [], oneway = [];
+for (const h of houses) planks.push([h.left - 64, 330, 66]);
+for (const [x, w] of grounds) solids.push({ x, y: GROUND, w, h: 200 });
+for (const [x, y, w, h] of crates) solids.push({ x, y, w, h, crate: 1 });
+for (const [x, y, w] of planks) oneway.push({ x, y, w, plank: 1 });
+for (const h of houses) oneway.push({ x: h.px0, y: h.roof, w: h.px1 - h.px0, roof: 1 });
+
+let posts, wax, shades, npcs, pl, cam, state, found, msg, checkpoint, T = 0;
+function reset() {
+  posts = [260, 900, 1720, 2780, 3600].map((x, i) => ({ x, lit: i === 0 }));
+  wax = [[560, 380], [760, 360], [1080, 280], [1570, 340], [1960, 250], [2200, 170], [2480, 330], [2580, 285], [2930, 360], [3150, 260], [3700, 380], [1250, 390]].map(([x, y]) => ({ x, y, on: 1 }));
+  shades = [[640, 520, 690], [1180, 1050, 1360], [2020, 1700, 2380], [2300, 2000, 2390], [2950, 2800, 3300], [3250, 3100, 3500], [3820, 3660, 3990], [1320, 1180, 1490]]
+    .map(([x, a, b]) => ({ x, y: GROUND, a, b, dir: 1, alive: 1, al: 1, t: Math.random() * 9 }));
+  npcs = [
+    { kind: 'snail', x: 1300, y: GROUND, name: 'Dona Espiral', line: 'Ah, uma luz! Parei de ler quando a última apagou. Os livros sentem medo do escuro, sabia?' },
+    { kind: 'panda', x: (houses[2].px0 + houses[2].px1) / 2, y: houses[2].roof, name: 'Bergamota', line: 'Fogo de verdade? Minhas ervas só abrem perto de uma chama. Fico te devendo um chá.' },
+    { kind: 'bat', x: (houses[4].px0 + houses[4].px1) / 2, y: houses[4].roof, name: 'Tique', line: 'Tic... tac... O relógio parou quando a cidade escureceu. Acenda a torre por mim?' }
+  ].map(n => ({ ...n, met: 0, near: 0 }));
+  pl = { x: 160, y: GROUND, vx: 0, vy: 0, face: 1, ground: 1, coyote: 0, buf: 0, oil: 100, inv: 0, flare: 0, cd: 0, walk: 0, blink: 0 };
+  cam = 0; found = 0; msg = null; checkpoint = 160;
+}
+reset(); state = 'titulo';
+window.lampiaoDebug = () => ({ pl, found, shades, npcs, houses, get state() { return state; } });
+
+// ---------- entrada ----------
+const keys = {};
+const map = { ArrowLeft: 'esq', KeyA: 'esq', ArrowRight: 'dir', KeyD: 'dir', Space: 'pulo', ArrowUp: 'pulo', KeyW: 'pulo', KeyZ: 'pulo', KeyX: 'luz', KeyJ: 'luz' };
+addEventListener('keydown', e => {
+  const k = map[e.code]; if (k) { e.preventDefault(); if (!keys[k]) press(k); keys[k] = 1; }
+  if (e.code === 'KeyR') { reset(); state = 'jogo'; }
+  if (e.code === 'Enter') press('pulo');
+});
+addEventListener('keyup', e => { const k = map[e.code]; if (k) keys[k] = 0; });
+for (const b of document.querySelectorAll('#toque button')) {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); if (!keys[k]) press(k); keys[k] = 1; });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => keys[k] = 0);
+}
+cv.addEventListener('pointerdown', () => { if (state !== 'jogo') press('pulo'); });
+function press(k) {
+  if (state === 'titulo' || state === 'fim') { if (k === 'pulo') { if (state === 'fim') reset(); state = 'jogo'; } return; }
+  if (k === 'pulo') pl.buf = 0.13;
+  if (k === 'luz' && pl.cd <= 0 && pl.oil > 6) { pl.flare = 0.55; pl.cd = 0.9; pl.oil -= 10; fx.add(pl.lx || pl.x, (pl.ly || pl.y - 40), 22, P.amber, 260, 0.6, 0); }
+}
+
+// ---------- física ----------
+const PW = 11, PH = 58;
+function collide(dt) {
+  pl.x += pl.vx * dt;
+  for (const s of solids) if (pl.x + PW > s.x && pl.x - PW < s.x + s.w && pl.y > s.y && pl.y - PH < s.y + s.h) {
+    pl.x = pl.vx > 0 ? s.x - PW : s.x + s.w + PW; pl.vx = 0;
+  }
+  pl.x = Math.max(PW, Math.min(WORLD - PW, pl.x));
+  const prevY = pl.y; pl.y += pl.vy * dt; pl.ground = 0;
+  for (const s of solids) if (pl.x + PW > s.x && pl.x - PW < s.x + s.w && pl.y > s.y && pl.y - PH < s.y + s.h) {
+    if (pl.vy > 0 && prevY <= s.y + 1) { pl.y = s.y; pl.vy = 0; pl.ground = 1; }
+    else if (pl.vy < 0) { pl.y = s.y + s.h + PH; pl.vy = 0; }
+  }
+  if (pl.vy >= 0) for (const s of oneway) if (pl.x + PW * 0.6 > s.x && pl.x - PW * 0.6 < s.x + s.w && prevY <= s.y + 1 && pl.y >= s.y) { pl.y = s.y; pl.vy = 0; pl.ground = 1; }
+}
+
+const litPost = (x, y) => posts.some(p => p.lit && Math.hypot(p.x + PLX - x, GROUND - PLY - y) < 170);
+const lightR = () => pl.oil > 0 ? 70 + pl.oil * 1.7 + (pl.flare > 0 ? 170 * (pl.flare / 0.55) : 0) : 26;
+
+function hurt(from) {
+  if (pl.inv > 0) return;
+  if (pl.oil <= 0) { respawn(); return; }
+  pl.oil = Math.max(0, pl.oil - 25); pl.inv = 1.2; pl.vx = (pl.x < from ? -1 : 1) * 300; pl.vy = -360;
+  fx.add(pl.x, pl.y - 30, 14, '#120f16', 160, 0.7);
+}
+function respawn() {
+  fx.add(pl.x, pl.y - 30, 30, '#120f16', 200, 0.9);
+  pl.x = checkpoint; pl.y = GROUND; pl.vx = pl.vy = 0; pl.oil = Math.max(pl.oil, 60); pl.inv = 1.5;
+}
+
+function update(dt) {
+  T += dt;
+  fx.step(dt);
+  if (state !== 'jogo') return;
+  const dirIn = (keys.dir ? 1 : 0) - (keys.esq ? 1 : 0);
+  const acc = pl.ground ? 2200 : 1300, top = 235;
+  if (dirIn) { pl.vx += dirIn * acc * dt; pl.face = dirIn; } else { const fr = (pl.ground ? 2600 : 600) * dt; pl.vx = Math.abs(pl.vx) < fr ? 0 : pl.vx - Math.sign(pl.vx) * fr; }
+  pl.vx = Math.max(-top, Math.min(top, pl.vx));
+  pl.coyote = pl.ground ? 0.1 : pl.coyote - dt;
+  pl.buf -= dt;
+  if (pl.buf > 0 && pl.coyote > 0) { pl.vy = -690; pl.buf = 0; pl.coyote = 0; fx.add(pl.x, pl.y, 6, P.fog, 60, 0.35, -10); }
+  if (!keys.pulo && pl.vy < -250) pl.vy = -250;
+  pl.vy = Math.min(pl.vy + 1900 * dt, 900);
+  collide(dt);
+  if (pl.ground && Math.abs(pl.vx) > 10) pl.walk += dt * Math.abs(pl.vx) / 22; else if (pl.ground) pl.walk = 0;
+  if (pl.y > H + 40) respawn();
+  pl.inv -= dt; pl.flare -= dt; pl.cd -= dt;
+  pl.blink = (T % 3.7) < 0.12;
+  // óleo
+  const nearPost = litPost(pl.x, pl.y - 40);
+  pl.oil = nearPost ? Math.min(100, pl.oil + 30 * dt) : Math.max(0, pl.oil - 1.6 * dt);
+  for (const w of wax) if (w.on && Math.hypot(w.x - pl.x, w.y - (pl.y - 30)) < 32) { w.on = 0; pl.oil = Math.min(100, pl.oil + 22); fx.add(w.x, w.y, 12, P.amber, 120, 0.5); }
+  for (const p of posts) if (!p.lit && Math.abs(p.x - pl.x) < 26 && pl.y > GROUND - 100) { p.lit = 1; checkpoint = p.x; fx.add(p.x + PLX, GROUND - PLY, 30, P.amber, 200, 0.8); }
+  // sombras
+  const r = lightR();
+  for (const s of shades) {
+    if (!s.alive) continue;
+    s.t += dt;
+    const dx = pl.x - s.x, dist = Math.hypot(dx, (pl.y - 30) - (s.y - 20));
+    if (litPost(s.x, s.y - 20)) { s.al -= dt * 0.8; if (s.al <= 0) { s.alive = 0; fx.add(s.x, s.y - 20, 20, '#120f16', 120, 1); } continue; }
+    if (pl.flare > 0 && dist < r * 0.75) { s.alive = 0; fx.add(s.x, s.y - 20, 26, '#120f16', 220, 1); fx.add(s.x, s.y - 20, 10, P.amber, 160, 0.5); continue; }
+    s.al = Math.min(1, s.al + dt);
+    const shy = dist < r * 0.42 && pl.oil > 0;
+    if (dist < 280 && !nearPost) {
+      const sp = shy ? -55 : (pl.oil > 0 ? 75 : 110);
+      s.x += Math.sign(dx) * sp * dt; s.dir = Math.sign(dx) || 1;
+    } else {
+      s.x += s.dir * 38 * dt; if (s.x < s.a) s.dir = 1; if (s.x > s.b) s.dir = -1;
+    }
+    s.x = Math.max(s.a - 60, Math.min(s.b + 60, s.x));
+    if (dist < 28) hurt(s.x);
+  }
+  // moradoras
+  msg = null;
+  for (const n of npcs) {
+    n.near = Math.abs(n.x - pl.x) < 80 && Math.abs(n.y - pl.y) < 60;
+    if (n.near) { if (!n.met) { n.met = 1; found++; fx.add(n.x, n.y - 50, 24, P.amber, 140, 0.9); } msg = n; }
+  }
+  if (pl.x > 4020) state = 'fim';
+  cam += (Math.max(0, Math.min(WORLD - VW, pl.x - VW * 0.4)) - cam) * Math.min(1, dt * 6);
+}
+
+// ---------- cenário ----------
+function drawSky() {
+  c.fillStyle = '#1c1a26'; c.fillRect(0, 0, W, H);
+  const f = IMG.fundo, fw = f.width * H / f.height, o = -((cam * 0.18) % fw);
+  for (let x = o; x < W; x += fw) c.drawImage(f, x, -20, fw, H);
+}
+function spr(im, x, y, h, flip, a) {
+  if (!im.width) return; const w = im.width * h / im.height;
+  c.save(); if (a !== undefined) c.globalAlpha = a; c.translate(x, y); if (flip) c.scale(-1, 1); c.drawImage(im, -w / 2, -h, w, h); c.restore();
+}
+function drawLume() {
+  const f = pl.flare > 0 ? 7 : !pl.ground ? (pl.vy < 0 ? 5 : 6) : Math.abs(pl.vx) > 10 ? Math.floor(pl.walk) % 4 : 4;
+  const [cw, ch] = LCELL, k = LH / ch, w = cw * k;
+  c.save(); c.translate(pl.x, pl.y + 3); c.scale(pl.face, 1);
+  c.drawImage(IMG.lume, (f % 4) * cw, Math.floor(f / 4) * ch, cw, ch, -LANCH * k, -LH, w, LH);
+  c.restore();
+  const [lx, ly] = LANT[f];
+  pl.lx = pl.x + pl.face * (lx * ch - LANCH) * k; pl.ly = pl.y + 3 - ly * LH;
+}
+function drawWorld() {
+  c.save(); c.scale(Z, Z); c.translate(-cam, -CAMY);
+  // água
+  c.fillStyle = P.water; c.fillRect(cam, GROUND + 26, VW, 200);
+  c.strokeStyle = 'rgba(185,182,173,.25)'; c.lineWidth = 2;
+  for (let i = 0; i < 10; i++) { const y = GROUND + 36 + i * 7, o = cam - (cam % 60) + (T * 20 * (i % 2 ? 1 : -1)) % 60 - 60; c.beginPath(); for (let x = o; x < cam + VW + 60; x += 60) { c.moveTo(x, y); c.lineTo(x + 26, y); } c.stroke(); }
+  for (const h of houses) if (h.left - cam < VW + 50 && h.left + h.dw - cam > -50) c.drawImage(IMG[h.k], h.left, h.top, h.dw, h.dh);
+  { const t = IMG.torre, th = 440, tw = t.width * th / t.height; c.drawImage(t, 4000 - tw / 2, GROUND - th + 4, tw, th); }
+  for (const { x, y, w, h } of solids) {
+    if (x - cam > VW + 10 || x + w - cam < -10) continue;
+    if (h === 200) {
+      c.save(); c.beginPath(); c.rect(x, y - 8, w, h + 8); c.clip();
+      c.fillStyle = '#26222c'; c.fillRect(x, y + 40, w, h);
+      const ch = IMG.chao, th = 62, tw = ch.width * th / ch.height;
+      for (let tx = x - 20; tx < x + w; tx += tw - 2) c.drawImage(ch, tx, y - 8, tw, th);
+      c.restore();
+    } else for (let yy = y; yy < y + h - 1; yy += w) c.drawImage(IMG.caixote, x - 2, yy - 2, w + 4, w + 4);
+  }
+  for (const s of oneway) if (s.plank) c.drawImage(IMG.tabua, s.x - 8, s.y - 6, s.w + 16, GROUND + 40 - s.y);
+  for (const p of posts) { const im = p.lit ? IMG.posteOn : IMG.posteOff, w = im.width * POST_H / im.height, pole = p.lit ? .169 : .184; c.drawImage(im, p.x - pole * w, GROUND - POST_H + 4, w, POST_H); }
+  for (const w of wax) if (w.on) spr(IMG.vela, w.x, w.y + 12 + Math.sin(T * 3 + w.x) * 2, 26);
+  for (const n of npcs) {
+    spr(IMG[n.kind], n.x, n.y + 3, n.kind === 'snail' ? 64 : 78, pl.x < n.x);
+    if (!n.met) { c.font = '26px "Caveat Brush"'; c.fillStyle = P.cream; c.fillText('?', n.x - 5, n.y - 88 + Math.sin(T * 3) * 3); }
+  }
+  for (const s of shades) if (s.alive) spr(IMG.sombra, s.x, s.y + 4 + Math.sin(s.t * 3) * 2, 66, pl.x < s.x, s.al);
+  if (!(pl.inv > 0 && (T * 14 | 0) % 2)) drawLume();
+  fx.draw(c);
+  c.restore();
+}
+
+function lights() {
+  const L = [], sc = l => ({ x: (l.x - cam) * Z, y: (l.y - CAMY) * Z, r: l.r * Z, i: l.i });
+  if (pl.lx !== undefined) L.push({ x: pl.lx, y: pl.ly, r: lightR(), i: pl.oil > 0 ? 1 : 0.5 });
+  for (const p of posts) if (p.lit) L.push({ x: p.x + PLX, y: GROUND - PLY, r: 170, i: 0.95 });
+  for (const n of npcs) if (n.met) L.push({ x: n.x, y: n.y - 40, r: 80, i: 0.6 });
+  if (state === 'fim' && found === 3) L.push({ x: 4000, y: GROUND - 440 * 0.611, r: 420, i: 1 });
+  return L.map(sc);
+}
+
+function hud() {
+  drawOil(c, 26, 30, pl.oil, T);
+  c.font = '26px "Caveat Brush"'; c.fillStyle = P.cream; c.textAlign = 'right';
+  c.fillText(`moradoras ${found}/3`, W - 24, 42); c.textAlign = 'left';
+  if (msg) drawSpeech(c, Math.max(170, Math.min(W - 170, (msg.x - cam) * Z)), Math.max(130, (msg.y - 92 - CAMY) * Z), msg.name, msg.line, 320);
+}
+function panel(title, lines) {
+  c.fillStyle = 'rgba(12,9,18,.55)'; c.fillRect(0, 0, W, H);
+  c.textAlign = 'center'; c.fillStyle = P.cream; c.font = '86px "Caveat Brush"'; c.fillText(title, W / 2, 200);
+  c.font = '20px Nunito'; lines.forEach((l, i) => { c.fillStyle = i === lines.length - 1 ? P.amber : P.fog; c.fillText(l, W / 2, 250 + i * 30); });
+  c.textAlign = 'left';
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+  update(dt);
+  c.setTransform(R, 0, 0, R, 0, 0);
+  drawSky(); drawWorld();
+  dark.draw(c, lights(), state === 'fim' && found === 3 ? 0.3 : 0.7);
+  drawRain(c, rain, dt, W, H);
+  if (state === 'jogo') hud();
+  else if (state === 'titulo') panel('Lampião', ['A cidade afundou na chuva e as luzes se apagaram.', 'Acenda os postes, encontre as moradoras e chegue à torre.', 'Espaço ou toque para começar']);
+  else panel(found === 3 ? 'A torre acendeu' : 'A torre segue fria', [found === 3 ? 'As três moradoras voltaram para a luz.' : `Você encontrou ${found} de 3 moradoras.`, 'Fim do protótipo de plataforma.', 'Espaço ou toque para jogar de novo']);
+  requestAnimationFrame(frame);
+}
+Promise.all([loaded, document.fonts.load('20px "Caveat Brush"').catch(() => {})]).then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>

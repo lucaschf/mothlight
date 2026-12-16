@@ -1,0 +1,1779 @@
+[gd_scene load_steps=105 format=3]
+
+[ext_resource type="Script" path="res://scripts/praca.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/lume.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/sombra.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/gancho.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/luzes_fixas.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/parallax.gd" id="7"]
+[ext_resource type="Texture2D" path="res://assets/pecas/telhado-3.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/pecas/telhado-2.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/pecas/telhado-1.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/pecas/telhado-6.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/pecas/telhado-5.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/pecas/telhado-4.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/pecas/chao-paralelepipedo.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/pecas/beco-escuro.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/pecas/chao-agua.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/pecas/beira-canal.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/pecas/beira-sul.png" id="18"]
+[ext_resource type="Texture2D" path="res://assets/pecas/rodape.png" id="19"]
+[ext_resource type="Texture2D" path="res://assets/pecas/grama-mancha-1.png" id="20"]
+[ext_resource type="Texture2D" path="res://assets/pecas/grama-mancha-2.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/pecas/musgo-mancha-1.png" id="22"]
+[ext_resource type="Texture2D" path="res://assets/pecas/musgo-mancha-2.png" id="23"]
+[ext_resource type="Texture2D" path="res://assets/pecas/musgo-mancha-3.png" id="24"]
+[ext_resource type="Texture2D" path="res://assets/pecas/parede-lateral.png" id="25"]
+[ext_resource type="Texture2D" path="res://assets/pecas/ponte.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/pecas/poca-1.png" id="27"]
+[ext_resource type="Texture2D" path="res://assets/pecas/poca-2.png" id="28"]
+[ext_resource type="Texture2D" path="res://assets/pecas/poca-3.png" id="29"]
+[ext_resource type="Texture2D" path="res://assets/pecas/poca-4.png" id="30"]
+[ext_resource type="Texture2D" path="res://assets/pecas/folhas.png" id="31"]
+[ext_resource type="Texture2D" path="res://assets/pecas/pedras.png" id="32"]
+[ext_resource type="Texture2D" path="res://assets/pecas/cogumelos.png" id="33"]
+[ext_resource type="Texture2D" path="res://assets/pecas/tabua.png" id="34"]
+[ext_resource type="Texture2D" path="res://assets/pecas/sujeira.png" id="35"]
+[ext_resource type="Script" path="res://scripts/capitulo.gd" id="36"]
+[ext_resource type="Texture2D" path="res://assets/pecas/casa-pedra.png" id="37"]
+[ext_resource type="Texture2D" path="res://assets/pecas/biblioteca.png" id="38"]
+[ext_resource type="Texture2D" path="res://assets/pecas/casa-azul-teste.png" id="39"]
+[ext_resource type="Texture2D" path="res://assets/pecas/botica.png" id="40"]
+[ext_resource type="Texture2D" path="res://assets/pecas/casa-enxaimel.png" id="41"]
+[ext_resource type="Texture2D" path="res://assets/pecas/fonte.png" id="42"]
+[ext_resource type="Texture2D" path="res://assets/pecas/torre.png" id="43"]
+[ext_resource type="Texture2D" path="res://assets/pecas/poste-aceso.png" id="44"]
+[ext_resource type="Texture2D" path="res://assets/pecas/poste-apagado.png" id="45"]
+[ext_resource type="Texture2D" path="res://assets/pecas/barril.png" id="46"]
+[ext_resource type="Texture2D" path="res://assets/pecas/caixotes.png" id="47"]
+[ext_resource type="Texture2D" path="res://assets/pecas/carrinho.png" id="48"]
+[ext_resource type="Texture2D" path="res://assets/pecas/vasos.png" id="49"]
+[ext_resource type="Texture2D" path="res://assets/pecas/banco.png" id="50"]
+[ext_resource type="Texture2D" path="res://assets/pecas/mato-1.png" id="51"]
+[ext_resource type="Texture2D" path="res://assets/pecas/mato-2.png" id="52"]
+[ext_resource type="Texture2D" path="res://assets/pecas/mato-3.png" id="53"]
+[ext_resource type="Texture2D" path="res://assets/pecas/mato-4.png" id="54"]
+[ext_resource type="Texture2D" path="res://assets/pecas/espiral.png" id="55"]
+[ext_resource type="Texture2D" path="res://assets/pecas/bergamota.png" id="56"]
+[ext_resource type="Texture2D" path="res://assets/pecas/tique.png" id="57"]
+[ext_resource type="Texture2D" path="res://assets/pecas/sombra-grudenta.png" id="58"]
+[ext_resource type="Texture2D" path="res://assets/pecas/sombra-contato.png" id="59"]
+
+[sub_resource type="RectangleShape2D" id="s0"]
+size = Vector2(20, 232)
+
+[sub_resource type="RectangleShape2D" id="s1"]
+size = Vector2(20, 232)
+
+[sub_resource type="RectangleShape2D" id="s2"]
+size = Vector2(20, 232)
+
+[sub_resource type="RectangleShape2D" id="s3"]
+size = Vector2(20, 232)
+
+[sub_resource type="RectangleShape2D" id="s4"]
+size = Vector2(2400, 704)
+
+[sub_resource type="RectangleShape2D" id="s5"]
+size = Vector2(290.21, 150)
+
+[sub_resource type="RectangleShape2D" id="s6"]
+size = Vector2(229.91, 70)
+
+[sub_resource type="RectangleShape2D" id="s7"]
+size = Vector2(34.048, 14)
+
+[sub_resource type="RectangleShape2D" id="s8"]
+size = Vector2(34.048, 14)
+
+[sub_resource type="RectangleShape2D" id="s9"]
+size = Vector2(33.344, 14)
+
+[sub_resource type="RectangleShape2D" id="s10"]
+size = Vector2(34.048, 14)
+
+[sub_resource type="RectangleShape2D" id="s11"]
+size = Vector2(33.344, 14)
+
+[sub_resource type="RectangleShape2D" id="s12"]
+size = Vector2(46.158, 22)
+
+[sub_resource type="RectangleShape2D" id="s13"]
+size = Vector2(60.144, 22)
+
+[sub_resource type="RectangleShape2D" id="s14"]
+size = Vector2(94.416, 22)
+
+[sub_resource type="RectangleShape2D" id="s15"]
+size = Vector2(69.098, 22)
+
+[sub_resource type="RectangleShape2D" id="s16"]
+size = Vector2(98.683, 22)
+
+[sub_resource type="RectangleShape2D" id="s17"]
+size = Vector2(98.683, 22)
+
+[sub_resource type="RectangleShape2D" id="s18"]
+size = Vector2(46.158, 22)
+
+[sub_resource type="RectangleShape2D" id="s19"]
+size = Vector2(60.144, 22)
+
+[sub_resource type="RectangleShape2D" id="s20"]
+size = Vector2(2500, 50)
+
+[sub_resource type="RectangleShape2D" id="s21"]
+size = Vector2(2500, 50)
+
+[sub_resource type="RectangleShape2D" id="s22"]
+size = Vector2(50, 2000)
+
+[sub_resource type="RectangleShape2D" id="s23"]
+size = Vector2(50, 2000)
+
+[sub_resource type="RectangleShape2D" id="s24"]
+size = Vector2(500, 227)
+
+[sub_resource type="RectangleShape2D" id="s25"]
+size = Vector2(1058.2, 227)
+
+[sub_resource type="RectangleShape2D" id="s26"]
+size = Vector2(558.17, 227)
+
+[sub_resource type="OccluderPolygon2D" id="s27"]
+polygon = PackedVector2Array(1324.7, 1582.0, 1320.4, 1596.3, 1308.0, 1609.6, 1288.1, 1621.1, 1262.3, 1629.8, 1232.3, 1635.4, 1200.0, 1637.2, 1167.7, 1635.4, 1137.7, 1629.8, 1111.9, 1621.1, 1092.0, 1609.6, 1079.6, 1596.3, 1075.3, 1582.0, 1079.6, 1567.7, 1092.0, 1554.4, 1111.9, 1542.9, 1137.7, 1534.2, 1167.7, 1528.6, 1200.0, 1526.8, 1232.3, 1528.6, 1262.3, 1534.2, 1288.1, 1542.9, 1308.0, 1554.4, 1320.4, 1567.7)
+
+[sub_resource type="OccluderPolygon2D" id="s28"]
+polygon = PackedVector2Array(2266.2, 1897.0, 2262.7, 1903.6, 2252.6, 1909.8, 2236.5, 1915.0, 2215.6, 1919.1, 2191.1, 1921.6, 2164.9, 1922.5, 2138.8, 1921.6, 2114.3, 1919.1, 2093.4, 1915.0, 2077.3, 1909.8, 2067.2, 1903.6, 2063.7, 1897.0, 2067.2, 1890.4, 2077.3, 1884.2, 2093.4, 1879.0, 2114.3, 1874.9, 2138.8, 1872.4, 2164.9, 1871.5, 2191.1, 1872.4, 2215.6, 1874.9, 2236.5, 1879.0, 2252.6, 1884.2, 2262.7, 1890.4)
+
+[sub_resource type="OccluderPolygon2D" id="s29"]
+polygon = PackedVector2Array(834.1, 1551.0, 833.7, 1552.3, 832.5, 1553.5, 830.7, 1554.6, 828.3, 1555.4, 825.5, 1555.9, 822.6, 1556.1, 819.6, 1555.9, 816.8, 1555.4, 814.4, 1554.6, 812.6, 1553.5, 811.5, 1552.3, 811.1, 1551.0, 811.5, 1549.7, 812.6, 1548.5, 814.4, 1547.4, 816.8, 1546.6, 819.6, 1546.1, 822.6, 1545.9, 825.5, 1546.1, 828.3, 1546.6, 830.7, 1547.4, 832.5, 1548.5, 833.7, 1549.7)
+
+[sub_resource type="OccluderPolygon2D" id="s30"]
+polygon = PackedVector2Array(1634.1, 1891.0, 1633.7, 1892.3, 1632.5, 1893.5, 1630.7, 1894.6, 1628.3, 1895.4, 1625.5, 1895.9, 1622.6, 1896.1, 1619.6, 1895.9, 1616.8, 1895.4, 1614.4, 1894.6, 1612.6, 1893.5, 1611.5, 1892.3, 1611.1, 1891.0, 1611.5, 1889.7, 1612.6, 1888.5, 1614.4, 1887.4, 1616.8, 1886.6, 1619.6, 1886.1, 1622.6, 1885.9, 1625.5, 1886.1, 1628.3, 1886.6, 1630.7, 1887.4, 1632.5, 1888.5, 1633.7, 1889.7)
+
+[sub_resource type="OccluderPolygon2D" id="s31"]
+polygon = PackedVector2Array(392.9, 1931.0, 392.6, 1932.3, 391.4, 1933.5, 389.6, 1934.6, 387.3, 1935.4, 384.6, 1935.9, 381.7, 1936.1, 378.8, 1935.9, 376.1, 1935.4, 373.7, 1934.6, 371.9, 1933.5, 370.8, 1932.3, 370.4, 1931.0, 370.8, 1929.7, 371.9, 1928.5, 373.7, 1927.4, 376.1, 1926.6, 378.8, 1926.1, 381.7, 1925.9, 384.6, 1926.1, 387.3, 1926.6, 389.6, 1927.4, 391.4, 1928.5, 392.6, 1929.7)
+
+[sub_resource type="OccluderPolygon2D" id="s32"]
+polygon = PackedVector2Array(2004.1, 891.0, 2003.7, 892.3, 2002.5, 893.5, 2000.7, 894.6, 1998.3, 895.4, 1995.5, 895.9, 1992.6, 896.1, 1989.6, 895.9, 1986.8, 895.4, 1984.4, 894.6, 1982.6, 893.5, 1981.5, 892.3, 1981.1, 891.0, 1981.5, 889.7, 1982.6, 888.5, 1984.4, 887.4, 1986.8, 886.6, 1989.6, 886.1, 1992.6, 885.9, 1995.5, 886.1, 1998.3, 886.6, 2000.7, 887.4, 2002.5, 888.5, 2003.7, 889.7)
+
+[sub_resource type="OccluderPolygon2D" id="s33"]
+polygon = PackedVector2Array(202.9, 891.0, 202.6, 892.3, 201.4, 893.5, 199.6, 894.6, 197.3, 895.4, 194.6, 895.9, 191.7, 896.1, 188.8, 895.9, 186.1, 895.4, 183.7, 894.6, 181.9, 893.5, 180.8, 892.3, 180.4, 891.0, 180.8, 889.7, 181.9, 888.5, 183.7, 887.4, 186.1, 886.6, 188.8, 886.1, 191.7, 885.9, 194.6, 886.1, 197.3, 886.6, 199.6, 887.4, 201.4, 888.5, 202.6, 889.7)
+
+[sub_resource type="OccluderPolygon2D" id="s34"]
+polygon = PackedVector2Array(1707.3, 732.0, 1706.6, 734.2, 1704.6, 736.2, 1701.5, 738.0, 1697.4, 739.4, 1692.6, 740.2, 1687.5, 740.5, 1682.4, 740.2, 1677.6, 739.4, 1673.5, 738.0, 1670.3, 736.2, 1668.4, 734.2, 1667.7, 732.0, 1668.4, 729.8, 1670.3, 727.8, 1673.5, 726.0, 1677.6, 724.6, 1682.4, 723.8, 1687.5, 723.5, 1692.6, 723.8, 1697.4, 724.6, 1701.5, 726.0, 1704.6, 727.8, 1706.6, 729.8)
+
+[sub_resource type="OccluderPolygon2D" id="s35"]
+polygon = PackedVector2Array(1791.6, 747.0, 1790.7, 749.2, 1788.1, 751.2, 1784.0, 753.0, 1778.7, 754.4, 1772.5, 755.2, 1765.8, 755.5, 1759.1, 755.2, 1752.9, 754.4, 1747.6, 753.0, 1743.5, 751.2, 1740.9, 749.2, 1740.0, 747.0, 1740.9, 744.8, 1743.5, 742.8, 1747.6, 741.0, 1752.9, 739.6, 1759.1, 738.8, 1765.8, 738.5, 1772.5, 738.8, 1778.7, 739.6, 1784.0, 741.0, 1788.1, 742.8, 1790.7, 744.8)
+
+[sub_resource type="OccluderPolygon2D" id="s36"]
+polygon = PackedVector2Array(326.7, 777.0, 325.3, 779.2, 321.2, 781.2, 314.8, 783.0, 306.4, 784.4, 296.7, 785.2, 286.2, 785.5, 275.7, 785.2, 266.0, 784.4, 257.6, 783.0, 251.2, 781.2, 247.1, 779.2, 245.7, 777.0, 247.1, 774.8, 251.2, 772.8, 257.6, 771.0, 266.0, 769.6, 275.7, 768.8, 286.2, 768.5, 296.7, 768.8, 306.4, 769.6, 314.8, 771.0, 321.2, 772.8, 325.3, 774.8)
+
+[sub_resource type="OccluderPolygon2D" id="s37"]
+polygon = PackedVector2Array(962.5, 722.0, 961.5, 724.2, 958.5, 726.2, 953.8, 728.0, 947.7, 729.4, 940.5, 730.2, 932.9, 730.5, 925.2, 730.2, 918.1, 729.4, 911.9, 728.0, 907.2, 726.2, 904.3, 724.2, 903.2, 722.0, 904.3, 719.8, 907.2, 717.8, 911.9, 716.0, 918.1, 714.6, 925.2, 713.8, 932.9, 713.5, 940.5, 713.8, 947.7, 714.6, 953.8, 716.0, 958.5, 717.8, 961.5, 719.8)
+
+[sub_resource type="OccluderPolygon2D" id="s38"]
+polygon = PackedVector2Array(961.0, 1767.0, 959.6, 1769.2, 955.4, 1771.2, 948.6, 1773.0, 939.9, 1774.4, 929.7, 1775.2, 918.7, 1775.5, 907.8, 1775.2, 897.6, 1774.4, 888.8, 1773.0, 882.1, 1771.2, 877.9, 1769.2, 876.4, 1767.0, 877.9, 1764.8, 882.1, 1762.8, 888.8, 1761.0, 897.6, 1759.6, 907.8, 1758.8, 918.7, 1758.5, 929.7, 1758.8, 939.9, 1759.6, 948.6, 1761.0, 955.4, 1762.8, 959.6, 1764.8)
+
+[sub_resource type="OccluderPolygon2D" id="s39"]
+polygon = PackedVector2Array(1531.0, 1777.0, 1529.6, 1779.2, 1525.4, 1781.2, 1518.6, 1783.0, 1509.9, 1784.4, 1499.7, 1785.2, 1488.7, 1785.5, 1477.8, 1785.2, 1467.6, 1784.4, 1458.8, 1783.0, 1452.1, 1781.2, 1447.9, 1779.2, 1446.4, 1777.0, 1447.9, 1774.8, 1452.1, 1772.8, 1458.8, 1771.0, 1467.6, 1769.6, 1477.8, 1768.8, 1488.7, 1768.5, 1499.7, 1768.8, 1509.9, 1769.6, 1518.6, 1771.0, 1525.4, 1772.8, 1529.6, 1774.8)
+
+[sub_resource type="OccluderPolygon2D" id="s40"]
+polygon = PackedVector2Array(2317.3, 1977.0, 2316.6, 1979.2, 2314.6, 1981.2, 2311.5, 1983.0, 2307.4, 1984.4, 2302.6, 1985.2, 2297.5, 1985.5, 2292.4, 1985.2, 2287.6, 1984.4, 2283.5, 1983.0, 2280.3, 1981.2, 2278.4, 1979.2, 2277.7, 1977.0, 2278.4, 1974.8, 2280.3, 1972.8, 2283.5, 1971.0, 2287.6, 1969.6, 2292.4, 1968.8, 2297.5, 1968.5, 2302.6, 1968.8, 2307.4, 1969.6, 2311.5, 1971.0, 2314.6, 1972.8, 2316.6, 1974.8)
+
+[sub_resource type="OccluderPolygon2D" id="s41"]
+polygon = PackedVector2Array(121.6, 1487.0, 120.7, 1489.2, 118.1, 1491.2, 114.0, 1493.0, 108.7, 1494.4, 102.5, 1495.2, 95.8, 1495.5, 89.1, 1495.2, 82.9, 1494.4, 77.6, 1493.0, 73.5, 1491.2, 70.9, 1489.2, 70.0, 1487.0, 70.9, 1484.8, 73.5, 1482.8, 77.6, 1481.0, 82.9, 1479.6, 89.1, 1478.8, 95.8, 1478.5, 102.5, 1478.8, 108.7, 1479.6, 114.0, 1481.0, 118.1, 1482.8, 120.7, 1484.8)
+
+[sub_resource type="OccluderPolygon2D" id="s42"]
+polygon = PackedVector2Array(755.8, 707.0, 755.3, 708.6, 753.7, 710.0, 751.1, 711.2, 747.8, 712.2, 744.0, 712.8, 739.8, 713.0, 735.7, 712.8, 731.8, 712.2, 728.5, 711.2, 726.0, 710.0, 724.4, 708.6, 723.8, 707.0, 724.4, 705.4, 726.0, 704.0, 728.5, 702.8, 731.8, 701.8, 735.7, 701.2, 739.8, 701.0, 744.0, 701.2, 747.8, 701.8, 751.1, 702.8, 753.7, 704.0, 755.3, 705.4)
+
+[sub_resource type="OccluderPolygon2D" id="s43"]
+polygon = PackedVector2Array(1705.7, 709.0, 1705.2, 710.6, 1703.6, 712.0, 1701.0, 713.2, 1697.7, 714.2, 1693.8, 714.8, 1689.7, 715.0, 1685.6, 714.8, 1681.7, 714.2, 1678.4, 713.2, 1675.8, 712.0, 1674.2, 710.6, 1673.7, 709.0, 1674.2, 707.4, 1675.8, 706.0, 1678.4, 704.8, 1681.7, 703.8, 1685.6, 703.2, 1689.7, 703.0, 1693.8, 703.2, 1697.7, 703.8, 1701.0, 704.8, 1703.6, 706.0, 1705.2, 707.4)
+
+[sub_resource type="OccluderPolygon2D" id="s44"]
+polygon = PackedVector2Array(2250.9, 1950.0, 2250.4, 1951.6, 2248.8, 1953.0, 2246.3, 1954.2, 2242.9, 1955.2, 2239.1, 1955.8, 2234.9, 1956.0, 2230.8, 1955.8, 2226.9, 1955.2, 2223.6, 1954.2, 2221.1, 1953.0, 2219.5, 1951.6, 2218.9, 1950.0, 2219.5, 1948.4, 2221.1, 1947.0, 2223.6, 1945.8, 2226.9, 1944.8, 2230.8, 1944.2, 2234.9, 1944.0, 2239.1, 1944.2, 2242.9, 1944.8, 2246.3, 1945.8, 2248.8, 1947.0, 2250.4, 1948.4)
+
+[node name="Praca" type="Node2D"]
+script = ExtResource("1")
+metadata/tamanho = Vector2(2400, 2000)
+
+[node name="Noite" type="CanvasModulate" parent="."]
+color = Color(0.15, 0.18, 0.31, 1)
+
+[node name="Fundo" type="Node2D" parent="."]
+
+[node name="Ceu" type="Node2D" parent="Fundo"]
+script = ExtResource("7")
+fator = 0.05
+
+[node name="Faixa0" type="Polygon2D" parent="Fundo/Ceu"]
+polygon = PackedVector2Array(-450, -400, 2850, -400, 2850, 330, -450, 330)
+vertex_colors = PackedColorArray(0.04, 0.05, 0.1, 1, 0.04, 0.05, 0.1, 1, 0.13, 0.15, 0.25, 1, 0.13, 0.15, 0.25, 1)
+
+[node name="Faixa1" type="Polygon2D" parent="Fundo/Ceu"]
+polygon = PackedVector2Array(-450, 330, 2850, 330, 2850, 470, -450, 470)
+vertex_colors = PackedColorArray(0.13, 0.15, 0.25, 1, 0.13, 0.15, 0.25, 1, 0.2, 0.23, 0.34, 1, 0.2, 0.23, 0.34, 1)
+
+[node name="Faixa2" type="Polygon2D" parent="Fundo/Ceu"]
+polygon = PackedVector2Array(-450, 470, 2850, 470, 2850, 540, -450, 540)
+vertex_colors = PackedColorArray(0.2, 0.23, 0.34, 1, 0.2, 0.23, 0.34, 1, 0.05, 0.055, 0.11, 1, 0.05, 0.055, 0.11, 1)
+
+[node name="Faixa3" type="Polygon2D" parent="Fundo/Ceu"]
+polygon = PackedVector2Array(-450, 540, 2850, 540, 2850, 700, -450, 700)
+vertex_colors = PackedColorArray(0.05, 0.055, 0.11, 1, 0.05, 0.055, 0.11, 1, 0.05, 0.055, 0.11, 1, 0.05, 0.055, 0.11, 1)
+
+[node name="Longe" type="Node2D" parent="Fundo"]
+script = ExtResource("7")
+fator = 0.2
+modulate = Color(0.34, 0.38, 0.56, 1)
+
+[node name="T0" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(-450, 450)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -694)
+flip_h = false
+
+[node name="T1" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(-375.48, 420)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("9")
+centered = false
+offset = Vector2(0, -512)
+flip_h = false
+
+[node name="T2" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(-230.22, 438)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -638)
+flip_h = true
+
+[node name="T3" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(-98.46, 410)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("11")
+centered = false
+offset = Vector2(0, -578)
+flip_h = false
+
+[node name="T4" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(41.04, 450)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -582)
+flip_h = false
+
+[node name="T5" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(147.42, 420)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("13")
+centered = false
+offset = Vector2(0, -449)
+flip_h = true
+
+[node name="T6" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(292.5, 438)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -694)
+flip_h = false
+
+[node name="T7" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(367.02, 410)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("9")
+centered = false
+offset = Vector2(0, -512)
+flip_h = false
+
+[node name="T8" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(512.28, 450)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -638)
+flip_h = true
+
+[node name="T9" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(644.04, 420)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("11")
+centered = false
+offset = Vector2(0, -578)
+flip_h = false
+
+[node name="T10" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(783.54, 438)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -582)
+flip_h = false
+
+[node name="T11" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(889.92, 410)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("13")
+centered = false
+offset = Vector2(0, -449)
+flip_h = true
+
+[node name="T12" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(1035, 450)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -694)
+flip_h = false
+
+[node name="T13" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(1109.5, 420)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("9")
+centered = false
+offset = Vector2(0, -512)
+flip_h = false
+
+[node name="T14" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(1254.8, 438)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -638)
+flip_h = true
+
+[node name="T15" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(1386.5, 410)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("11")
+centered = false
+offset = Vector2(0, -578)
+flip_h = false
+
+[node name="T16" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(1526, 450)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -582)
+flip_h = false
+
+[node name="T17" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(1632.4, 420)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("13")
+centered = false
+offset = Vector2(0, -449)
+flip_h = true
+
+[node name="T18" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(1777.5, 438)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -694)
+flip_h = false
+
+[node name="T19" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(1852, 410)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("9")
+centered = false
+offset = Vector2(0, -512)
+flip_h = false
+
+[node name="T20" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(1997.3, 450)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -638)
+flip_h = true
+
+[node name="T21" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(2129, 420)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("11")
+centered = false
+offset = Vector2(0, -578)
+flip_h = false
+
+[node name="T22" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(2268.5, 438)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -582)
+flip_h = false
+
+[node name="T23" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(2374.9, 410)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("13")
+centered = false
+offset = Vector2(0, -449)
+flip_h = true
+
+[node name="T24" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(2520, 450)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -694)
+flip_h = false
+
+[node name="T25" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(2594.5, 420)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("9")
+centered = false
+offset = Vector2(0, -512)
+flip_h = false
+
+[node name="T26" type="Sprite2D" parent="Fundo/Longe"]
+position = Vector2(2739.8, 438)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -638)
+flip_h = true
+
+[node name="Nevoa" type="Polygon2D" parent="Fundo/Longe"]
+polygon = PackedVector2Array(-450, 330, 2850, 330, 2850, 440, -450, 440)
+vertex_colors = PackedColorArray(0.147, 0.145, 0.196, 0, 0.147, 0.145, 0.196, 0, 0.147, 0.145, 0.196, 1, 0.147, 0.145, 0.196, 1)
+
+[node name="Veu" type="Polygon2D" parent="Fundo/Longe"]
+polygon = PackedVector2Array(-450, -250, 2850, -250, 2850, 450, -450, 450)
+color = Color(0.462, 0.547, 0.504, 0.65)
+
+[node name="NevoaBaixo" type="Polygon2D" parent="Fundo/Longe"]
+polygon = PackedVector2Array(-450, 440, 2850, 440, 2850, 1050, -450, 1050)
+color = Color(0.147, 0.145, 0.196, 1)
+
+[node name="Perto" type="Node2D" parent="Fundo"]
+script = ExtResource("7")
+fator = 0.4
+modulate = Color(0.56, 0.6, 0.78, 1)
+
+[node name="T0" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(-450, 560)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -638)
+flip_h = false
+
+[node name="T1" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(-252.36, 542)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("11")
+centered = false
+offset = Vector2(0, -578)
+flip_h = true
+
+[node name="T2" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(-43.11, 554)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -582)
+flip_h = false
+
+[node name="T3" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(116.46, 534)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("13")
+centered = false
+offset = Vector2(0, -449)
+flip_h = false
+
+[node name="T4" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(334.08, 560)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -694)
+flip_h = true
+
+[node name="T5" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(445.86, 542)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("9")
+centered = false
+offset = Vector2(0, -512)
+flip_h = false
+
+[node name="T6" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(663.75, 554)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -638)
+flip_h = false
+
+[node name="T7" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(861.39, 534)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("11")
+centered = false
+offset = Vector2(0, -578)
+flip_h = true
+
+[node name="T8" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(1070.6, 560)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -582)
+flip_h = false
+
+[node name="T9" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(1230.2, 542)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("13")
+centered = false
+offset = Vector2(0, -449)
+flip_h = false
+
+[node name="T10" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(1447.8, 554)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -694)
+flip_h = true
+
+[node name="T11" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(1559.6, 534)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("9")
+centered = false
+offset = Vector2(0, -512)
+flip_h = false
+
+[node name="T12" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(1777.5, 560)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("10")
+centered = false
+offset = Vector2(0, -638)
+flip_h = false
+
+[node name="T13" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(1975.1, 542)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("11")
+centered = false
+offset = Vector2(0, -578)
+flip_h = true
+
+[node name="T14" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(2184.4, 554)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("12")
+centered = false
+offset = Vector2(0, -582)
+flip_h = false
+
+[node name="T15" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(2344, 534)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("13")
+centered = false
+offset = Vector2(0, -449)
+flip_h = false
+
+[node name="T16" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(2561.6, 560)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("8")
+centered = false
+offset = Vector2(0, -694)
+flip_h = true
+
+[node name="T17" type="Sprite2D" parent="Fundo/Perto"]
+position = Vector2(2673.4, 542)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("9")
+centered = false
+offset = Vector2(0, -512)
+flip_h = false
+
+[node name="Nevoa" type="Polygon2D" parent="Fundo/Perto"]
+polygon = PackedVector2Array(-450, 440, 2850, 440, 2850, 550, -450, 550)
+vertex_colors = PackedColorArray(0.089, 0.092, 0.141, 0, 0.089, 0.092, 0.141, 0, 0.089, 0.092, 0.141, 1, 0.089, 0.092, 0.141, 1)
+
+[node name="Veu" type="Polygon2D" parent="Fundo/Perto"]
+polygon = PackedVector2Array(-450, -140, 2850, -140, 2850, 560, -450, 560)
+color = Color(0.280, 0.347, 0.362, 0.45)
+
+[node name="NevoaBaixo" type="Polygon2D" parent="Fundo/Perto"]
+polygon = PackedVector2Array(-450, 550, 2850, 550, 2850, 1160, -450, 1160)
+color = Color(0.089, 0.092, 0.141, 1)
+
+[node name="Chao" type="Node2D" parent="."]
+
+[node name="Rua" type="Polygon2D" parent="Chao"]
+texture = ExtResource("14")
+texture_repeat = 2
+texture_offset = Vector2(0, -530)
+texture_scale = Vector2(10.667, 13.333)
+polygon = PackedVector2Array(0, 530, 2400, 530, 2400, 950.0, 0, 950.0)
+
+[node name="Beco" type="Sprite2D" parent="Chao"]
+texture = ExtResource("15")
+centered = false
+position = Vector2(0, 528)
+scale = Vector2(300, 0.68359)
+
+[node name="FundoBeco" type="Polygon2D" parent="Chao"]
+polygon = PackedVector2Array(0, 528, 2400, 528, 2400, 582, 0, 582)
+vertex_colors = PackedColorArray(0.13, 0.14, 0.21, 1, 0.13, 0.14, 0.21, 1, 0.05, 0.055, 0.11, 0, 0.05, 0.055, 0.11, 0)
+
+[node name="Praca" type="Polygon2D" parent="Chao"]
+texture = ExtResource("14")
+texture_repeat = 2
+texture_offset = Vector2(0, -1230)
+texture_scale = Vector2(10.667, 13.333)
+polygon = PackedVector2Array(0, 1230, 2400, 1230, 2400, 2000.0, 0, 2000.0)
+
+[node name="Agua" type="Polygon2D" parent="Chao"]
+texture = ExtResource("16")
+texture_repeat = 2
+texture_scale = Vector2(4, 4)
+polygon = PackedVector2Array(0, 1030, 2400, 1030, 2400, 1222, 0, 1222)
+
+[node name="BeiraNorte" type="Polygon2D" parent="Chao"]
+texture = ExtResource("17")
+texture_repeat = 2
+texture_offset = Vector2(0, -930)
+texture_scale = Vector2(6.25, 6.25)
+polygon = PackedVector2Array(0, 930, 2400, 930, 2400, 1074.6, 0, 1074.6)
+
+[node name="BeiraSul" type="Polygon2D" parent="Chao"]
+texture = ExtResource("18")
+texture_repeat = 2
+texture_offset = Vector2(0, -1212)
+texture_scale = Vector2(6.25, 6.25)
+polygon = PackedVector2Array(0, 1212, 2400, 1212, 2400, 1244.0, 0, 1244.0)
+
+[node name="PeDoMuro" type="Sprite2D" parent="Chao"]
+texture = ExtResource("19")
+centered = false
+position = Vector2(0, 1056.6)
+scale = Vector2(300, 0.28125)
+
+[node name="SombraNaAgua" type="Sprite2D" parent="Chao"]
+texture = ExtResource("19")
+centered = false
+flip_v = true
+position = Vector2(0, 1073.6)
+scale = Vector2(300, 0.34375)
+modulate = Color(1, 1, 1, 0.8)
+
+[node name="Musgo0" type="Sprite2D" parent="Chao"]
+texture = ExtResource("20")
+position = Vector2(170, 1400)
+scale = Vector2(0.24, 0.24)
+
+[node name="Musgo1" type="Sprite2D" parent="Chao"]
+texture = ExtResource("21")
+position = Vector2(2230, 1420)
+scale = Vector2(-0.24, 0.24)
+
+[node name="Musgo2" type="Sprite2D" parent="Chao"]
+texture = ExtResource("20")
+position = Vector2(300, 1890)
+scale = Vector2(-0.27, 0.27)
+
+[node name="Musgo3" type="Sprite2D" parent="Chao"]
+texture = ExtResource("22")
+position = Vector2(1380, 800)
+scale = Vector2(0.12, 0.12)
+
+[node name="Musgo4" type="Sprite2D" parent="Chao"]
+texture = ExtResource("23")
+position = Vector2(420, 735)
+scale = Vector2(0.11, 0.11)
+
+[node name="Musgo5" type="Sprite2D" parent="Chao"]
+texture = ExtResource("24")
+position = Vector2(1900, 745)
+scale = Vector2(-0.1, 0.1)
+
+[node name="Musgo6" type="Sprite2D" parent="Chao"]
+texture = ExtResource("23")
+position = Vector2(900, 1265)
+scale = Vector2(-0.1, 0.1)
+
+[node name="Musgo7" type="Sprite2D" parent="Chao"]
+texture = ExtResource("24")
+position = Vector2(2150, 1960)
+scale = Vector2(0.12, 0.12)
+
+[node name="Musgo8" type="Sprite2D" parent="Chao"]
+texture = ExtResource("22")
+position = Vector2(60, 920)
+scale = Vector2(-0.09, 0.09)
+
+[node name="PonteSombra0" type="Polygon2D" parent="Chao"]
+color = Color(0.02, 0.03, 0.05, 0.5)
+polygon = PackedVector2Array(504, 1060, 637.83, 1060, 637.83, 1212, 504, 1212)
+
+[node name="PonteSombra0D" type="Sprite2D" parent="Chao"]
+texture = ExtResource("25")
+centered = false
+flip_h = false
+position = Vector2(637.83, 908)
+scale = Vector2(0.21875, 4.75)
+modulate = Color(1, 1, 1, 0.6)
+
+[node name="PonteSombra0E" type="Sprite2D" parent="Chao"]
+texture = ExtResource("25")
+centered = false
+flip_h = true
+position = Vector2(490, 908)
+scale = Vector2(0.21875, 4.75)
+modulate = Color(1, 1, 1, 0.6)
+
+[node name="Ponte0" type="Sprite2D" parent="Chao"]
+texture = ExtResource("26")
+centered = false
+position = Vector2(500, 922)
+scale = Vector2(0.13, 0.13)
+
+[node name="PonteApoio00" type="Sprite2D" parent="Chao"]
+texture = ExtResource("19")
+centered = false
+flip_v = true
+position = Vector2(511.35, 946.34)
+scale = Vector2(14.892, 0.10938)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="PonteApoio01" type="Sprite2D" parent="Chao"]
+texture = ExtResource("19")
+centered = false
+flip_v = true
+position = Vector2(511.35, 1218.9)
+scale = Vector2(14.892, 0.10938)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="PonteSombra1" type="Polygon2D" parent="Chao"]
+color = Color(0.02, 0.03, 0.05, 0.5)
+polygon = PackedVector2Array(1704, 1060, 1837.83, 1060, 1837.83, 1212, 1704, 1212)
+
+[node name="PonteSombra1D" type="Sprite2D" parent="Chao"]
+texture = ExtResource("25")
+centered = false
+flip_h = false
+position = Vector2(1837.8, 908)
+scale = Vector2(0.21875, 4.75)
+modulate = Color(1, 1, 1, 0.6)
+
+[node name="PonteSombra1E" type="Sprite2D" parent="Chao"]
+texture = ExtResource("25")
+centered = false
+flip_h = true
+position = Vector2(1690, 908)
+scale = Vector2(0.21875, 4.75)
+modulate = Color(1, 1, 1, 0.6)
+
+[node name="Ponte1" type="Sprite2D" parent="Chao"]
+texture = ExtResource("26")
+centered = false
+position = Vector2(1700, 922)
+scale = Vector2(0.13, 0.13)
+
+[node name="PonteApoio10" type="Sprite2D" parent="Chao"]
+texture = ExtResource("19")
+centered = false
+flip_v = true
+position = Vector2(1711.3, 946.34)
+scale = Vector2(14.892, 0.10938)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="PonteApoio11" type="Sprite2D" parent="Chao"]
+texture = ExtResource("19")
+centered = false
+flip_v = true
+position = Vector2(1711.3, 1218.9)
+scale = Vector2(14.892, 0.10938)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="D0_poca-1" type="Sprite2D" parent="Chao"]
+texture = ExtResource("27")
+position = Vector2(980, 860)
+scale = Vector2(0.3, 0.3)
+
+[node name="D1_poca-2" type="Sprite2D" parent="Chao"]
+texture = ExtResource("28")
+position = Vector2(1420, 1500)
+scale = Vector2(0.3, 0.3)
+
+[node name="D2_poca-3" type="Sprite2D" parent="Chao"]
+texture = ExtResource("29")
+position = Vector2(640, 1460)
+scale = Vector2(0.28, 0.28)
+
+[node name="D3_poca-4" type="Sprite2D" parent="Chao"]
+texture = ExtResource("30")
+position = Vector2(1900, 1950)
+scale = Vector2(0.3, 0.3)
+
+[node name="D4_folhas" type="Sprite2D" parent="Chao"]
+texture = ExtResource("31")
+position = Vector2(300, 1700)
+scale = Vector2(0.2, 0.2)
+
+[node name="D5_pedras" type="Sprite2D" parent="Chao"]
+texture = ExtResource("32")
+position = Vector2(1100, 1900)
+scale = Vector2(0.22, 0.22)
+
+[node name="D6_cogumelos" type="Sprite2D" parent="Chao"]
+texture = ExtResource("33")
+position = Vector2(2250, 1400)
+scale = Vector2(0.2, 0.2)
+
+[node name="D7_tabua" type="Sprite2D" parent="Chao"]
+texture = ExtResource("34")
+position = Vector2(1500, 1300)
+scale = Vector2(0.2, 0.2)
+
+[node name="Sujeira" type="Polygon2D" parent="Chao"]
+texture = ExtResource("35")
+texture_repeat = 2
+texture_scale = Vector2(0.67368, 0.67368)
+polygon = PackedVector2Array(0, 660, 2400, 660, 2400, 2000, 0, 2000)
+
+[node name="Profundidade0" type="Polygon2D" parent="Chao"]
+polygon = PackedVector2Array(0, 660, 2400, 660, 2400, 960, 0, 960)
+vertex_colors = PackedColorArray(0.04, 0.05, 0.12, 0.42, 0.04, 0.05, 0.12, 0.42, 0.04, 0.05, 0.12, 0.12, 0.04, 0.05, 0.12, 0.12)
+
+[node name="Profundidade1" type="Polygon2D" parent="Chao"]
+polygon = PackedVector2Array(0, 960, 2400, 960, 2400, 1500, 0, 1500)
+vertex_colors = PackedColorArray(0.04, 0.05, 0.12, 0.12, 0.04, 0.05, 0.12, 0.12, 0.04, 0.05, 0.12, 0.0, 0.04, 0.05, 0.12, 0.0)
+
+[node name="Profundidade2" type="Polygon2D" parent="Chao"]
+polygon = PackedVector2Array(0, 1500, 2400, 1500, 2400, 2000, 0, 2000)
+vertex_colors = PackedColorArray(0.04, 0.05, 0.12, 0.0, 0.04, 0.05, 0.12, 0.0, 0.04, 0.05, 0.12, 0.08, 0.04, 0.05, 0.12, 0.08)
+
+[node name="Capitulo" type="Node2D" parent="."]
+script = ExtResource("36")
+metadata/reflexo = Rect2(1105, 990, 100, 227)
+metadata/leitora = Vector2(620, 1590)
+metadata/pegadas = PackedVector2Array(700, 718, 790, 790, 930, 870, 1080, 940, 1155, 985, 1155, 1240, 1080, 1320, 900, 1430, 720, 1520, 620, 1590)
+metadata/janela = Rect2(544, 505, 139, 94)
+
+[node name="Contato" type="Node2D" parent="."]
+
+[node name="Mundo" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="CasaPedra" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(30, 700)
+scale = Vector2(0.408, 0.408)
+texture = ExtResource("37")
+centered = false
+offset = Vector2(0, -965)
+modulate = Color(1.25, 1.32, 1.5, 1)
+
+[node name="Biblioteca" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(443.01, 700)
+scale = Vector2(0.34, 0.34)
+texture = ExtResource("38")
+centered = false
+offset = Vector2(0, -1969)
+modulate = Color(1.25, 1.32, 1.5, 1)
+
+[node name="CasaAzul" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(941.73, 700)
+scale = Vector2(0.21824, 0.21824)
+texture = ExtResource("39")
+centered = false
+offset = Vector2(0, -2626)
+modulate = Color(1.25, 1.32, 1.5, 1)
+
+[node name="Botica" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(1306.7, 700)
+scale = Vector2(0.34, 0.34)
+texture = ExtResource("40")
+centered = false
+offset = Vector2(0, -1970)
+modulate = Color(1.25, 1.32, 1.5, 1)
+
+[node name="CasaEnxaimel" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(1810.4, 700)
+scale = Vector2(0.4624, 0.4624)
+texture = ExtResource("41")
+centered = false
+offset = Vector2(0, -1113)
+modulate = Color(1.25, 1.32, 1.5, 1)
+
+[node name="CasaPedra2" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(2185.1, 700)
+scale = Vector2(0.408, 0.408)
+texture = ExtResource("37")
+centered = false
+offset = Vector2(0, -965)
+flip_h = true
+modulate = Color(1.25, 1.32, 1.5, 1)
+
+[node name="Fonte" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(1035.1, 1545.8)
+scale = Vector2(0.22, 0.22)
+texture = ExtResource("42")
+centered = false
+offset = Vector2(0, -1347.5)
+
+[node name="Torre" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(2040, 1930)
+scale = Vector2(0.25763, 0.25763)
+texture = ExtResource("43")
+centered = false
+offset = Vector2(0, -3725)
+
+[node name="Poste0" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(780, 1560)
+scale = Vector2(0.16, 0.16)
+texture = ExtResource("44")
+centered = false
+offset = Vector2(0, -2031)
+
+[node name="Poste1" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(1580, 1900)
+scale = Vector2(0.16, 0.16)
+texture = ExtResource("44")
+centered = false
+offset = Vector2(0, -2031)
+
+[node name="Poste2" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(340, 1940)
+scale = Vector2(0.16, 0.16)
+texture = ExtResource("45")
+centered = false
+offset = Vector2(0, -2032)
+
+[node name="Poste3" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(1950, 900)
+scale = Vector2(0.16, 0.16)
+texture = ExtResource("44")
+centered = false
+offset = Vector2(0, -2031)
+
+[node name="Poste4" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(150, 900)
+scale = Vector2(0.16, 0.16)
+texture = ExtResource("45")
+centered = false
+offset = Vector2(0, -2032)
+
+[node name="Barril" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(1660, 745)
+scale = Vector2(0.059086, 0.059086)
+texture = ExtResource("46")
+centered = false
+offset = Vector2(0, -1356)
+
+[node name="Caixotes" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(1730, 760)
+scale = Vector2(0.072987, 0.072987)
+texture = ExtResource("47")
+centered = false
+offset = Vector2(0, -1392)
+
+[node name="Carrinho" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(230, 790)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("48")
+centered = false
+offset = Vector2(0, -433)
+
+[node name="Vasos" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(891.73, 735)
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("49")
+centered = false
+offset = Vector2(0, -392)
+
+[node name="Banco" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(860, 1780)
+scale = Vector2(0.22, 0.22)
+texture = ExtResource("50")
+centered = false
+offset = Vector2(0, -345)
+
+[node name="Banco2" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(1430, 1790)
+scale = Vector2(0.22, 0.22)
+texture = ExtResource("50")
+centered = false
+offset = Vector2(0, -345)
+flip_h = true
+
+[node name="Barril2" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(2270, 1990)
+scale = Vector2(0.059086, 0.059086)
+texture = ExtResource("46")
+centered = false
+offset = Vector2(0, -1356)
+
+[node name="Caixotes2" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(60, 1500)
+scale = Vector2(0.072987, 0.072987)
+texture = ExtResource("47")
+centered = false
+offset = Vector2(0, -1392)
+flip_h = true
+
+[node name="Mato0" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(380, 1320)
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("51")
+centered = false
+offset = Vector2(0, -290)
+
+[node name="Mato1" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(2000, 1290)
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("52")
+centered = false
+offset = Vector2(0, -326)
+
+[node name="Mato2" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(560, 1990)
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("53")
+centered = false
+offset = Vector2(0, -386)
+
+[node name="Mato3" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(2330, 1560)
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("54")
+centered = false
+offset = Vector2(0, -360)
+
+[node name="Mato4" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(1330, 850)
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("52")
+centered = false
+offset = Vector2(0, -326)
+
+[node name="Mato5" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(860, 1250)
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("51")
+centered = false
+offset = Vector2(0, -290)
+
+[node name="Mato6" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(2120, 760)
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("53")
+centered = false
+offset = Vector2(0, -386)
+
+[node name="Mato7" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(20, 1240)
+scale = Vector2(0.18, 0.18)
+texture = ExtResource("54")
+centered = false
+offset = Vector2(0, -360)
+
+[node name="espiral" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(739.81, 712)
+scale = Vector2(0.075988, 0.075988)
+texture = ExtResource("55")
+offset = Vector2(0, -658)
+metadata/nome = "Dona Espiral"
+
+[node name="bergamota" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(1689.7, 714)
+scale = Vector2(0.075153, 0.075153)
+texture = ExtResource("56")
+offset = Vector2(0, -652)
+metadata/nome = "Bergamota"
+
+[node name="tique" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(2234.9, 1955)
+scale = Vector2(0.069164, 0.069164)
+texture = ExtResource("57")
+offset = Vector2(0, -694)
+metadata/nome = "Tique"
+
+[node name="Gancho0" parent="Mundo" instance=ExtResource("4")]
+position = Vector2(560, 790)
+
+[node name="Gancho1" parent="Mundo" instance=ExtResource("4")]
+position = Vector2(1020, 1880)
+
+[node name="Sombra0" parent="Mundo" instance=ExtResource("3")]
+position = Vector2(320, 820)
+tipo = "miuda"
+frag = 0
+
+[node name="Sombra1" parent="Mundo" instance=ExtResource("3")]
+position = Vector2(2150, 820)
+tipo = "miuda"
+frag = 1
+
+[node name="Sombra2" parent="Mundo" instance=ExtResource("3")]
+position = Vector2(700, 1700)
+tipo = "miuda"
+frag = 2
+
+[node name="Sombra3" parent="Mundo" instance=ExtResource("3")]
+position = Vector2(1700, 1450)
+tipo = "miuda"
+frag = 3
+
+[node name="Sombra4" parent="Mundo" instance=ExtResource("3")]
+position = Vector2(2250, 1850)
+tipo = "miuda"
+frag = 4
+
+[node name="Sombra5" parent="Mundo" instance=ExtResource("3")]
+position = Vector2(634.5, 740)
+textura = ExtResource("58")
+altura = 70.0
+tipo = "grudenta"
+
+[node name="Lume" parent="Mundo" instance=ExtResource("2")]
+position = Vector2(1200, 1840)
+
+[node name="S0" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(224, 692)
+scale = Vector2(0.81845, 0.375)
+modulate = Color(1, 1, 1, 0.8)
+
+[node name="S1" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(682.37, 692)
+scale = Vector2(1.0098, 0.375)
+modulate = Color(1, 1, 1, 0.8)
+
+[node name="S2" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1109.2, 692)
+scale = Vector2(0.70662, 0.375)
+modulate = Color(1, 1, 1, 0.8)
+
+[node name="S3" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1546.1, 692)
+scale = Vector2(1.0098, 0.375)
+modulate = Color(1, 1, 1, 0.8)
+
+[node name="S4" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1987.8, 692)
+scale = Vector2(0.74811, 0.375)
+modulate = Color(1, 1, 1, 0.8)
+
+[node name="S5" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(2379.1, 692)
+scale = Vector2(0.81845, 0.375)
+modulate = Color(1, 1, 1, 0.8)
+
+[node name="S6" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1200, 1648)
+scale = Vector2(0.6441, 0.3)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S7" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1200, 1649)
+scale = Vector2(0.5024, 0.1)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S8" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(2164.9, 1928)
+scale = Vector2(0.48809, 0.3)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S9" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(2164.9, 1929)
+scale = Vector2(0.38071, 0.1)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S10" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(822.56, 1558)
+scale = Vector2(0.16625, 0.11704)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S11" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(822.56, 1559)
+scale = Vector2(0.12968, 0.0375)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S12" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1622.6, 1898)
+scale = Vector2(0.16625, 0.11704)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S13" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1622.6, 1899)
+scale = Vector2(0.12968, 0.0375)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S14" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(381.68, 1938)
+scale = Vector2(0.16281, 0.11462)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S15" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(381.68, 1939)
+scale = Vector2(0.12699, 0.0375)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S16" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1992.6, 898)
+scale = Vector2(0.16625, 0.11704)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S17" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1992.6, 899)
+scale = Vector2(0.12968, 0.0375)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S18" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(191.68, 898)
+scale = Vector2(0.16281, 0.11462)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S19" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(191.68, 899)
+scale = Vector2(0.12699, 0.0375)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S20" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1687.5, 743)
+scale = Vector2(0.10732, 0.075556)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S21" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1687.5, 744)
+scale = Vector2(0.083713, 0.0375)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S22" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1765.8, 758)
+scale = Vector2(0.13984, 0.09845)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S23" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1765.8, 759)
+scale = Vector2(0.10908, 0.0375)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S24" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(286.2, 788)
+scale = Vector2(0.21953, 0.15455)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S25" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(286.2, 789)
+scale = Vector2(0.17123, 0.049175)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S26" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(932.86, 733)
+scale = Vector2(0.16066, 0.11311)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S27" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(932.86, 734)
+scale = Vector2(0.12532, 0.0375)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S28" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(918.74, 1778)
+scale = Vector2(0.22945, 0.16154)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S29" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(918.74, 1779)
+scale = Vector2(0.17897, 0.051398)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S30" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1488.7, 1788)
+scale = Vector2(0.22945, 0.16154)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S31" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1488.7, 1789)
+scale = Vector2(0.17897, 0.051398)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S32" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(2297.5, 1988)
+scale = Vector2(0.10732, 0.075556)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S33" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(2297.5, 1989)
+scale = Vector2(0.083713, 0.0375)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S34" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(95.8, 1498)
+scale = Vector2(0.13984, 0.09845)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S35" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(95.8, 1499)
+scale = Vector2(0.10908, 0.0375)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S36" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(739.81, 713)
+scale = Vector2(0.17969, 0.175)
+modulate = Color(1, 1, 1, 1.0)
+
+[node name="S37" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(1689.7, 715)
+scale = Vector2(0.17969, 0.175)
+modulate = Color(1, 1, 1, 1.0)
+
+[node name="S38" type="Sprite2D" parent="Contato"]
+texture = ExtResource("59")
+position = Vector2(2234.9, 1956)
+scale = Vector2(0.17969, 0.175)
+modulate = Color(1, 1, 1, 1.0)
+
+[node name="Lateral0D" type="Sprite2D" parent="Contato"]
+texture = ExtResource("25")
+centered = false
+flip_h = false
+position = Vector2(386.22, 580)
+scale = Vector2(0.25, 1.8281)
+
+[node name="Lateral0E" type="Sprite2D" parent="Contato"]
+texture = ExtResource("25")
+centered = false
+flip_h = true
+position = Vector2(46.6, 580)
+scale = Vector2(0.25, 1.8281)
+
+[node name="Lateral1D" type="Sprite2D" parent="Contato"]
+texture = ExtResource("25")
+centered = false
+flip_h = false
+position = Vector2(868.05, 580)
+scale = Vector2(0.25, 1.8281)
+
+[node name="Lateral1E" type="Sprite2D" parent="Contato"]
+texture = ExtResource("25")
+centered = false
+flip_h = true
+position = Vector2(487.49, 580)
+scale = Vector2(0.25, 1.8281)
+
+[node name="Lateral2D" type="Sprite2D" parent="Contato"]
+texture = ExtResource("25")
+centered = false
+flip_h = false
+position = Vector2(1231.7, 580)
+scale = Vector2(0.25, 1.8281)
+
+[node name="Lateral2E" type="Sprite2D" parent="Contato"]
+texture = ExtResource("25")
+centered = false
+flip_h = true
+position = Vector2(971.81, 580)
+scale = Vector2(0.25, 1.8281)
+
+[node name="Lateral3D" type="Sprite2D" parent="Contato"]
+texture = ExtResource("25")
+centered = false
+flip_h = false
+position = Vector2(1756.6, 580)
+scale = Vector2(0.25, 1.8281)
+
+[node name="Lateral3E" type="Sprite2D" parent="Contato"]
+texture = ExtResource("25")
+centered = false
+flip_h = true
+position = Vector2(1340.7, 580)
+scale = Vector2(0.25, 1.8281)
+
+[node name="Lateral4D" type="Sprite2D" parent="Contato"]
+texture = ExtResource("25")
+centered = false
+flip_h = false
+position = Vector2(2108.1, 580)
+scale = Vector2(0.25, 1.8281)
+
+[node name="Lateral4E" type="Sprite2D" parent="Contato"]
+texture = ExtResource("25")
+centered = false
+flip_h = true
+position = Vector2(1839, 580)
+scale = Vector2(0.25, 1.8281)
+
+[node name="Lateral5D" type="Sprite2D" parent="Contato"]
+texture = ExtResource("25")
+centered = false
+flip_h = false
+position = Vector2(2540.5, 580)
+scale = Vector2(0.25, 1.8281)
+
+[node name="Lateral5E" type="Sprite2D" parent="Contato"]
+texture = ExtResource("25")
+centered = false
+flip_h = true
+position = Vector2(2200.9, 580)
+scale = Vector2(0.25, 1.8281)
+
+[node name="Rodape0" type="Sprite2D" parent="Contato"]
+texture = ExtResource("19")
+centered = false
+flip_v = true
+position = Vector2(32, 697)
+scale = Vector2(48.001, 0.25)
+
+[node name="Rodape1" type="Sprite2D" parent="Contato"]
+texture = ExtResource("19")
+centered = false
+flip_v = true
+position = Vector2(445.01, 697)
+scale = Vector2(59.34, 0.25)
+
+[node name="Rodape2" type="Sprite2D" parent="Contato"]
+texture = ExtResource("19")
+centered = false
+flip_v = true
+position = Vector2(943.73, 697)
+scale = Vector2(41.374, 0.25)
+
+[node name="Rodape3" type="Sprite2D" parent="Contato"]
+texture = ExtResource("19")
+centered = false
+flip_v = true
+position = Vector2(1308.7, 697)
+scale = Vector2(59.34, 0.25)
+
+[node name="Rodape4" type="Sprite2D" parent="Contato"]
+texture = ExtResource("19")
+centered = false
+flip_v = true
+position = Vector2(1812.4, 697)
+scale = Vector2(43.833, 0.25)
+
+[node name="Rodape5" type="Sprite2D" parent="Contato"]
+texture = ExtResource("19")
+centered = false
+flip_v = true
+position = Vector2(2187.1, 697)
+scale = Vector2(48.001, 0.25)
+
+[node name="Paredes" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="C0" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(510, 1106)
+shape = SubResource("s0")
+
+[node name="C1" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(631.83, 1106)
+shape = SubResource("s1")
+
+[node name="C2" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(1710, 1106)
+shape = SubResource("s2")
+
+[node name="C3" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(1831.8, 1106)
+shape = SubResource("s3")
+
+[node name="C4" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(1200, 352)
+shape = SubResource("s4")
+
+[node name="C5" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(1200, 1575)
+shape = SubResource("s5")
+
+[node name="C6" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(2165, 1895)
+shape = SubResource("s6")
+
+[node name="C7" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(822.56, 1553)
+shape = SubResource("s7")
+
+[node name="C8" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(1622.6, 1893)
+shape = SubResource("s8")
+
+[node name="C9" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(381.68, 1933)
+shape = SubResource("s9")
+
+[node name="C10" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(1992.6, 893)
+shape = SubResource("s10")
+
+[node name="C11" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(191.68, 893)
+shape = SubResource("s11")
+
+[node name="C12" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(1687.5, 734)
+shape = SubResource("s12")
+
+[node name="C13" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(1765.8, 749)
+shape = SubResource("s13")
+
+[node name="C14" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(286.2, 779)
+shape = SubResource("s14")
+
+[node name="C15" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(932.86, 724)
+shape = SubResource("s15")
+
+[node name="C16" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(918.74, 1769)
+shape = SubResource("s16")
+
+[node name="C17" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(1488.7, 1779)
+shape = SubResource("s17")
+
+[node name="C18" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(2297.5, 1979)
+shape = SubResource("s18")
+
+[node name="C19" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(95.8, 1489)
+shape = SubResource("s19")
+
+[node name="C20" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(1200, -25)
+shape = SubResource("s20")
+
+[node name="C21" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(1200, 2025)
+shape = SubResource("s21")
+
+[node name="C22" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(-25, 1000)
+shape = SubResource("s22")
+
+[node name="C23" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(2425, 1000)
+shape = SubResource("s23")
+
+[node name="AguaFunda" type="StaticBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="C0" type="CollisionShape2D" parent="AguaFunda"]
+position = Vector2(250, 1103.5)
+shape = SubResource("s24")
+
+[node name="C1" type="CollisionShape2D" parent="AguaFunda"]
+position = Vector2(1170.9, 1103.5)
+shape = SubResource("s25")
+
+[node name="C2" type="CollisionShape2D" parent="AguaFunda"]
+position = Vector2(2120.9, 1103.5)
+shape = SubResource("s26")
+
+[node name="BordaNevoa" type="Node2D" parent="."]
+z_index = 20
+
+[node name="E" type="Polygon2D" parent="BordaNevoa"]
+polygon = PackedVector2Array(0, 528, 180, 528, 180, 2000, 0, 2000)
+vertex_colors = PackedColorArray(0.05, 0.055, 0.11, 0.5, 0.05, 0.055, 0.11, 0.0, 0.05, 0.055, 0.11, 0.0, 0.05, 0.055, 0.11, 0.5)
+
+[node name="D" type="Polygon2D" parent="BordaNevoa"]
+polygon = PackedVector2Array(2220, 528, 2400, 528, 2400, 2000, 2220, 2000)
+vertex_colors = PackedColorArray(0.05, 0.055, 0.11, 0.0, 0.05, 0.055, 0.11, 0.5, 0.05, 0.055, 0.11, 0.5, 0.05, 0.055, 0.11, 0.0)
+
+[node name="Baixo" type="Polygon2D" parent="BordaNevoa"]
+polygon = PackedVector2Array(0, 1820, 2400, 1820, 2400, 2000, 0, 2000)
+vertex_colors = PackedColorArray(0.05, 0.055, 0.11, 0.0, 0.05, 0.055, 0.11, 0.0, 0.05, 0.055, 0.11, 0.5, 0.05, 0.055, 0.11, 0.5)
+
+[node name="SombrasProjetadas" type="Node2D" parent="."]
+
+[node name="O0" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s27")
+
+[node name="O1" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s28")
+
+[node name="O2" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s29")
+
+[node name="O3" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s30")
+
+[node name="O4" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s31")
+
+[node name="O5" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s32")
+
+[node name="O6" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s33")
+
+[node name="O7" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s34")
+
+[node name="O8" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s35")
+
+[node name="O9" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s36")
+
+[node name="O10" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s37")
+
+[node name="O11" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s38")
+
+[node name="O12" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s39")
+
+[node name="O13" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s40")
+
+[node name="O14" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s41")
+
+[node name="O15" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s42")
+
+[node name="O16" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s43")
+
+[node name="O17" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s44")
+
+[node name="Pocas" type="Node2D" parent="."]
+
+[node name="Poca0" type="Marker2D" parent="Pocas"]
+position = Vector2(980, 860)
+metadata/raio = 60.0
+
+[node name="Poca1" type="Marker2D" parent="Pocas"]
+position = Vector2(1420, 1500)
+metadata/raio = 60.0
+
+[node name="Poca2" type="Marker2D" parent="Pocas"]
+position = Vector2(640, 1460)
+metadata/raio = 55.0
+
+[node name="Poca3" type="Marker2D" parent="Pocas"]
+position = Vector2(1900, 1950)
+metadata/raio = 60.0
+
+[node name="Fonte" type="Marker2D" parent="."]
+position = Vector2(1200, 1545.8)
+
+[node name="LanternaBiblioteca" type="Marker2D" parent="."]
+position = Vector2(825.98, 552.42)
+
+[node name="LuzesFixas" type="Node2D" parent="."]
+script = ExtResource("6")
+
+[node name="Luz0" type="Marker2D" parent="LuzesFixas"]
+position = Vector2(1200, 1305.5)
+metadata/raio = 240.0
+metadata/energia = 0.95
+
+[node name="Luz1" type="Marker2D" parent="LuzesFixas"]
+position = Vector2(822.56, 1267.5)
+metadata/raio = 170.0
+metadata/energia = 0.85
+
+[node name="Luz2" type="Marker2D" parent="LuzesFixas"]
+position = Vector2(1622.6, 1607.5)
+metadata/raio = 170.0
+metadata/energia = 0.85
+
+[node name="Luz3" type="Marker2D" parent="LuzesFixas"]
+position = Vector2(1992.6, 607.54)
+metadata/raio = 170.0
+metadata/energia = 0.85
+
+[node name="HUD" parent="." instance=ExtResource("5")]

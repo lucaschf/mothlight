@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mothlight — uma menina-mariposa e um lampião</title>
+<meta name="description" content="Mothlight é um jogo 2D fofo e sombrio: Lume, uma menina-mariposa com um lampião, atravessa uma cidade alagada à noite e acolhe as sombras que guardam as lembranças dos moradores. Jogue no navegador ou baixe para Windows e Linux.">
+<meta property="og:title" content="Mothlight">
+<meta property="og:description" content="Uma menina-mariposa, um lampião e uma cidade alagada que esqueceu a luz.">
+<meta property="og:image" content="assets/hero.webp">
+<link rel="icon" href="assets/icon.png">
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+:root{--bg:#0e111b;--bg2:#161b2a;--ink:#f3e6cc;--mute:#b9b3a6;--amber:#f2b35b;--amber2:#d9852c;--wine:#7d2a35;--moss:#7f9a68;--line:#2b3247}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Nunito,system-ui,sans-serif;font-weight:600;overflow-x:clip}
+a{color:var(--amber)}
+h1,h2,h3{font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif;font-weight:700;line-height:1.1;margin:0;letter-spacing:.01em}
+h2{font-size:clamp(30px,4.6vw,46px);color:var(--amber);text-shadow:0 0 24px rgba(242,179,91,.25)}
+h3{font-size:22px;color:var(--ink)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:5;background:rgba(14,17,27,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:60px}
+nav .brand{display:flex;align-items:center;gap:10px;font:700 22px Georgia,serif;color:var(--amber);text-decoration:none}
+nav .brand img{width:34px;height:34px;border-radius:50%;background:#20263a}
+nav .links{display:flex;gap:18px;margin-left:auto;overflow-x:auto}
+nav .links a{color:var(--mute);text-decoration:none;font-weight:800;font-size:15px;white-space:nowrap}
+nav .links a:hover{color:var(--amber)}
+#lang{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:4px 12px;font:800 13px Nunito,sans-serif;cursor:pointer}
+.hero{position:relative;min-height:min(92vh,820px);display:grid;place-items:center;text-align:center;background:#11141f url(assets/hero.webp) center/cover;isolation:isolate}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(14,17,27,.25),rgba(14,17,27,.7) 70%),linear-gradient(180deg,rgba(14,17,27,0) 55%,var(--bg) 100%);z-index:-1}
+.hero .logo{width:min(640px,86vw);filter:drop-shadow(0 8px 26px rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(242,179,91,.18));animation:flutua 6s ease-in-out infinite}
+.hero p{font-size:clamp(18px,2.4vw,23px);font-weight:800;max-width:620px;margin:10px auto 28px;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:12px 26px;border-radius:999px;font:700 20px Georgia,serif;text-decoration:none;border:2px solid #3a2410;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn.primary{background:linear-gradient(180deg,#f7c470,var(--amber2));color:#2a1606;box-shadow:0 0 28px rgba(242,179,91,.35)}
+.btn.ghost{background:rgba(22,27,42,.85);color:var(--ink);border-color:var(--line)}
+section{padding:84px 0}
+.band{background:var(--bg2);border-block:1px solid var(--line)}
+.lead{font-size:19px;color:var(--mute);max-width:760px;margin:14px 0 0}
+.center{text-align:center}.center .lead{margin-inline:auto}
+.grid{display:grid;gap:22px;margin-top:34px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+@media (min-width:1000px){.g5{grid-template-columns:repeat(5,1fr)}}
+.dl{font-size:16px;min-height:44px;padding:10px 18px;white-space:nowrap}
+.card{background:#141928;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.card .t{padding:18px 20px 22px}
+.card p{margin:8px 0 0;color:var(--mute);font-size:16px}
+.pers{text-align:center;padding:18px 14px 22px}
+.pers img{height:190px;width:auto;max-width:100%;object-fit:contain;aspect-ratio:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.pers h3{margin-top:12px}
+.mec{padding:20px 22px}
+.mec .ic{font-size:28px;line-height:1}
+.mec h3{margin:10px 0 0;font-size:20px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin-top:12px;align-items:center}
+kbd{display:inline-block;min-width:30px;padding:2px 9px;border:1px solid #3b4460;border-bottom-width:3px;border-radius:7px;background:#1b2133;font:800 14px Nunito,sans-serif;color:var(--ink);text-align:center;margin:0 3px 3px 0}
+.note{margin-top:26px;color:var(--mute);font-size:15px}
+.playband{text-align:center;background:radial-gradient(ellipse at 50% 0,rgba(242,179,91,.14),transparent 60%),var(--bg2);border-top:1px solid var(--line)}
+footer{padding:28px 0;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+@keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.hero .logo{animation:none}.btn{transition:none}html{scroll-behavior:auto}}
+@media (max-width:640px){nav .links{display:none}section{padding:60px 0}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#"><img src="assets/icon.png" alt="">Mothlight</a>
+  <div class="links">
+    <a href="#mundo" data-en="World">Mundo</a>
+    <a href="#personagens" data-en="Characters">Personagens</a>
+    <a href="#como" data-en="How to play">Como jogar</a>
+    <a href="#controles" data-en="Controls">Controles</a>
+    <a href="#baixar" data-en="Download">Baixar</a>
+  </div>
+  <button id="lang" aria-label="Switch to English">EN</button>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <h1><img class="logo" src="assets/logo.webp" alt="Mothlight"></h1>
+  <p data-en="A moth-girl, a lantern and a flooded town that forgot the light.">Uma menina-mariposa, um lampião e uma cidade alagada que esqueceu a luz.</p>
+  <div class="ctas">
+    <a class="btn primary" href="jogar/" data-en="▶ Play in the browser">▶ Jogar no navegador</a>
+    <a class="btn ghost" href="#baixar" data-en="Download">Baixar</a>
+  </div>
+</div></header>
+
+<section id="mundo"><div class="wrap">
+  <h2 data-en="A town under the rain">Uma cidade debaixo da chuva</h2>
+  <p class="lead" data-en="The canal rose, the lamps went out and the neighbours shut themselves in. Lume walks the drowned streets at night with a lantern on her staff. Little shadows wander the dark, each one holding a piece of someone's memory.">O canal subiu, os lampiões apagaram e os moradores se trancaram em casa. Lume anda à noite pelas ruas alagadas com um lampião na ponta do cajado. No escuro vagam sombrinhas, e cada uma guarda um pedaço da lembrança de alguém.</p>
+  <div class="grid g3">
+    <div class="card"><img src="assets/shot-facho.webp" alt="Lume aponta o facho do lampião na praça da fonte" data-en-alt="Lume points the lantern beam across the fountain square" loading="lazy"><div class="t"><h3 data-en="The fountain square">A praça da fonte</h3><p data-en="The only place where the lantern fills up again. Everything else drinks its oil.">O único lugar onde o lampião se enche de novo. Todo o resto bebe o óleo dele.</p></div></div>
+    <div class="card"><img src="assets/shot-ponte.webp" alt="Lume atravessa a ponte sobre o canal" data-en-alt="Lume crosses the bridge over the canal" loading="lazy"><div class="t"><h3 data-en="The canal">O canal</h3><p data-en="Where the water glows, the beam reveals a bridge of reflections. Look away and it's a splash.">Onde a água brilha, o facho revela uma ponte de reflexo. Se a luz sair de cima, splash.</p></div></div>
+    <div class="card"><img src="assets/shot-biblioteca.webp" alt="A janela da biblioteca acesa de novo" data-en-alt="The library window lit again" loading="lazy"><div class="t"><h3 data-en="The library">A biblioteca</h3><p data-en="Dona Espiral reads behind a dark window. Lighting it again costs Lume an Ember, and a memory.">Dona Espiral lê atrás de uma janela apagada. Reacender custa à Lume uma Brasa, e uma lembrança.</p></div></div>
+  </div>
+</div></section>
+
+<section id="personagens" class="band"><div class="wrap center">
+  <h2 data-en="Who lives here">Quem mora aqui</h2>
+  <p class="lead" data-en="Small, tired, a little scared. Everyone in town is waiting for something.">Pequenos, cansados, um pouco assustados. Todo mundo na cidade está esperando alguma coisa.</p>
+  <div class="grid g5">
+    <div class="card pers"><img src="assets/p-lume.webp" alt="Lume"><h3>Lume</h3><p data-en="A moth-girl with a wine-red cloak. She carries the light, but can't stay near it forever.">Menina-mariposa de capa vinho. Carrega a luz, mas não pode ficar perto dela para sempre.</p></div>
+    <div class="card pers"><img src="assets/p-espiral.webp" alt="Dona Espiral"><h3>Dona Espiral</h3><p data-en="The snail librarian. She lost someone in the dark, and the book they were reading together.">A caracol bibliotecária. Perdeu alguém no escuro, e o livro que liam juntas.</p></div>
+    <div class="card pers"><img src="assets/p-bergamota.webp" alt="Bergamota"><h3>Bergamota</h3><p data-en="The red panda from the apothecary. Her hands still shake; the stove has stayed cold.">A panda-vermelha da botica. As mãos ainda tremem, e o fogão continua frio.</p></div>
+    <div class="card pers"><img src="assets/p-tique.webp" alt="Tique"><h3>Tique</h3><p data-en="The bat who keeps the clock tower. Tick... and no tock.">O morcego que cuida da torre do relógio. Tic... e nada de tac.</p></div>
+    <div class="card pers"><img src="assets/p-sombra.webp" alt="Uma sombra" data-en-alt="A shadow"><h3 data-en="The shadows">As sombras</h3><p data-en="They flee the beam and grow when scared. In the dark they drink the oil.">Fogem do facho e incham quando se assustam. No escuro, bebem o óleo.</p></div>
+  </div>
+</div></section>
+
+<section id="como"><div class="wrap">
+  <h2 data-en="Light, oil and memories">Luz, óleo e lembranças</h2>
+  <div class="grid g3">
+    <div class="card mec"><div class="ic">🏮</div><h3 data-en="The lantern">O lampião</h3><p data-en="It burns oil all the time, and faster with the beam on. Go back to the fountain to fill it.">Gasta óleo o tempo todo, e mais rápido com o facho aceso. Volte à fonte para encher.</p></div>
+    <div class="card mec"><div class="ic">🔦</div><h3 data-en="The beam">O facho</h3><p data-en="Aim it to scare shadows away and to show what only the light can see.">Mire para espantar as sombras e mostrar o que só a luz enxerga.</p></div>
+    <div class="card mec"><div class="ic">🦋</div><h3 data-en="Welcoming">Acolher</h3><p data-en="Stand still near a shadow with the lantern lit and the beam off. It turns into a moth and gives back a memory.">Fique parada perto de uma sombra, com o lampião aceso e sem o facho. Ela vira mariposa e devolve uma lembrança.</p></div>
+    <div class="card mec"><div class="ic">🪝</div><h3 data-en="Hooks">Ganchos</h3><p data-en="Hang the lantern and walk away: without it, the dark shows what the light hides.">Pendure o lampião e se afaste: sem ele, o escuro mostra o que a luz esconde.</p></div>
+    <div class="card mec"><div class="ic">✨</div><h3 data-en="Embers">Brasas</h3><p data-en="Lume has five. Each one relights something in town, and makes her forget something of her own.">Lume tem cinco. Cada uma reacende algo na cidade, e faz ela esquecer algo dela.</p></div>
+    <div class="card mec"><div class="ic">🪽</div><h3 data-en="Wings">Asas</h3><p data-en="A quick flap to dash over puddles and away from trouble.">Uma batida rápida para passar por cima das poças e fugir de encrenca.</p></div>
+  </div>
+</div></section>
+
+<section id="controles" class="band"><div class="wrap">
+  <h2 data-en="Controls">Controles</h2>
+  <div class="grid g3">
+    <div class="card mec"><h3 data-en="Keyboard and mouse">Teclado e mouse</h3><div class="keys">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span data-en="walk (or arrows)">andar (ou setas)</span>
+      <span><kbd>🖱</kbd><kbd>Q</kbd></span><span data-en="hold to aim the beam">segure para mirar o facho</span>
+      <span><kbd>Shift</kbd></span><span data-en="wings">asas</span>
+      <span><kbd>E</kbd></span><span data-en="interact, hang the lantern, talk">interagir, pendurar o lampião, conversar</span>
+      <span><kbd>R</kbd></span><span data-en="restart">recomeçar</span>
+      <span><kbd>Esc</kbd></span><span data-en="menu">menu</span>
+      <span><kbd>F11</kbd></span><span data-en="fullscreen">tela cheia</span>
+    </div></div>
+    <div class="card mec"><h3 data-en="Controller">Controle</h3><div class="keys">
+      <span><kbd>L</kbd></span><span data-en="walk">andar</span>
+      <span><kbd>RT</kbd><kbd>RB</kbd></span><span data-en="beam (aim with the stick)">facho (mira com o analógico)</span>
+      <span><kbd>B</kbd><kbd>LB</kbd></span><span data-en="wings">asas</span>
+      <span><kbd>A</kbd><kbd>X</kbd></span><span data-en="interact">interagir</span>
+      <span><kbd>Start</kbd></span><span data-en="menu">menu</span>
+    </div></div>
+    <div class="card mec"><h3 data-en="In dialogues">Nos diálogos</h3><div class="keys">
+      <span><kbd>E</kbd></span><span data-en="next line">próxima fala</span>
+      <span><kbd>↑</kbd><kbd>↓</kbd></span><span data-en="choose">escolher</span>
+    </div><p data-en="The game pauses while someone is talking.">O jogo pausa enquanto alguém fala.</p></div>
+  </div>
+</div></section>
+
+<section id="baixar"><div class="wrap">
+  <h2 data-en="Download">Baixar</h2>
+  <p class="lead" data-en="Test chapter: Dona Espiral's library. Unzip and open, no install needed.">Capítulo de teste: a biblioteca da Dona Espiral. Descompacte e abra, sem instalar nada.</p>
+  <div class="grid g3">
+    <div class="card mec"><h3>Windows</h3><p data-en="64-bit. If Windows warns about an unknown publisher, click “More info” and then “Run anyway”.">64 bits. Se o Windows avisar sobre editor desconhecido, clique em “Mais informações” e depois em “Executar assim mesmo”.</p><p><a class="btn ghost dl" href="https://github.com/lucaschf/mothlight/releases/latest/download/Mothlight-windows.zip" data-en="⬇ Windows (.zip)">⬇ Windows (.zip)</a></p></div>
+    <div class="card mec"><h3>Linux</h3><p data-en="64-bit. Give Mothlight.x86_64 permission to run and open it.">64 bits. Dê permissão de execução ao Mothlight.x86_64 e abra.</p><p><a class="btn ghost dl" href="https://github.com/lucaschf/mothlight/releases/latest/download/Mothlight-linux.zip" data-en="⬇ Linux (.zip)">⬇ Linux (.zip)</a></p></div>
+    <div class="card mec"><h3 data-en="Browser">Navegador</h3><p data-en="Runs on a computer, in Chrome, Edge or Firefox. The first load takes a moment (about 120 MB).">Roda no computador, no Chrome, Edge ou Firefox. A primeira carga demora um pouco (uns 120 MB).</p><p><a class="btn ghost" href="jogar/" data-en="▶ Play now">▶ Jogar agora</a></p></div>
+  </div>
+  <p class="note" data-en="The game is in Portuguese for now.">Por enquanto o jogo está em português.</p>
+</div></section>
+
+<section class="playband"><div class="wrap">
+  <h2 data-en="The lantern is lit">O lampião está aceso</h2>
+  <p class="lead" style="margin:12px auto 26px" data-en="Somebody in the library is waiting by the window.">Alguém na biblioteca está esperando perto da janela.</p>
+  <a class="btn primary" href="jogar/" data-en="▶ Play now">▶ Jogar agora</a>
+</div></section>
+
+<footer><div class="wrap"><span data-en="Mothlight · made by lucaschf">Mothlight · feito por lucaschf</span><span><a href="https://github.com/lucaschf/mothlight" data-en="Code on GitHub">Código no GitHub</a></span></div></footer>
+<script>
+(function(){
+var META={pt:{title:document.title,desc:document.querySelector('meta[name=description]').content,og:document.querySelector('meta[property="og:description"]').content},
+en:{title:'Mothlight — a moth-girl and a lantern',desc:'Mothlight is a cute and gloomy 2D game: Lume, a moth-girl with a lantern, crosses a flooded town at night and welcomes the shadows that hold the townsfolk\'s memories. Play in your browser or download for Windows and Linux.',og:'A moth-girl, a lantern and a flooded town that forgot the light.'}};
+var els=[].slice.call(document.querySelectorAll('[data-en]')),alts=[].slice.call(document.querySelectorAll('[data-en-alt]'));
+els.forEach(function(e){e.dataset.pt=e.innerHTML});alts.forEach(function(e){e.dataset.ptAlt=e.alt});
+var btn=document.getElementById('lang');
+function set(l){
+  var en=l==='en';
+  els.forEach(function(e){e.innerHTML=en?e.dataset.en:e.dataset.pt});
+  alts.forEach(function(e){e.alt=en?e.dataset.enAlt:e.dataset.ptAlt});
+  document.documentElement.lang=en?'en':'pt-BR';
+  var m=META[en?'en':'pt'];document.title=m.title;
+  document.querySelector('meta[name=description]').content=m.desc;
+  document.querySelector('meta[property="og:description"]').content=m.og;
+  btn.textContent=en?'PT':'EN';btn.setAttribute('aria-label',en?'Mudar para português':'Switch to English');
+  try{localStorage.setItem('mothlight-lang',l)}catch(_){}
+}
+var saved=null;try{saved=localStorage.getItem('mothlight-lang')}catch(_){}
+var q=(location.search.match(/[?&]lang=(pt|en)/)||[])[1];
+var l=q||saved||(/^pt/i.test(navigator.language||'pt')?'pt':'en');
+if(l==='en')set('en');
+btn.addEventListener('click',function(){set(document.documentElement.lang==='en'?'pt':'en')});
+})();
+</script>
+</body>
+</html>

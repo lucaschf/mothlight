@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lampião: exploração</title>
+<meta name="claude:search" content="Protótipo de jogo de exploração aconchegante e sombrio, visto de cima. Uma menina-mariposa com um lampião ilumina uma praça alagada na chuva: mira um facho de luz, pendura o lampião em ganchos para enxergar pegadas que só existem no escuro, atravessa pontes de reflexo e acolhe sombras que guardam as lembranças da Dona Espiral, uma lesma bibliotecária.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#15121a;color:#efe3cf;font:16px/1.5 Nunito,sans-serif;display:grid;place-items:center;overflow-x:clip}
+main{width:min(100vw,calc((100vh - 96px) * 16 / 9),1280px);padding:12px}
+.tela{position:relative;border:3px solid #1a1418;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #3d3f4c,0 20px 60px #000a}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#221e29;touch-action:none;cursor:crosshair}
+p{margin:10px 4px 0;color:#b9b6ad;font-size:14px}
+kbd{font:700 13px Nunito,sans-serif;background:#2c2835;border:1px solid #575a68;border-radius:5px;padding:1px 6px;color:#efe3cf}
+#toque{position:absolute;right:14px;bottom:14px;display:none;gap:10px}
+#toque button{width:68px;height:68px;border-radius:50%;border:3px solid #1a1418;background:#e6dac2cc;color:#1a1418;font:20px "Caveat Brush",cursive;touch-action:none;user-select:none}
+#toque button.on,#toque .luz{background:#ffc46bdd}
+@media (pointer:coarse){#toque{display:flex}.teclado{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="tela">
+    <canvas id="cv" width="960" height="540" aria-label="Jogo Lampião, protótipo de exploração"></canvas>
+    <div id="toque"><button data-b="asas">asas</button><button data-b="facho" class="luz">facho</button><button data-b="falar">falar</button></div>
+  </div>
+  <p class="teclado"><kbd>WASD</kbd> ou setas andar · <kbd>Shift</kbd> bater de asas · segure o mouse ou <kbd>Q</kbd> facho · <kbd>E</kbd> ou <kbd>Espaço</kbd> gancho e conversa · <kbd>R</kbd> recomeçar · controle também funciona</p>
+  <p>Protótipo do capítulo da Dona Espiral. Arte gerada com o Gemini a partir da bíblia de arte; gancho, pegadas, mariposas e a ponte de reflexo ainda são desenhados em código.</p>
+</main>
+<script src="arte.js"></script>
+<script>
+{
+const cv = document.getElementById('cv'), W = 960, H = 540, R = Math.min(2, window.devicePixelRatio || 1);
+cv.width = W * R; cv.height = H * R;
+const c = cv.getContext('2d');
+const fx = makeParticles(), rain = makeRain(140, W, H);
+const Z = 1.05, VW = W / Z, VH = H / Z, WW = 2040, WH = 1148;
+
+// ---------- mapa (coordenadas medidas sobre art/assets/praca.webp, 2040x1148) ----------
+const bridges = [[495, 430, 190, 300], [1365, 430, 200, 300]];
+const water = { x: 0, y: 455, w: WW, h: 210 };
+const blocks = [
+  { x: 0, y: 0, w: 740, h: 335 }, { x: 740, y: 0, w: 340, h: 240 }, { x: 1080, y: 0, w: 470, h: 330 }, { x: 1550, y: 0, w: 490, h: 330 },
+  { x: 0, y: 640, w: 470, h: 440 }, { x: 0, y: 1080, w: 120, h: 68 },
+  { x: 880, y: 785, w: 280, h: 130 },
+  { x: 1520, y: 700, w: 520, h: 365 }, { x: 1420, y: 880, w: 120, h: 90 },
+  { x: 1214, y: 684, w: 26, h: 16 }, { x: 521, y: 1082, w: 28, h: 16 },
+  { x: -50, y: -50, w: WW + 100, h: 50 }, { x: -50, y: WH, w: WW + 100, h: 50 }, { x: -50, y: 0, w: 50, h: WH }, { x: WW, y: 0, w: 50, h: WH }];
+const refl = { x: 905, y: 440, w: 80, h: 240 };              // ponte de reflexo: só existe sob o facho
+const fountain = { x: 1020, y: 705 }, fountainRefill = { x: 1020, y: 850 };
+const puddles = [[870, 1030, 70], [1250, 820, 60], [700, 420, 50], [1700, 1110, 60]];
+const hooks = [{ x: 300, y: 405 }, { x: 1200, y: 1010 }];
+const layers = [
+  { id: 'torre', x: 1535, y: 385, base: 1062 }, { id: 'fonte', x: 851, y: 642, base: 915 },
+  { id: 'poste1', x: 1191, y: 385, base: 698 }, { id: 'poste2', x: 483, y: 821, base: 1096 }];
+const libWindow = { x: 450, y: 245 };
+// pegadas da companheira: da porta da biblioteca, pela beira do canal, sobre a ponte de reflexo, até a leitora
+const pathPts = [[610, 405], [700, 418], [820, 425], [945, 432], [945, 560], [945, 690], [870, 742], [830, 830], [795, 950], [762, 1048]];
+const prints = [];
+for (let i = 0, k = 0; i < pathPts.length - 1; i++) {
+  const [ax, ay] = pathPts[i], [bx, by] = pathPts[i + 1], len = Math.hypot(bx - ax, by - ay), a = Math.atan2(by - ay, bx - ax);
+  for (let d = 0; d < len; d += 24, k++) { const s = k % 2 ? 5 : -5; prints.push({ x: ax + Math.cos(a) * d - Math.sin(a) * s, y: ay + Math.sin(a) * d + Math.cos(a) * s, a }); }
+}
+const LEITORA = { x: 762, y: 1060 };
+
+const IMG = {}, srcs = { mapa: '../art/assets/praca.webp', caminhada: '../art/assets/lume-caminhada.png',
+  snail: '../art/assets/espiral.png', panda: '../art/assets/bergamota.png', bat: '../art/assets/tique.png', sombra: '../art/assets/sombra.png' };
+for (const l of layers) srcs['camada-' + l.id] = `art/assets/camada-${l.id}.png`;
+const loaded = Promise.all(Object.entries(srcs).map(([k, u]) => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = u; IMG[k] = i; })));
+
+// ---------- texto ----------
+const FRAGS = [
+  '...e ela marcava a página com uma fita vermelha.',
+  'Duas vozes lendo a mesma história, uma de cada lado da mesa.',
+  '"Não leia o final sem mim", ela dizia.',
+  'A água subiu numa terça. Ninguém leu nada naquela noite.',
+  'Os livros ficaram esperando a outra voz.'];
+const T_PORTA = ['Não adianta bater, querida. Sem a voz dela, os livros não falam.', 'Ela saía toda noite pela beira do canal. As pegadas dela ainda devem estar lá, mas eu não enxergo nada no escuro.'];
+const T_MEMORIA = ['— Capítulo três. Você lê o dragão, eu leio a princesa.', '— Amanhã a gente termina. Não leia o final sem mim.'];
+const T_PORTA2 = ['Você viu ela, não viu? Eu senti daqui.', 'Eu nunca li o final. Achei que, se não lesse, ela ainda ia voltar pra terminar.'];
+const T_ACENDE = ['A janela... está quente de novo.', 'Vou ler o final em voz alta. Pra ela, e pra quem quiser ouvir.'];
+const T_ESCURO = ['Fica um pouco, então. A gente lê no escuro mesmo, baixinho.', 'Vou pendurar uma luzinha na janela. Só pra mesa, só pra mim.'];
+const OBJ = ['Vá até a biblioteca, ao norte, à esquerda da praça.', 'Pendure o lampião num gancho e siga as pegadas no escuro.', 'Volte com o lampião e acolha a sombra da leitora.', 'Volte à porta da biblioteca.', ''];
+
+// ---------- estado ----------
+let pl, shades, npcs, moths, lamp, chap, cam, state, dlg, T = 0, toast = null, shown, cold, choice, brasa, splashes;
+function reset() {
+  pl = { x: 1020, y: 1000, vx: 0, vy: 0, face: 1, oil: 100, inv: 0, walk: 0, dash: 0, dcd: 0, dvx: 0, dvy: 0, ax: 0, ay: 1, safe: { x: 1020, y: 1000 }, dir: 0 };
+  lamp = null;                                      // null = na mão; senão o gancho onde está pendurado
+  shades = [[250, 400], [1750, 400], [650, 1000], [1300, 960], [1900, 1110]].map(([x, y], i) => ({ kind: 'miuda', x, y, hx: x, hy: y, tx: x, ty: y, t: Math.random() * 9, frag: i, hug: 0, grow: 1, hitT: 0, alive: 1 }));
+  shades.push({ kind: 'grudenta', x: 600, y: 402, hx: 600, hy: 402, tx: 600, ty: 402, t: 0, hug: 0, grow: 1.1, hitT: 0, alive: 1 });
+  npcs = [
+    { kind: 'snail', x: 600, y: 372, name: 'Dona Espiral', hidden: 1 },
+    { kind: 'panda', x: 1360, y: 372, name: 'Bergamota', lines: ['Hoje não, querida. Minhas mãos ainda tremem.', 'Volte outra noite. Quem sabe eu tenha coragem de acender o fogão.'] },
+    { kind: 'bat', x: 1745, y: 1105, name: 'Tique', lines: ['Tic... e nada de tac.', 'O ponteiro está parado de propósito. Volte quando a água baixar.'] }];
+  moths = []; chap = 0; brasa = 5; choice = null; cold = 0; splashes = 0;
+  cam = { x: pl.x - VW / 2, y: pl.y - VH / 2 }; state = 'titulo'; dlg = null; toast = null; shown = {};
+}
+reset();
+window.lampiaoDebug = () => ({ pl, shades, npcs, moths, hooks, refl, LEITORA, get lamp() { return lamp; }, get chap() { return chap; }, get dlg() { return dlg; }, get state() { return state; }, get brasa() { return brasa; }, get beam() { return beam(); } });
+
+// ---------- entrada ----------
+const keys = {}, mouse = { x: 0, y: 0, down: 0, used: 0 }, touch = { facho: 0 };
+const map = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', KeyQ: 'q', KeyF: 'q' };
+addEventListener('keydown', e => {
+  if (dlg && dlg.opts && dlg.done && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'].includes(e.code)) { dlg.sel = 1 - dlg.sel; e.preventDefault(); return; }
+  if (map[e.code]) { keys[map[e.code]] = 1; e.preventDefault(); }
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyK') { e.preventDefault(); if (!e.repeat) flap(); }
+  if (['Space', 'KeyE', 'Enter'].includes(e.code)) { e.preventDefault(); if (!e.repeat) act(); }
+  if (e.code === 'KeyR') { reset(); state = 'jogo'; }
+});
+addEventListener('keyup', e => { if (map[e.code]) keys[map[e.code]] = 0; });
+const toLogical = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+let joy = null;
+cv.addEventListener('pointerdown', e => {
+  if (state !== 'jogo' || dlg) { act(); return; }
+  if (e.pointerType === 'mouse') { [mouse.x, mouse.y] = toLogical(e); mouse.used = 1; if (e.button === 0) mouse.down = 1; return; }
+  cv.setPointerCapture(e.pointerId); joy = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+});
+cv.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') { [mouse.x, mouse.y] = toLogical(e); mouse.used = 1; }
+  else if (joy) { joy.dx = e.clientX - joy.x; joy.dy = e.clientY - joy.y; }
+});
+addEventListener('pointerup', e => { if (e.pointerType === 'mouse') mouse.down = 0; else joy = null; });
+cv.addEventListener('pointercancel', () => joy = null);
+cv.addEventListener('contextmenu', e => e.preventDefault());
+for (const b of document.querySelectorAll('#toque button')) b.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  if (b.dataset.b === 'falar') act(); else if (b.dataset.b === 'asas') flap();
+  else { touch.facho = !touch.facho; b.classList.toggle('on', touch.facho); }
+});
+let gpPrev = [];
+function pollPad() {
+  const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null;
+  if (!gp) return null;
+  const btn = i => gp.buttons[i] && gp.buttons[i].pressed, edge = i => btn(i) && !gpPrev[i];
+  if (edge(0) || edge(2)) act(); if (edge(1) || edge(4)) flap();
+  if (dlg && dlg.opts && dlg.done && (edge(14) || edge(15) || Math.abs(gp.axes[0]) > 0.6 && !gpPrev.ax)) dlg.sel = 1 - dlg.sel;
+  gpPrev = gp.buttons.map(b => b.pressed); gpPrev.ax = Math.abs(gp.axes[0]) > 0.6;
+  return { mx: Math.abs(gp.axes[0]) > 0.2 ? gp.axes[0] : 0, my: Math.abs(gp.axes[1]) > 0.2 ? gp.axes[1] : 0, ax: gp.axes[2] || 0, ay: gp.axes[3] || 0, beam: btn(5) || btn(7) || Math.hypot(gp.axes[2] || 0, gp.axes[3] || 0) > 0.45 };
+}
+let pad = null;
+
+function say(name, pages, after, opts) { dlg = { name, pages, i: 0, chars: 0, after, opts, sel: 0, done: 0 }; }
+function hint(key, text, t = 4) { if (shown[key]) return; shown[key] = 1; toast = { text, t }; }
+function act() {
+  if (state === 'titulo') { state = 'jogo'; return; }
+  if (state === 'fim') { reset(); state = 'jogo'; return; }
+  if (dlg) {
+    const full = dlg.pages[dlg.i].length;
+    if (dlg.chars < full) { dlg.chars = full; return; }
+    if (dlg.i < dlg.pages.length - 1) { dlg.i++; dlg.chars = 0; return; }
+    const a = dlg.after, sel = dlg.sel, had = !!dlg.opts; dlg = null; a && a(had ? sel : undefined); return;
+  }
+  const h = nearHook();
+  if (h) {
+    if (!lamp) { lamp = h; fx.add(h.x + 14, h.y - 58, 12, P.amber, 90, 0.5); hint('soltou', 'Sem o lampião, o escuro mostra o que a luz esconde.', 4); return; }
+    if (lamp === h) { lamp = null; fx.add(h.x + 14, h.y - 58, 12, P.amber, 90, 0.5); return; }
+  }
+  const n = nearNpc();
+  if (n) {
+    if (n.kind === 'snail') talkEspiral(); else say(n.name, n.lines);
+  }
+}
+const nearNpc = () => npcs.find(n => !n.hidden && Math.hypot(n.x - pl.x, n.y - pl.y) < 62);
+const nearHook = () => hooks.find(h => Math.hypot(h.x - pl.x, h.y - pl.y) < 55);
+function talkEspiral() {
+  if (chap === 3) say('Dona Espiral', T_PORTA2, () => say('Dona Espiral', ['Você gastaria uma Brasa para reacender a janela da biblioteca?'], k => {
+    choice = k === 0 ? 'acendeu' : 'escuro';
+    if (choice === 'acendeu') { brasa--; fx.add(libWindow.x, libWindow.y, 40, P.amber, 220, 1.2); }
+    say('Dona Espiral', choice === 'acendeu' ? T_ACENDE : T_ESCURO, () => {
+      if (choice === 'acendeu') toast = { text: 'Lume esqueceu o cheiro da primeira chama que viu. Restam ' + brasa + ' Brasas.', t: 4.5 };
+      chap = 4; setTimeout(() => { if (chap === 4) state = 'fim'; }, 4200);
+    });
+  }, ['Acender (Lume esquece algo)', 'Ficar com ela no escuro']));
+  else say('Dona Espiral', ['Obrigada por ficar. Vou ler mais um pouco.']);
+}
+function flap() {
+  if (state !== 'jogo' || dlg || pl.dcd > 0) return;
+  let dx = pl.vx, dy = pl.vy; const m = Math.hypot(dx, dy);
+  if (m < 20) { dx = pl.ax; dy = pl.ay; } else { dx /= m; dy /= m; }
+  pl.dash = 0.18; pl.dcd = 0.6; pl.dvx = dx * 500; pl.dvy = dy * 500;
+  fx.add(pl.x, pl.y - 40, 10, P.paper, 90, 0.4);
+}
+
+// ---------- regras ----------
+const inR = (x, y, b, r = 0) => x + r > b.x && x - r < b.x + b.w && y + r > b.y && y - r < b.y + b.h;
+const solid = (x, y, r) => blocks.some(b => inR(x, y, b, r));
+const onBridge = (x, y) => bridges.some(([bx, by, bw, bh]) => x > bx && x < bx + bw && y > by - 4 && y < by + bh + 4);
+const wet = (x, y, r) => inR(x, y, water, r) && !onBridge(x, y);
+function beam() {
+  if (lamp || pl.oil <= 0 || state !== 'jogo' || dlg) return null;
+  let on = keys.q || mouse.down || touch.facho || (pad && pad.beam), a;
+  if (!on) return null;
+  if (pad && Math.hypot(pad.ax, pad.ay) > 0.45) a = Math.atan2(pad.ay, pad.ax);
+  else if (mouse.down || (mouse.used && !keys.q && !touch.facho)) a = Math.atan2(mouse.y / Z + cam.y - (pl.y - 24), mouse.x / Z + cam.x - pl.x);
+  else a = Math.atan2(pl.ay, pl.ax);
+  return { x: pl.x, y: pl.y, a, len: 300, s: 0.3 };
+}
+function covers(b, x, y) {
+  if (!b) return false;
+  const dx = x - b.x, dy = y - b.y, d = Math.hypot(dx, dy);
+  if (d < 30) return true;
+  if (d > b.len) return false;
+  let da = Math.atan2(dy, dx) - b.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+  return Math.abs(da) < b.s;
+}
+const reflOK = (x, y, B) => x > refl.x && x < refl.x + refl.w && covers(B, x, y);
+const lightR = () => pl.oil > 0 ? 50 + pl.oil * 1.1 : 26;
+const inDark = () => !!lamp && Math.hypot(lamp.x - pl.x, lamp.y - pl.y) > 170;
+
+function update(dt) {
+  T += dt; fx.step(dt); pad = pollPad();
+  if (state !== 'jogo') return;
+  if (dlg) { dlg.chars = Math.min(dlg.pages[dlg.i].length, dlg.chars + dt * 45); dlg.done = dlg.i === dlg.pages.length - 1 && dlg.chars >= dlg.pages[dlg.i].length; return; }
+  let ix = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), iy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
+  if (pad && (pad.mx || pad.my)) { ix = pad.mx; iy = pad.my; }
+  if (joy && Math.hypot(joy.dx, joy.dy) > 12) { const m = Math.hypot(joy.dx, joy.dy); ix = joy.dx / m; iy = joy.dy / m; }
+  const im = Math.hypot(ix, iy), sp = 165;
+  if (im > 0.1) { pl.ax = ix / im; pl.ay = iy / im; if (Math.abs(ix) > 0.2) pl.face = Math.sign(ix); }
+  const B = beam();
+  // movimento com inércia; poças dobram o deslize
+  const slick = puddles.some(([x, y, r]) => Math.hypot(x - pl.x, (y - pl.y) * 1.6) < r);
+  const tvx = im > 0.1 ? ix / Math.max(1, im) * sp : 0, tvy = im > 0.1 ? iy / Math.max(1, im) * sp : 0;
+  const tau = im > 0.1 ? 0.06 : (slick ? 0.16 : 0.05), k = 1 - Math.exp(-dt / tau);
+  pl.vx += (tvx - pl.vx) * k; pl.vy += (tvy - pl.vy) * k;
+  pl.dcd -= dt;
+  let vx = pl.vx, vy = pl.vy;
+  if (pl.dash > 0) { pl.dash -= dt; vx = pl.dvx; vy = pl.dvy; }
+  const dashing = pl.dash > 0;
+  const can = (x, y) => !solid(x, y, 12) && (dashing || !wet(x, y, 10) || reflOK(x, y, B));
+  const nx = pl.x + vx * dt; if (can(nx, pl.y)) pl.x = nx; else { pl.vx = 0; pl.dash = Math.min(pl.dash, 0); }
+  const ny = pl.y + vy * dt; if (can(pl.x, ny)) pl.y = ny; else { pl.vy = 0; pl.dash = Math.min(pl.dash, 0); }
+  if (!wet(pl.x, pl.y, 10)) pl.safe = { x: pl.x, y: pl.y };
+  else if (!dashing && wet(pl.x, pl.y, 2) && !reflOK(pl.x, pl.y, B)) {
+    fx.add(pl.x, pl.y - 10, 18, '#a9c4dc', 140, 0.6); pl.x = pl.safe.x; pl.y = pl.safe.y; pl.vx = pl.vy = 0; pl.oil = Math.max(0, pl.oil - 10); splashes++;
+    toast = { text: splashes === 1 ? 'Splash! A ponte de reflexo some quando a luz sai de cima.' : 'Splash!', t: 3 };
+  }
+  pl.walk = Math.hypot(pl.vx, pl.vy) > 20 ? pl.walk + dt * Math.hypot(pl.vx, pl.vy) / 18 : 0;
+  pl.inv -= dt; cold = Math.max(0, cold - dt * 0.5);
+  // óleo
+  const nearFountain = Math.hypot(fountainRefill.x - pl.x, fountainRefill.y - pl.y) < 200;
+  if (!lamp) pl.oil = nearFountain ? Math.min(100, pl.oil + 25 * dt) : Math.max(0, pl.oil - (B ? 3 : 1) * dt);
+  // dicas
+  if (T > 1.2) hint('facho', 'Segure o botão do mouse (ou Q) para mirar o facho do lampião.', 4.5);
+  if (nearHook()) hint('gancho', lamp ? 'E: pegar o lampião de volta.' : 'E: pendurar o lampião no gancho.', 3.5);
+  if (Math.abs(pl.x - 945) < 80 && Math.abs(pl.y - 440) < 40 || Math.abs(pl.x - 945) < 80 && Math.abs(pl.y - 685) < 40) hint('ponte', 'A água brilha aqui. Ilumine com o facho para ver a ponte de reflexo.', 4.5);
+  // capítulo
+  if (chap === 1 && inDark() && Math.hypot(LEITORA.x - pl.x, LEITORA.y - pl.y) < 80) {
+    chap = 2; shades.push({ kind: 'leitora', x: LEITORA.x, y: LEITORA.y, hx: LEITORA.x, hy: LEITORA.y, tx: LEITORA.x, ty: LEITORA.y, t: 0, hug: 0, grow: 1.5, hitT: 0, alive: 1 });
+    fx.add(LEITORA.x, LEITORA.y - 40, 30, '#c8d4ff', 120, 1.2); toast = { text: 'As pegadas terminam numa sombra sentada, com um livro no colo.', t: 4.5 };
+  }
+  // sombras
+  const halo = !lamp && !B && pl.oil > 0, still = Math.hypot(pl.vx, pl.vy) < 25;
+  for (const s of shades) {
+    if (!s.alive) continue;
+    s.t += dt;
+    const dx = pl.x - s.x, dy = pl.y - s.y, d = Math.hypot(dx, dy) || 1;
+    let vx2 = 0, vy2 = 0;
+    const lit = covers(B, s.x, s.y - 20);
+    if (lit && s.kind !== 'leitora') {
+      vx2 = -dx / d * 150; vy2 = -dy / d * 150; s.hug = 0;
+      if (s.hitT <= 0 && s.kind === 'miuda') { s.grow = Math.min(1.6, s.grow + 0.15); }
+      s.hitT = 1.2;
+    } else {
+      s.hitT -= dt;
+      const need = { miuda: 2, grudenta: 3, leitora: 4 }[s.kind] * s.grow;
+      if (halo && d < 75 && (s.kind !== 'miuda' || still)) {
+        s.hug += dt; if (s.kind === 'miuda') hint('acolher', 'Fique parada perto dela, sem o facho, para acolher.', 4);
+        if (s.hug >= need) { embrace(s); continue; }
+      } else s.hug = Math.max(0, s.hug - dt * 1.5);
+      if (s.kind === 'miuda') {
+        if (halo && d < 170 && still) { if (d > 48) { vx2 = dx / d * 35; vy2 = dy / d * 35; } }
+        else if ((inDark() || pl.oil <= 0) && d < 220) { vx2 = dx / d * 80; vy2 = dy / d * 80; }
+        else {
+          if (Math.hypot(s.tx - s.x, s.ty - s.y) < 8) { s.tx = s.hx + (Math.random() - 0.5) * 220; s.ty = s.hy + (Math.random() - 0.5) * 160; }
+          const ex = s.tx - s.x, ey = s.ty - s.y, e = Math.hypot(ex, ey) || 1; vx2 = ex / e * 30; vy2 = ey / e * 30;
+        }
+        if (d < 24 && pl.inv <= 0 && (inDark() || pl.oil <= 0)) {
+          pl.oil = Math.max(0, pl.oil - 20); pl.inv = 1.2; cold = 1.5; fx.add(pl.x, pl.y - 30, 14, '#120f16', 160, 0.7);
+          s.hx = s.x - dx / d * 160; s.hy = s.y - dy / d * 160; s.tx = s.hx; s.ty = s.hy;
+          toast = { text: 'Uma sombra bebeu um pouco do óleo. Que frio.', t: 2.5 };
+        }
+      } else { const ex = s.hx - s.x, ey = s.hy - s.y, e = Math.hypot(ex, ey); if (e > 2) { vx2 = ex / e * 60; vy2 = ey / e * 60; } }
+    }
+    const nx2 = s.x + vx2 * dt, ny2 = s.y + vy2 * dt;
+    if (!solid(nx2, ny2, 8) && !wet(nx2, ny2, 4)) { s.x = nx2; s.y = ny2; }
+  }
+  // mariposas seguem a Lume em fila
+  moths.forEach((m, i) => {
+    const ang = T * 0.8 + i * TAU / moths.length, rr = 44 + (i % 2) * 14;
+    const tx = pl.x + Math.cos(ang) * rr, ty = pl.y - 70 + Math.sin(ang) * rr * 0.45 + Math.sin(T * 3 + i) * 5;
+    m.x += (tx - m.x) * Math.min(1, dt * (2.5 - i * 0.15)); m.y += (ty - m.y) * Math.min(1, dt * (2.5 - i * 0.15));
+  });
+  if (toast && (toast.t -= dt) <= 0) toast = null;
+  // câmera adianta na direção do movimento e do facho
+  let lx = pl.vx * 0.25, ly = pl.vy * 0.25;
+  if (B) { lx += Math.cos(B.a) * 70; ly += Math.sin(B.a) * 70; }
+  cam.x += (Math.max(0, Math.min(WW - VW, pl.x + lx - VW / 2)) - cam.x) * Math.min(1, dt * 4);
+  cam.y += (Math.max(0, Math.min(WH - VH, pl.y + ly - VH / 2)) - cam.y) * Math.min(1, dt * 4);
+}
+function embrace(s) {
+  s.alive = 0; moths.push({ x: s.x, y: s.y - 30 });
+  fx.add(s.x, s.y - 30, 24, '#e9e4d4', 110, 1);
+  if (s.kind === 'miuda') toast = { text: FRAGS[s.frag], t: 4.5 };
+  else if (s.kind === 'grudenta') say('Dona Espiral (atrás da porta)', T_PORTA, () => { chap = Math.max(chap, 1); toast = { text: 'Pendure o lampião num gancho e ande no escuro para ver as pegadas.', t: 5 }; });
+  else say('Lembrança', T_MEMORIA, () => { chap = 3; npcs[0].hidden = 0; toast = { text: 'A porta da biblioteca rangeu.', t: 3.5 }; });
+}
+
+// ---------- desenho ----------
+const SPR_H = 96;
+const S = (x, y) => [(x - cam.x) * Z, (y - cam.y) * Z];
+function sprite(img, x, y, h, flip = 0, sy = 1) {
+  if (!img || !img.width) return;
+  const w = img.width * h / img.height;
+  c.save(); c.translate(x, y); if (flip) c.scale(-1, 1); c.scale(1, sy);
+  c.drawImage(img, -w / 2, -h, w, h); c.restore();
+}
+function feetShadow(x, y, r) { ell(c, x, y, r, r * 0.35); c.fillStyle = 'rgba(16,12,20,.45)'; c.fill(); }
+function wedge(ctx, b) { ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.arc(b.x, b.y, b.len, b.a - b.s, b.a + b.s); ctx.closePath(); }
+function drawHook(h) {
+  c.save(); c.translate(h.x, h.y);
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -66); c.lineTo(16, -66); c.lineTo(16, -60);
+  c.strokeStyle = '#1b1820'; c.lineWidth = 5; c.stroke(); c.strokeStyle = '#4a4b55'; c.lineWidth = 2.5; c.stroke();
+  ell(c, 0, 0, 7, 3); c.fillStyle = '#1b1820'; c.fill();
+  c.restore();
+  if (lamp === h) drawLantern(c, h.x + 16, h.y - 60, 2.2, 1, T);
+}
+
+function drawWorld(B) {
+  c.save(); c.scale(Z, Z); c.translate(-cam.x, -cam.y);
+  if (IMG.mapa.width) c.drawImage(IMG.mapa, 0, 0, WW, WH);
+  // ponte de reflexo: só a parte sob o facho
+  if (B) {
+    c.save(); wedge(c, B); c.clip();
+    c.fillStyle = 'rgba(190,215,255,.32)'; c.fillRect(refl.x, water.y - 4, refl.w, water.h + 8);
+    c.strokeStyle = 'rgba(240,248,255,.6)'; c.lineWidth = 2;
+    for (let y = water.y; y < water.y + water.h; y += 15) { c.beginPath(); c.moveTo(refl.x + 4, y); c.lineTo(refl.x + refl.w - 4, y + 2); c.stroke(); }
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.strokeRect(refl.x, water.y - 4, refl.w, water.h + 8);
+    c.restore();
+  }
+  const list = [];
+  for (const l of layers) list.push([l.base, () => { const im = IMG['camada-' + l.id]; if (im.width) c.drawImage(im, l.x, l.y); }]);
+  for (const h of hooks) list.push([h.y, () => drawHook(h)]);
+  for (const n of npcs) if (!n.hidden) list.push([n.y, () => {
+    feetShadow(n.x, n.y, 22);
+    sprite(IMG[n.kind], n.x, n.y, SPR_H, pl.x < n.x && n.kind !== 'snail', 1 + Math.sin(T * 2 + n.x) * 0.012);
+  }]);
+  for (const s of shades) if (s.alive) list.push([s.y, () => {
+    const h = (s.kind === 'leitora' ? 64 : 62) * s.grow, calm = s.hug > 0;
+    c.save(); c.globalAlpha = s.kind === 'leitora' ? 0.85 : 1; feetShadow(s.x, s.y, 18 * s.grow);
+    sprite(IMG.sombra, s.x + (calm ? 0 : Math.sin(s.t * 13) * (s.hitT > 0 ? 2 : 0)), s.y, h, pl.x < s.x, 1 + Math.sin(s.t * (calm ? 2 : 5)) * 0.05);
+    c.restore();
+  }]);
+  const drawLume = () => {
+    if (pl.inv > 0 && (T * 14 | 0) % 2) return;
+    const moving = Math.hypot(pl.vx, pl.vy) > 20 || pl.dash > 0;
+    if (moving) pl.dir = Math.abs(pl.vx) > Math.abs(pl.vy) * 0.8 ? 1 : (pl.vy < 0 ? 2 : 0);
+    if (B && !moving) { const ca = Math.cos(B.a), sa = Math.sin(B.a); pl.dir = Math.abs(ca) > Math.abs(sa) ? 1 : (sa < 0 ? 2 : 0); if (Math.abs(ca) > 0.2) pl.face = Math.sign(ca); }
+    const dir = pl.dir, fr = moving ? Math.floor(pl.walk * 0.95) % 4 : 0;
+    const sh = IMG.caminhada, cw = sh.width / 4, ch = sh.height / 3, h = SPR_H * 1.08, w = cw * h / ch;
+    const bob = moving ? 0 : Math.sin(T * 2), lift = pl.dash > 0 ? Math.sin(pl.dash / 0.18 * Math.PI) * 10 : 0;
+    c.save(); c.translate(pl.x, pl.y - bob - lift); if (dir === 1 && pl.face < 0) c.scale(-1, 1);
+    c.drawImage(sh, fr * cw, dir * ch, cw, ch, -w / 2, -h, w, h);
+    c.restore();
+    const lx = dir === 1 ? pl.face * 0.42 : (dir === 0 ? 0.36 : -0.36);
+    pl.lx = pl.x + lx * h; pl.ly = pl.y - bob - lift - h * 0.55;
+  };
+  list.push([pl.y, () => { feetShadow(pl.x, pl.y, 18); drawLume(); }]);
+  list.sort((a, b) => a[0] - b[0]).forEach(([, f]) => f());
+  const hidden = layers.some(l => { const im = IMG['camada-' + l.id]; return l.base > pl.y && pl.x > l.x && pl.x < l.x + im.width && pl.y - SPR_H < l.y + im.height && pl.y > l.y; });
+  if (hidden) { c.save(); c.globalAlpha = 0.55; drawLume(); c.restore(); }
+  fx.draw(c);
+  c.restore();
+}
+
+// escuridão azul-noite com halos e cones (o facho)
+const dcv = document.createElement('canvas'); dcv.width = W * R; dcv.height = H * R; const dc = dcv.getContext('2d');
+function darkness(L, C, amount) {
+  dc.setTransform(R, 0, 0, R, 0, 0); dc.globalCompositeOperation = 'source-over'; dc.clearRect(0, 0, W, H);
+  dc.fillStyle = `rgba(10,16,38,${amount})`; dc.fillRect(0, 0, W, H);
+  dc.globalCompositeOperation = 'destination-out';
+  for (const l of L) {
+    const g = dc.createRadialGradient(l.x, l.y, l.r * 0.15, l.x, l.y, l.r);
+    g.addColorStop(0, `rgba(0,0,0,${l.i})`); g.addColorStop(0.55, `rgba(0,0,0,${l.i * 0.7})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    dc.fillStyle = g; dc.beginPath(); dc.arc(l.x, l.y, l.r, 0, TAU); dc.fill();
+  }
+  for (const k of C) {
+    const g = dc.createRadialGradient(k.x, k.y, 0, k.x, k.y, k.len);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.65, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    dc.fillStyle = g; wedge(dc, k); dc.fill();
+  }
+  c.drawImage(dcv, 0, 0, W, H);
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (const l of L) {
+    const g = c.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r * 0.7);
+    g.addColorStop(0, `rgba(255,170,80,${0.2 * l.i})`); g.addColorStop(1, 'rgba(255,140,60,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(l.x, l.y, l.r * 0.7, 0, TAU); c.fill();
+  }
+  for (const k of C) {
+    const g = c.createRadialGradient(k.x, k.y, 0, k.x, k.y, k.len);
+    g.addColorStop(0, 'rgba(255,200,110,.22)'); g.addColorStop(1, 'rgba(255,170,80,0)');
+    c.fillStyle = g; wedge(c, k); c.fill();
+  }
+  c.restore();
+}
+function lightsAndCones(B) {
+  const fl = 1 + Math.sin(T * 9) * 0.03, L = [], C = [];
+  const add = (x, y, r, i) => { const [sx, sy] = S(x, y); L.push({ x: sx, y: sy, r: r * Z, i }); };
+  if (!lamp) add(pl.lx ?? pl.x, pl.ly ?? pl.y - 50, lightR() * fl, pl.oil > 0 ? 1 : 0.5);
+  else { add(lamp.x + 16, lamp.y - 52, 190 * fl, 0.95); add(pl.x, pl.y - 40, 42, 0.35); }
+  add(fountain.x, fountain.y, 230 * fl, 0.95);
+  if (choice === 'acendeu') add(libWindow.x, libWindow.y, 190 * fl, 0.9);
+  if (choice === 'escuro') add(libWindow.x, libWindow.y + 20, 70, 0.7);
+  if (B) { const [sx, sy] = S(B.x, B.y - 24); C.push({ x: sx, y: sy, a: B.a, len: B.len * Z, s: B.s }); }
+  return [L, C];
+}
+// coisas que brilham por cima do escuro: pegadas, mariposas, anel de acolher
+function drawOverDark(B) {
+  if (inDark() && chap < 3) for (const p of prints) {
+    const d = Math.hypot(p.x - pl.x, p.y - pl.y); if (d > 260) continue;
+    const [sx, sy] = S(p.x, p.y), a = (1 - d / 260) * 0.85;
+    c.save(); c.translate(sx, sy); c.rotate(p.a + Math.PI / 2); ell(c, 0, 0, 3.4, 5.6); c.fillStyle = `rgba(205,222,255,${a})`; c.fill(); c.restore();
+  }
+  if (inDark()) for (const s of shades) if (s.alive) { const [sx, sy] = S(s.x, s.y - 30); ell(c, sx, sy, 26 * s.grow, 30 * s.grow); c.fillStyle = 'rgba(160,180,255,.08)'; c.fill(); }
+  if (!B) { // brilho fraco na água onde fica a ponte de reflexo
+    for (let i = 0; i < 4; i++) { const [sx, sy] = S(refl.x + 14 + i * 17, water.y + 40 + ((T * 30 + i * 47) % 140)); c.fillStyle = `rgba(220,235,255,${0.25 + 0.2 * Math.sin(T * 4 + i)})`; c.fillRect(sx, sy, 2, 2); }
+  }
+  for (const s of shades) if (s.alive && s.hug > 0) {
+    const need = { miuda: 2, grudenta: 3, leitora: 4 }[s.kind] * s.grow, [sx, sy] = S(s.x, s.y - 34);
+    c.beginPath(); c.arc(sx, sy, 34, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, s.hug / need)); c.strokeStyle = 'rgba(255,214,140,.85)'; c.lineWidth = 3; c.stroke();
+  }
+  for (const m of moths) {
+    const [sx, sy] = S(m.x, m.y), f = 0.55 + 0.45 * Math.abs(Math.sin(T * 14 + m.x));
+    const g = c.createRadialGradient(sx, sy, 0, sx, sy, 26); g.addColorStop(0, 'rgba(235,240,255,.45)'); g.addColorStop(1, 'rgba(235,240,255,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(sx, sy, 26, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(246,243,232,.97)'; c.strokeStyle = 'rgba(40,34,50,.8)'; c.lineWidth = 1.2;
+    for (const k of [-1, 1]) { ell(c, sx + k * 6.5 * f, sy - 1, 7.5 * f, 5.5, k * 0.45); c.fill(); c.stroke(); ell(c, sx + k * 5 * f, sy + 5, 4.5 * f, 3.2, -k * 0.5); c.fill(); c.stroke(); }
+    ell(c, sx, sy + 1, 1.8, 5); c.fillStyle = '#5b5264'; c.fill();
+  }
+  if (cold > 0) { c.fillStyle = `rgba(70,100,170,${0.18 * cold})`; c.fillRect(0, 0, W, H); }
+}
+function hud() {
+  drawOil(c, 26, 30, pl.oil, T);
+  for (let i = 0; i < 5; i++) { ell(c, 46 + i * 20, 62, 6, 7); c.fillStyle = i < brasa ? '#ff9a3c' : '#3b3644'; c.fill(); c.strokeStyle = '#1a1418'; c.lineWidth = 2; c.stroke(); if (i < brasa) { ell(c, 46 + i * 20, 63, 2.5, 3); c.fillStyle = '#fff1b8'; c.fill(); } }
+  c.font = '15px Nunito'; c.fillStyle = P.fog; c.fillText('brasas', 150, 67);
+  if (moths.length) { c.fillText('mariposas: ' + moths.length, 26, 92); }
+  c.font = '22px "Caveat Brush"'; c.fillStyle = P.cream; c.textAlign = 'right';
+  if (OBJ[chap]) c.fillText(OBJ[chap], W - 24, 40);
+  c.textAlign = 'center'; c.font = '17px Nunito';
+  const n = nearNpc(), h = nearHook();
+  if (!dlg && h && (!lamp || lamp === h)) { const [sx, sy] = S(h.x, h.y); c.fillStyle = P.cream; c.fillText(lamp ? 'E: pegar o lampião' : 'E: pendurar o lampião', sx, sy + 26); }
+  else if (n && !dlg) { const [sx, sy] = S(n.x, n.y); c.fillStyle = P.cream; c.fillText('E: conversar', sx, sy + 28); }
+  if (toast) { c.font = '18px Nunito'; const w = Math.min(W - 60, c.measureText(toast.text).width + 40); c.fillStyle = 'rgba(12,9,18,.72)'; c.fillRect(W / 2 - w / 2, H - 70, w, 34); c.fillStyle = P.cream; c.fillText(toast.text, W / 2, H - 47); }
+  c.textAlign = 'left';
+  if (dlg) {
+    const txt = dlg.pages[dlg.i].slice(0, Math.floor(dlg.chars));
+    rrect(c, 40, H - 150, W - 80, 120, 14); ink(c, P.paper, 3);
+    const n2 = dlg.name.startsWith('Dona Espiral') ? 'snail' : dlg.name === 'Lembrança' ? 'sombra' : (npcs.find(k => k.name === dlg.name) || {}).kind;
+    if (n2) { c.save(); c.beginPath(); c.rect(52, H - 146, 116, 112); c.clip(); c.globalAlpha = dlg.name.includes('atrás') ? 0.35 : 1; sprite(IMG[n2], 110, H - 8, n2 === 'sombra' ? 150 : 200); c.restore(); }
+    c.fillStyle = P.wine; c.font = '28px "Caveat Brush"'; c.fillText(dlg.name, 180, H - 114);
+    c.fillStyle = P.ink; c.font = (dlg.name === 'Lembrança' ? 'italic ' : '') + '19px Nunito';
+    const words = txt.split(' '); let ln = '', y = H - 84;
+    for (const w of words) { const t2 = ln ? ln + ' ' + w : w; if (c.measureText(t2).width > W - 280) { c.fillText(ln, 180, y); ln = w; y += 25; } else ln = t2; }
+    c.fillText(ln, 180, y);
+    if (dlg.opts && dlg.done) {
+      dlg.opts.forEach((o, i) => { const x = 180 + i * 330; rrect(c, x, H - 60, 310, 32, 8); ink(c, i === dlg.sel ? P.amber : '#d8ccb4', 2); c.fillStyle = P.ink; c.font = '17px Nunito'; c.fillText(o, x + 12, H - 38); });
+    } else if (dlg.chars >= dlg.pages[dlg.i].length) { c.fillStyle = P.wine; c.fillText('▸', W - 70, H - 46 + Math.sin(T * 6) * 2); }
+  }
+}
+function panel(title, lines) {
+  c.fillStyle = 'rgba(12,9,18,.6)'; c.fillRect(0, 0, W, H);
+  c.textAlign = 'center'; c.fillStyle = P.cream; c.font = '80px "Caveat Brush"'; c.fillText(title, W / 2, 190);
+  c.font = '20px Nunito'; lines.forEach((l, i) => { c.fillStyle = i === lines.length - 1 ? P.amber : P.fog; c.fillText(l, W / 2, 245 + i * 30); });
+  c.textAlign = 'left';
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+  update(dt);
+  const B = beam();
+  c.setTransform(R, 0, 0, R, 0, 0);
+  c.fillStyle = P.night; c.fillRect(0, 0, W, H);
+  drawWorld(B);
+  const [L, C] = lightsAndCones(B);
+  darkness(L, C, state === 'fim' ? 0.35 : 0.62);
+  drawOverDark(B);
+  drawRain(c, rain, dt, W, H, -40);
+  if (state === 'jogo') hud();
+  else if (state === 'titulo') panel('Lampião', ['A biblioteca está apagada e a Dona Espiral não abre a porta.', 'Mouse ou Q: facho  ·  Shift: asas  ·  E: gancho e conversa', 'Espaço ou toque para começar']);
+  else panel('A biblioteca', [choice === 'acendeu' ? 'A janela voltou a brilhar. Lume esqueceu uma lembrança.' : 'A janela ficou escura, com uma luzinha só para a mesa.', `Mariposas acolhidas: ${moths.length}  ·  Brasas: ${brasa} de 5`, 'Fim do capítulo de teste.', 'Espaço ou toque para jogar de novo']);
+  requestAnimationFrame(frame);
+}
+Promise.all([loaded, document.fonts.load('20px "Caveat Brush"').catch(() => 0)]).then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>

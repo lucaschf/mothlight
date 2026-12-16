@@ -1,0 +1,43 @@
+; Lampião: projeto Godot 4.
+; Camadas de desenho: 1 = chão (recebe luz com sombra), 2 = coisas em pé (recebem luz sem sombra).
+; Camadas de física: 1 = paredes, 2 = água, 3 = personagens.
+
+config_version=5
+
+[application]
+
+config/name="Mothlight"
+run/main_scene="res://scenes/praca.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+config/icon="res://icon.png"
+
+[autoload]
+
+Controles="*res://scripts/controles.gd"
+Opcoes="*res://scripts/opcoes.gd"
+
+[display]
+
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[layer_names]
+
+2d_render/layer_1="chao"
+2d_render/layer_2="em_pe"
+2d_physics/layer_1="paredes"
+2d_physics/layer_2="agua"
+2d_physics/layer_3="personagens"
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=3
+2d/snap/snap_2d_transforms_to_pixel=false
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.07, 0.08, 0.12, 1)

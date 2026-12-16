@@ -1,0 +1,96 @@
+# Mothlight (antes "Lampião") em Godot
+
+Projeto Godot 4.8 (renderizador Compatibility, roda em qualquer placa de vídeo e exporta para web e celular).
+
+## Abrir
+
+1. Abra o Godot (menu Iniciar: "Godot"), clique em **Importar** e escolha `godot/project.godot`.
+2. Aperte **F5** para jogar.
+
+Rodar a demonstração automática, que salva capturas em `art/shots/godot-*.png` (a segunda linha captura em 4K):
+
+```
+godot --path godot -- --demo
+godot --path godot --resolution 3840x2160 -- --demo --4k
+godot --path godot -- --capitulo
+godot --path godot -- --anim
+godot --path godot -- --mapa
+```
+
+A terceira joga o capítulo da Dona Espiral inteiro sozinha e salva `art/shots/cap-*.png`. A quarta aproxima a câmera da Lume e fotografa cada animação em sequência (`art/shots/anim-*.png`). A quinta mostra a praça inteira, à noite e com luz de dia, alguns recortes de perto e a Lume empurrando a parede das fachadas (`art/shots/mapa-*.png`), para achar emendas. Durante as demonstrações o jogo ignora teclado, mouse e controle, e fecha sozinho no fim.
+
+## Capítulo da Dona Espiral
+
+1. Na porta da biblioteca, do outro lado do canal, há uma sombra grudenta. Fique perto dela com o lampião aceso e sem o facho até o anel fechar: ela vira mariposa e a Dona Espiral fala de trás da porta.
+2. Pendure o lampião num gancho (E) e se afaste: no escuro aparecem as pegadas da companheira dela, saindo da porta pela beira do canal.
+3. As pegadas atravessam a água onde ela brilha: com o facho apontado para a frente, a ponte de reflexo aparece só onde a luz bate. Se a luz sair de cima, splash.
+4. Do outro lado, pendure o lampião no gancho da praça e siga as pegadas até a sombra leitora. Volte com o lampião e acolha ela: a lembrança volta.
+5. A Dona Espiral abre a porta. Gastar uma Brasa reacende a janela da biblioteca, mas a Lume esquece algo; ou fique com ela no escuro.
+
+As sombras miúdas guardam fragmentos da lembrança. Acolhê-las exige ficar parada; o facho as assusta e as faz inchar, e no escuro elas bebem o óleo. Em diálogo, E avança e as setas escolhem; o jogo pausa.
+
+## Arte em peças e 4K
+
+O jogo tem 960×540 unidades de área lógica, mas o Godot desenha na resolução do monitor. Para ficar nítida em 4K, cada peça tem cerca de 4 pixels de textura por unidade (a escala do sprite fica em 0,25 ou menos). O filtro com mipmaps cuida de telas menores.
+
+- Originais do Gemini: `art/assets/pecas/orig/`. Personagens não passam pela correção de cor (ela puxa o vinho da capa para o roxo).
+- `python -E art/pecas.py`: recorta o magenta, separa as folhas, deixa as texturas emendáveis, corrige a cor e grava em `godot/assets/pecas/` (com `medidas.json`).
+- A Lume tem três folhas: `lume-8` (caminhada de 8 quadros com o cajado, frente, lado e costas), `lume-maos-8` (a mesma sem o lampião) e `lume-acoes` (bater de asas de lado e de frente; cajado erguido) , `lume-asas-maos` (bater de asas de mãos vazias, de lado, de frente e de costas) e `lume-asas-costas` (bater de asas de costas com o lampião). O `pecas.py` alinha os quadros pelos pés, iguala o tamanho e acha o vidro do lampião em cada quadro; isso vai para `scripts/lume_quadros.gd`, que a luz do lampião segue.
+- `python -E art/ambiente.py`: texturas de ambiente feitas por script: sombra de contato, manchas escuras do chão, musgo e grama de borda esfarelada e a vinheta.
+- Profundidade da praça (no `gera_praca.py`): atrás das fachadas, um fundo em parallax (`scripts/parallax.gd`): céu, uma fileira de telhados longe (fator 0,55) e a rua de trás (0,78), com os telhados `telhado-1..6` (folha `pecas-telhados`) afundando numa névoa escura; sombra de contato sob tudo que toca o chão; manchas grandes que quebram a repetição do calçamento; o norte, mais longe, mais escuro e azulado; e a vinheta nos cantos da tela (`scripts/praca.gd`). São camadas escuras por cima do chão, não multiplicação nem shader: assim a noite e as luzes continuam funcionando.
+- `python -E godot/ferramentas/gera_praca.py`: monta `scenes/praca.tscn` com as peças. Depois disso, edite no Godot; rodar de novo apaga as mudanças.
+
+## Sons
+
+`python -E art/sons.py` sintetiza os sons em `godot/assets/sons/` (sem banco de sons): a chuva em loop de 24 s, seis passos em pedra molhada e três em poça. A chuva toca em `scripts/praca.gd` (a -15 dB); os passos em `scripts/lume.gd`, quando o pé toca o chão na animação, com tom e volume variando um pouco.
+
+## Menu e tela
+
+Esc (ou Start no controle) abre a pausa: volume geral, chuva e ambiente, passos e efeitos, tela cheia, recomeçar e sair. As opções ficam salvas em `user://opcoes.cfg` (no Windows, `%APPDATA%\Godot\app_userdata\Lampião`). F11 alterna a tela cheia. Recomeçar é R ou Back/Select. A tela se estende para os lados em monitores largos (21:9, 32:9), mostrando mais da cidade; a altura visível é sempre a mesma.
+
+## Como está montado
+
+- `scenes/praca.tscn`: a praça (2400×2000). Chão em peças (`Chao`: paralelepípedo, água que corre, margens do canal, musgo, pontes e detalhes), paredes e água (colisões), polígonos que projetam sombra (`SombrasProjetadas`), poças, luzes fixas e o `Mundo`, que ordena tudo pela altura.
+- `scenes/lume.tscn` + `scripts/lume.gd`: movimento com inércia, bater de asas, halo, facho e gancho. A animação junta os quadros com movimento por código: balanço a cada passo, inclinação para onde anda, respiração parada, um tranco de mola ao começar e parar, e o cajado erguido (`erguer()`) ao acolher, ao falar com as moradoras e ao usar o gancho.
+- `scripts/luz.gd`: toda luz é um par. Uma ilumina o chão e projeta sombras (camada de luz 1); a outra, sem sombra, ilumina quem está de pé (camada 2).
+- `scripts/opcoes.gd` (autoload: canais de som Ambiente e Efeitos, volumes, tela cheia) e `scripts/menu.gd` (a pausa).
+- `scripts/capitulo.gd`: etapas do capítulo, textos, pegadas, ponte de reflexo, a leitora e a janela. Os lugares vêm dos metadados do nó `Capitulo` (escritos por `gera_praca.py`).
+- `scripts/sombra.gd` (miúda, grudenta e leitora, e o acolher), `scripts/mariposa.gd`, `scripts/hud.gd` (óleo, Brasas, objetivo, diálogo com retrato, escolhas e fim), `scripts/gancho.gd`, `scripts/controles.gd` (teclado, mouse e controle).
+
+## Ainda falta
+
+- Outros sons: o lampião, as asas, o acolher, splash e música.
+- Salvar o progresso e as Brasas entre capítulos; hoje o capítulo recomeça do zero.
+- Próximos capítulos (Bergamota e Tique só têm falas de espera).
+
+- Sombras projetadas: os obstáculos de luz são elipses no pé de cada coisa, um pouco para dentro do desenho (sem quinas, a sombra não ganha borda reta), e toda luz usa PCF13 com borda larga e sombra que não chega ao preto. Antes eram retângulos, e a luz da Lume, colada neles, desenhava recortes retos no chão. As moradoras também têm um pé que segura a luz e, como a Lume, uma mancha de contato forte (de noite, mancha fraca some). O `--mapa` fotografa a Lume encostada na fonte, na torre, nos caixotes e ao lado das moradoras (`mapa-sombra-*.png`).
+- O facho sai do vidro do lampião (segue o lampião em cada quadro da animação), e a mira e o teste do que o facho cobre partem do mesmo ponto.
+- Entre as fachadas, o calçamento entra no beco e some num degradê (`beco-escuro.png`, de `art/ambiente.py`) da cor da névoa da rua de trás; a rua de trás fica mais alta no quadro, saindo da névoa. Degradê por vértice com transparência não apareceu no Godot aqui; use textura.
+- Perspectiva (críticas em `art/plano-perspectiva.md`, mudanças A a E):
+  - Calçamento com pedras 25% menores e achatadas 20% na vertical (`CALC_X`/`CALC_Y` no gerador), usando `chao-paralelepipedo-suave.png` (contraste local reduzido, de `art/ambiente.py`).
+  - Casas de porta baixa maiores (`ESCALA_CASA`): porta perto de 1,4× a altura da Lume, com a botica de referência. Barris um pouco menores.
+  - Parallax com fator = velocidade aparente: céu 0,05, telhados longe 0,2, rua de trás 0,4, e um véu #283548 por cima de cada fileira.
+  - Meio-fio escuro (`rodape.png`) onde a calçada das casas encontra a rua; contato dos objetos mais forte.
+  - Fachadas com tom frio mais claro (`LUAR_FACHADA`). Luz direcional não serve: no renderer Compatibility ela ignora a máscara de luz e clareia o chão junto.
+- Fonte e ponte novas (F e G do plano de perspectiva), geradas no Gemini com as antigas como referência de estilo. Os originais estão em `art/assets/pecas/orig/pecas-fonte-2.webp` e `pecas-ponte-2.webp`; os de antes continuam lá.
+  - A ponte vinha mais larga embaixo (lia como rampa). `paralela()` em `art/pecas.py` estica cada linha até as laterais ficarem paralelas.
+  - A fonte ordena pelo centro da bacia (`SUBIR_FONTE`), e não pela borda da frente: quem está do lado, na metade da frente, aparece na frente dela. A luz fica no lampião do topo.
+  - Linha d'água no canal: o pé do muro escurece (`PeDoMuro`) e a água logo abaixo fica na sombra (`SombraNaAgua`).
+- Rodada 2 de perspectiva (`art/plano-perspectiva.md`; ponto de restauração em `art/restauracao/antes-r2/`):
+  - Sombras de contato em dobro nos objetos (uma larga e uma estreita e forte colada na base). A Lume ganhou um núcleo escuro entre os pés.
+  - Fundo com véu mais forte (Longe 0,65, Perto 0,45). Calçamento com as juntas mais suaves (`manter=0.56`).
+  - Becos: o chão entra ~50 px e escurece aos poucos. As paredes das casas fazem sombra nas laterais (`parede-lateral.png`, que some para cima para não virar coluna).
+  - Ponte: sombra na água embaixo do vão e linha de contato onde a madeira pousa na pedra das cabeceiras.
+  - Arte nova do Gemini: barril e caixotes com o tampo visto a 0,55 (`pecas-objetos-2`), torre com porta maior, base e degraus (`pecas-torre-2`). Os dois mantêm a largura antiga no jogo.
+  - Teste da fachada a ~33° (sugestão do Gemini): `casa-azul-teste`, ligado por `CASA_TESTE` no gerador. Para voltar à casa antiga, apague `casa-azul-teste` do `medidas.json` (ou mude a linha para `False`) e gere a cena de novo.
+- Rodada 3 de perspectiva (notas 7,2 no Gemini e 8 no ChatGPT; `art/plano-perspectiva.md`):
+  - Casa azul de teste mantida, agora com a porta maior (`pecas-casa-azul-porta`, editada pelo Gemini) e a casa 10% maior. A porta fica em ~1,3–1,4 vez a altura da Lume.
+  - Becos: o chão aparece por ~85 px (`beco()` em `ambiente.py`). O fim do beco é uma parede em penumbra (`FundoBeco`), não preto chapado.
+  - Telhados do fundo ~12% mais claros. O véu continua igual.
+  - Borda do mundo: névoa de 100 px nas laterais e embaixo (`BordaNevoa`, z 20).
+- Óleo: o lampião enche a até 220 px do centro da bacia da fonte (marcador `Fonte`, em volta toda). Antes o marcador ficava abaixo da borda da frente da fonte nova e só enchia pela frente. Avisos: "A fonte enche o lampião de novo." quando começa a encher, e um aviso de óleo no fim abaixo de 25%.
+- Rodada 4 (notas 7,8 e 8,5; a perspectiva está encerrada e a próxima área é a iluminação):
+  - As calçadas das fachadas pousam na mesma linha da rua: `margem_base()` desconta as linhas vazias de baixo de cada peça (a enxaimel ficava ~5 px acima).
+  - Névoa da borda do mundo com 180 px e alfa 0,5 (era 100 px e 0,7).
+  - Facho 18% mais fraco (energia 1,9 → 1,55), com a borda do cone 25% mais macia (`Luz.cone`).
+  - A lanterna de parede da biblioteca (marcador `LanternaBiblioteca`) começa apagada, porque a biblioteca está no escuro. Ela acende junto com a janela só se a Lume gastar a Brasa no fim (`capitulo.gd`, `_acender_janela`). No final "ficar no escuro" continua apagada.

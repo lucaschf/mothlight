@@ -1,0 +1,358 @@
+extends Node2D
+## Praça da fonte: chuva, recomeçar e um modo de demonstração (rode com `-- --demo`).
+
+@onready var lume: CharacterBody2D = $Mundo/Lume
+var _demo_rodando := false
+
+
+func _ready() -> void:
+	$Fonte.add_to_group("fonte")
+	for p in $Pocas.get_children():
+		p.add_to_group("pocas")
+	_criar_chuva()
+	_criar_vinheta()
+	add_child(preload("res://scripts/menu.gd").new())
+	var cam: Camera2D = lume.get_node("Camera")
+	var tam: Vector2 = get_meta("tamanho", Vector2(2040, 1148))
+	cam.limit_right = int(tam.x)
+	cam.limit_bottom = int(tam.y)
+	var args := OS.get_cmdline_user_args()
+	if "--4k" in args:
+		get_window().size = Vector2i(3840, 2160)
+	_demo_rodando = "--demo" in args or "--capitulo" in args or "--anim" in args or "--mapa" in args
+	if _demo_rodando:
+		# na demonstração, teclado, mouse e controle de verdade não fazem nada: só o roteiro mexe na Lume
+		for acao in InputMap.get_actions():
+			if not str(acao).begins_with("ui_"):
+				InputMap.action_erase_events(acao)
+	if "--demo" in args:
+		_demo()
+	elif "--capitulo" in args:
+		_demo_capitulo()
+	elif "--anim" in args:
+		_demo_anim()
+	elif "--mapa" in args:
+		_demo_mapa()
+
+
+func _process(dt: float) -> void:
+	# a água do canal corre devagar para o leste
+	$Chao/Agua.texture_offset.x -= dt * 22.0
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("recomecar") and not _demo_rodando:
+		get_tree().reload_current_scene()
+
+
+## Cantos da tela um pouco mais escuros: puxa o olho para a Lume e dá fundo à cena.
+func _criar_vinheta() -> void:
+	var camada := CanvasLayer.new()
+	camada.layer = 5
+	var v := TextureRect.new()
+	v.texture = preload("res://assets/pecas/vinheta.png")
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	v.stretch_mode = TextureRect.STRETCH_SCALE
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	camada.add_child(v)
+	add_child(camada)
+
+
+func _criar_chuva() -> void:
+	var camada := CanvasLayer.new()
+	camada.layer = 5
+	camada.process_mode = Node.PROCESS_MODE_ALWAYS   # a chuva continua durante os diálogos
+	add_child(camada)
+	var img := Image.create(2, 16, false, Image.FORMAT_RGBA8)
+	for y in 16:
+		img.set_pixel(0, y, Color(0.8, 0.86, 1.0, 0.1 + 0.4 * y / 16.0))
+		img.set_pixel(1, y, Color(0.8, 0.86, 1.0, 0.05 + 0.2 * y / 16.0))
+	var p := CPUParticles2D.new()
+	p.texture = ImageTexture.create_from_image(img)
+	p.amount = 400
+	p.lifetime = 0.9
+	p.preprocess = 1.0
+	p.position = Vector2(960, -20)          # cobre telas largas (21:9 e 32:9): a área visível cresce para os lados
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(1000, 10)
+	p.direction = Vector2(-0.12, 1)
+	p.spread = 2.0
+	p.gravity = Vector2.ZERO
+	p.initial_velocity_min = 620.0
+	p.initial_velocity_max = 760.0
+	p.particle_flag_align_y = true
+	camada.add_child(p)
+	# som da chuva em loop; continua durante os diálogos, junto com as gotas
+	var som := AudioStreamPlayer.new()
+	var chuva: AudioStreamWAV = load("res://assets/sons/chuva.wav")
+	chuva.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	chuva.loop_begin = 0
+	chuva.loop_end = int(chuva.get_length() * chuva.mix_rate)
+	som.stream = chuva
+	som.volume_db = -15.0
+	som.bus = "Ambiente"
+	som.autoplay = true
+	camada.add_child(som)
+
+
+## Roteiro automático para gravar e conferir o jogo sem teclado.
+func _demo() -> void:
+	var espera := func(s: float): await get_tree().create_timer(s).timeout
+	await espera.call(1.0)
+	_foto("godot-praca")
+	var menu := get_tree().get_first_node_in_group("menu")
+	menu.abrir()
+	await espera.call(0.3)
+	_foto("godot-menu")
+	menu.fechar()
+	lume.global_position = Vector2(1100, 1820)
+	Input.action_press("direita")
+	await espera.call(0.8)
+	Input.action_release("direita")
+	Input.action_press("asas")
+	await espera.call(0.05)
+	Input.action_release("asas")
+	await espera.call(0.6)
+	_foto("godot-inicio")
+	# facho na direção da fonte: a fonte projeta sombra no chão
+	lume.global_position = Vector2(1330, 1760)
+	lume.mira_forcada = Vector2(-1, -0.5)
+	await espera.call(1.6)
+	_foto("godot-facho")
+	lume.mira_forcada = Vector2.ZERO
+	await espera.call(0.3)
+	_foto("godot-facho-off")
+	# rua do norte, biblioteca e canal
+	lume.global_position = Vector2(820, 860)
+	await espera.call(1.2)
+	_foto("godot-rua")
+	lume.global_position = Vector2(585, 1100)
+	await espera.call(1.0)
+	_foto("godot-ponte")
+	lume.global_position = Vector2(2150, 1975)
+	await espera.call(1.0)
+	_foto("godot-torre")
+	# pendura no gancho e anda no escuro
+	lume.global_position = Vector2(1035, 1890)
+	await espera.call(0.4)
+	lume.interagir()
+	await espera.call(0.8)
+	_foto("godot-gancho")
+	Input.action_press("esquerda")
+	await espera.call(1.6)
+	Input.action_release("esquerda")
+	await espera.call(1.0)
+	_foto("godot-escuro")
+	get_tree().quit()
+
+
+## Joga o capítulo da Dona Espiral do começo ao fim, tirando fotos de cada passo.
+func _demo_capitulo() -> void:
+	var cap := $Capitulo
+	var hud := $HUD/Painel
+	var espera := func(s: float): await get_tree().create_timer(s).timeout
+	var apertar := func(acao: String):
+		Input.action_press(acao)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		Input.action_release(acao)
+	var ler_tudo := func(foto: String):
+		await espera.call(0.9)
+		if foto != "":
+			_foto(foto)
+		while hud.em_dialogo() and not hud.tem_opcoes():
+			hud.avancar()
+			await espera.call(0.25)
+	var ir := func(p: Vector2):
+		lume.global_position = p
+		lume._segura = p
+	await espera.call(1.0)
+	# 1. acolher a grudenta na porta da biblioteca
+	ir.call(Vector2(600, 760))
+	await espera.call(1.6)
+	_foto("cap-acolher")
+	while not hud.em_dialogo():
+		await espera.call(0.2)
+	await ler_tudo.call("cap-porta")
+	print("etapa ", cap.etapa, " mariposas ", cap.mariposas)
+	# 2. pendurar o lampião no gancho da rua e ver as pegadas
+	ir.call(Vector2(565, 800))
+	await espera.call(0.3)
+	lume.interagir()
+	ir.call(Vector2(960, 885))
+	await espera.call(1.2)
+	_foto("cap-pegadas")
+	# 3. pegar o lampião e atravessar pela ponte de reflexo
+	ir.call(Vector2(565, 800))
+	await espera.call(0.3)
+	lume.interagir()
+	ir.call(Vector2(1155, 975))
+	lume.mira_forcada = Vector2(0, 1)
+	Input.action_press("baixo")
+	await espera.call(0.9)
+	_foto("cap-reflexo")
+	await espera.call(1.2)
+	Input.action_release("baixo")
+	lume.mira_forcada = Vector2.ZERO
+	print("depois da ponte: ", lume.global_position.round())
+	# 4. pendurar no gancho da praça e seguir as pegadas até a leitora
+	ir.call(Vector2(1025, 1890))
+	await espera.call(0.3)
+	lume.interagir()
+	ir.call(Vector2(700, 1540))
+	await espera.call(1.0)
+	ir.call(Vector2(640, 1580))
+	await espera.call(1.5)
+	_foto("cap-leitora")
+	print("etapa ", cap.etapa)
+	# 5. voltar com o lampião e acolher a leitora
+	ir.call(Vector2(1025, 1890))
+	await espera.call(0.3)
+	lume.interagir()
+	lume.oleo = 100.0
+	ir.call(Vector2(640, 1620))
+	await espera.call(3.0)
+	_foto("cap-acolher-leitora")
+	while not hud.em_dialogo():
+		await espera.call(0.2)
+	await ler_tudo.call("cap-lembranca")
+	print("etapa ", cap.etapa, " mariposas ", cap.mariposas)
+	# 6. a escolha da Brasa
+	ir.call(Vector2(680, 745))
+	await espera.call(0.5)
+	lume.interagir()
+	await ler_tudo.call("cap-espiral")
+	await espera.call(2.0)
+	_foto("cap-escolha")
+	hud.avancar()
+	await ler_tudo.call("")
+	await espera.call(1.6)
+	_foto("cap-janela")
+	await espera.call(4.5)
+	_foto("cap-fim")
+	print("etapa ", cap.etapa, " escolha ", cap.escolha, " brasas ", cap.brasas)
+	await espera.call(4.0)   # deixa o painel do fim na tela um pouco antes de fechar
+	get_tree().quit()
+
+
+## A praça inteira de uma vez, à noite e com luz de dia (para achar emendas): art/shots/mapa-*.png
+func _demo_mapa() -> void:
+	var espera := func(s: float): await get_tree().create_timer(s).timeout
+	var cam: Camera2D = lume.get_node("Camera")
+	var tam: Vector2 = get_meta("tamanho", Vector2(2400, 2000))
+	cam.limit_right = 100000
+	cam.limit_bottom = 100000
+	cam.limit_left = -100000
+	cam.limit_top = -100000
+	cam.position_smoothing_enabled = false
+	for c in $Fundo.get_children():     # no mapa inteiro o fundo fica onde foi montado
+		c.set_process(false)
+		c.position = Vector2.ZERO
+	var vis := get_viewport().get_visible_rect().size
+	cam.zoom = Vector2.ONE * minf(vis.x / tam.x, vis.y / tam.y)
+	lume.global_position = tam / 2
+	await espera.call(1.0)
+	_foto("mapa-noite")
+	$Noite.color = Color(1, 1, 1)
+	await espera.call(0.5)
+	_foto("mapa-dia")
+	# recortes de perto, de dia
+	cam.zoom = Vector2(1, 1)
+	for p in [Vector2(480, 520), Vector2(1440, 520), Vector2(2000, 560), Vector2(1200, 1000), Vector2(480, 1500), Vector2(1900, 1650)]:
+		lume.global_position = p
+		await espera.call(0.4)
+		_foto("mapa-perto-%d-%d" % [p.x, p.y])
+	# de noite, como no jogo: a Lume tenta subir no vão entre as casas e o fundo anda em parallax
+	$Noite.color = Color(0.15, 0.18, 0.31)
+	cam.limit_left = 0
+	cam.limit_top = 0
+	for c in $Fundo.get_children():
+		c.set_process(true)
+	for x in [1640.0, 1180.0]:
+		lume.global_position = Vector2(x, 790)
+		for i in 40:
+			lume.move_and_collide(Vector2(0, -4))
+		await espera.call(0.6)
+		print("mapa: lume subiu até y=", lume.global_position.y)
+		_foto("mapa-fachadas-%d" % x)
+	# sombras da luz da Lume de perto: encostada na fonte, na torre e nos caixotes
+	cam.zoom = Vector2(2, 2)
+	for p in [Vector2(1075, 1600), Vector2(1120, 1700), Vector2(2010, 1890), Vector2(1700, 800), Vector2(1470, 740), Vector2(620, 745)]:
+		lume.global_position = p
+		await espera.call(0.6)
+		_foto("mapa-sombra-%d-%d" % [p.x, p.y])
+	get_tree().quit()
+
+
+## Câmera de perto na Lume, fotos em sequência de cada animação (art/shots/anim-*.png).
+func _demo_anim() -> void:
+	var espera := func(s: float): await get_tree().create_timer(s).timeout
+	lume.get_node("Camera").zoom = Vector2(2.2, 2.2)
+	await espera.call(1.0)
+	var serie := func(nome: String, n: int, passo: float):
+		for i in n:
+			_foto("anim-%s-%d" % [nome, i])
+			await espera.call(passo)
+	for d in [["direita", Vector2(900, 1820)], ["baixo", Vector2(1100, 1500)], ["cima", Vector2(1100, 1800)]]:
+		lume.global_position = d[1]
+		Input.action_press(d[0])
+		await espera.call(0.7)
+		await serie.call(d[0], 8, 0.06)
+		Input.action_release(d[0])
+	await espera.call(0.25)
+	await serie.call("parar", 4, 0.05)
+	await espera.call(0.8)
+	await serie.call("parada", 4, 0.3)
+	lume.global_position = Vector2(900, 1820)
+	Input.action_press("direita")
+	await espera.call(0.4)
+	Input.action_press("asas")
+	await espera.call(0.02)
+	Input.action_release("asas")
+	await serie.call("asas", 6, 0.05)
+	Input.action_release("direita")
+	await espera.call(0.6)
+	lume.global_position = Vector2(1100, 1820)
+	Input.action_press("baixo")
+	await espera.call(0.05)
+	Input.action_press("asas")
+	await espera.call(0.02)
+	Input.action_release("asas")
+	await serie.call("asas-frente", 6, 0.05)
+	Input.action_release("baixo")
+	await espera.call(0.6)
+	lume.erguer(1.2)
+	await serie.call("erguer", 4, 0.1)
+	await espera.call(1.0)
+	lume.global_position = Vector2(1100, 1800)
+	Input.action_press("cima")
+	await espera.call(0.3)
+	Input.action_press("asas")
+	await espera.call(0.02)
+	Input.action_release("asas")
+	await serie.call("asas-costas", 6, 0.05)
+	Input.action_release("cima")
+	await espera.call(0.7)
+	# sem o lampião: asas de lado e de costas
+	lume.lampiao_na_mao = false
+	for d in [["direita", Vector2(900, 1820)], ["cima", Vector2(1100, 1800)]]:
+		lume.global_position = d[1]
+		Input.action_press(d[0])
+		await espera.call(0.3)
+		Input.action_press("asas")
+		await espera.call(0.02)
+		Input.action_release("asas")
+		await serie.call("asas-maos-" + d[0], 6, 0.05)
+		Input.action_release(d[0])
+		await espera.call(0.7)
+	lume.lampiao_na_mao = true
+	await espera.call(1.0)
+	get_tree().quit()
+
+
+func _foto(nome: String) -> void:
+	var pasta := ProjectSettings.globalize_path("res://").path_join("../art/shots")
+	DirAccess.make_dir_recursive_absolute(pasta)
+	get_viewport().get_texture().get_image().save_png(pasta.path_join(nome + ".png"))
+	print("foto ", nome, " lume=", lume.global_position.round(), " oleo=", snappedf(lume.oleo, 0.1), " tela=", lume.get_global_transform_with_canvas().origin.round())

@@ -1,0 +1,13 @@
+# Godot
+godot/.godot/
+*.import.tmp
+# builds locais (a versão web publicada fica em docs/jogar)
+build/
+# capturas e pontos de restauração: grandes e geradas pelas demonstrações
+art/shots/
+art/restauracao/
+# Python
+__pycache__/
+*.pyc
+# ferramentas locais
+.claude/
