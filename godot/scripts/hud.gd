@@ -83,7 +83,7 @@ func _desenhar_acao(fonte: Font) -> void:
 	var p: Vector2 = get_viewport().get_canvas_transform() * (alvo[0] as Vector2)
 	p.y += sin(Time.get_ticks_msec() / 260.0) * 3.0
 	var tecla := "A" if _no_controle else "E"
-	var verbo: String = alvo[1]
+	var verbo: String = tr(alvo[1])
 	var wv := fonte.get_string_size(verbo, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	var caixa := Rect2(p.x - (34 + 8 + wv + 12) / 2, p.y - 17, 34 + 8 + wv + 12, 34)
 	var fundo := StyleBoxFlat.new()
@@ -101,7 +101,7 @@ func _desenhar_acao(fonte: Font) -> void:
 
 
 func mostrar(texto: String, tempo := 3.5) -> void:
-	_aviso = texto
+	_aviso = tr(texto)
 	_aviso_t = tempo
 
 
@@ -126,8 +126,8 @@ func ocupado() -> bool:
 ## Mostra as páginas e devolve a opção escolhida (0 quando não há opções).
 func dizer(nome: String, paginas: Array, opcoes: Array = []) -> int:
 	_nome = nome
-	_paginas = paginas
-	_opcoes = opcoes
+	_paginas = paginas.map(func(p): return tr(p))
+	_opcoes = opcoes.map(func(o): return tr(o))
 	_pag = 0
 	_letras = 0.0
 	_sel = 0
@@ -137,8 +137,8 @@ func dizer(nome: String, paginas: Array, opcoes: Array = []) -> int:
 
 
 func fim(titulo: String, linhas: Array) -> void:
-	_fim_titulo = titulo
-	_fim_linhas = linhas
+	_fim_titulo = tr(titulo)
+	_fim_linhas = linhas.map(func(l): return tr(l))
 	_aberto_t = 0.0
 	get_tree().paused = true
 
@@ -195,13 +195,13 @@ func _draw() -> void:
 			var pulso := 1.0 + (0.04 * sin(Time.get_ticks_msec() / 260.0 + i) if i < _cap.brasas else 0.0)
 			var tam_b := tex.get_size() * e * pulso
 			draw_texture_rect(tex, Rect2(Vector2(34 + i * 27, 72) - tam_b / 2, tam_b), false)
-		draw_string(fonte, Vector2(170, 77), "brasas", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.78, 0.8, 0.86))
-		var obj: String = _cap.objetivo()
+		draw_string(fonte, Vector2(170, 77), tr("brasas"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.78, 0.8, 0.86))
+		var obj: String = tr(_cap.objetivo())
 		if obj != "":
 			var w := fonte.get_string_size(obj, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 			draw_string(fonte, Vector2(tam.x - 24 - w, 36), obj, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.85, 0.87, 0.93, 0.9))
 		if _cap.mariposas > 0:
-			var t := "mariposas: %d" % _cap.mariposas
+			var t := tr("mariposas: %d") % _cap.mariposas
 			var w2 := fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 			draw_string(fonte, Vector2(tam.x - 24 - w2, 58), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.9, 0.92, 1.0, 0.75))
 	_desenhar_acao(fonte)
@@ -251,7 +251,7 @@ func _desenhar_dialogo(fonte: Font, tam: Vector2) -> void:
 		draw_rect(quadro.grow(3), Color(0.94, 0.85, 0.66, 0.55), false, 1.5)
 		x = quadro.end.x + 18
 	var largura := caixa.end.x - 22 - x
-	draw_string(fonte, Vector2(x, caixa.position.y + 32), _nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, AMBAR)
+	draw_string(fonte, Vector2(x, caixa.position.y + 32), tr(_nome), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, AMBAR)
 	var texto: String = _paginas[_pag]
 	draw_multiline_string(fonte, Vector2(x, caixa.position.y + 62), texto.substr(0, int(_letras)),
 		HORIZONTAL_ALIGNMENT_LEFT, largura, 18, -1, CREME)
@@ -270,7 +270,7 @@ func _desenhar_fim(fonte: Font, tam: Vector2) -> void:
 	var y := tam.y / 2 - 70
 	var w := fonte.get_string_size(_fim_titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
 	draw_string(fonte, Vector2(tam.x / 2 - w / 2, y), _fim_titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, AMBAR)
-	var linhas: Array = _fim_linhas + ["E ou Espaço para jogar de novo"]
+	var linhas: Array = _fim_linhas + [tr("E ou Espaço para jogar de novo")]
 	for i in linhas.size():
 		var t: String = linhas[i]
 		var wl := fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x

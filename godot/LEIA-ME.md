@@ -99,3 +99,9 @@ Esc (ou Start no controle) abre a pausa: volume geral, chuva e ambiente, passos 
 
 - Perto de uma moradora ou de um gancho aparece um balão com a tecla e o verbo ("falar", "pendurar", "pegar"), desenhado pelo HUD (`_desenhar_acao`). A tecla mostrada segue o último aparelho usado: E no teclado, A no controle.
 - Retratos de diálogo próprios em `assets/pecas/retrato-*.png` (256 px), recortados da folha do Gemini `art/assets/orig/retratos-dialogo-2.webp` (a primeira versão, `retratos-dialogo.webp`, envelhecia a Dona Espiral; a segunda usa os sprites do jogo como referência).
+
+## Idiomas
+
+- Textos em português no código; `scripts/textos_en.gd` tem o par em inglês, com o texto em português como chave. `Opcoes` registra a tradução no TranslationServer, e o jogo usa `tr()` (os Controls do menu traduzem sozinhos). Texto novo sem par aparece em português.
+- O idioma segue o sistema na primeira vez e fica salvo em `user://opcoes.cfg` quando o jogador troca no menu. Para fotos: `-- --capitulo --en`.
+- Controles de toque em `scripts/toque.gd` (só com tela de toque, ou `-- --toque` para testar).

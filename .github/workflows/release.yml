@@ -72,6 +72,7 @@ jobs:
           $G --headless --path . --export-release "Linux" ../build/linux/Mothlight.x86_64
           if [ -n "${GODOT_ANDROID_KEYSTORE_RELEASE_PATH:-}" ]; then modo=--export-release; else modo=--export-debug; fi
           $G --headless --path . $modo "Android" ../out/Mothlight.apk
+          rm -f ../out/*.idsig
           ls -la ../out ../build/linux
           test -s ../out/Mothlight-Portatil.exe && test -s ../out/Mothlight.apk && test -s ../build/linux/Mothlight.x86_64
 

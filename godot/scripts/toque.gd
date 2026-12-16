@@ -40,7 +40,7 @@ func _botoes() -> Dictionary:
 	var t := get_viewport_rect().size
 	return {
 		"interagir": [Vector2(t.x - 78, t.y - 86), 40.0, "E"],
-		"asas": [Vector2(t.x - 168, t.y - 58), 32.0, "asas"],
+		"asas": [Vector2(t.x - 168, t.y - 58), 32.0, tr("asas")],
 		"menu": [Vector2(t.x - 34, 104), 22.0, "| |"],
 	}
 

@@ -161,12 +161,12 @@ func _falar(quem: String) -> void:
 	_acender_janela(escolha == "acendeu")
 	await hud.dizer("Dona Espiral", T_ACENDE if escolha == "acendeu" else T_ESCURO)
 	if escolha == "acendeu":
-		hud.mostrar("Lume esqueceu o cheiro da primeira chama que viu. Restam %d Brasas." % brasas, 4.5)
+		hud.mostrar(tr("Lume esqueceu o cheiro da primeira chama que viu. Restam %d Brasas.") % brasas, 4.5)
 	etapa = 4
 	await get_tree().create_timer(4.2).timeout
 	hud.fim("A biblioteca", [
 		"A janela voltou a brilhar. Lume esqueceu uma lembrança." if escolha == "acendeu" else "A janela ficou escura, com uma luzinha só para a mesa.",
-		"Mariposas acolhidas: %d   ·   Brasas: %d de 5" % [mariposas, brasas],
+		tr("Mariposas acolhidas: %d   ·   Brasas: %d de 5") % [mariposas, brasas],
 		"Fim do capítulo de teste."])
 
 

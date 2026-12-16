@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.4.0]
+
+- O jogo agora está em inglês também. Ele segue o idioma do sistema, e o menu de pausa tem a opção de idioma.
+- Ícones novos na página do jogo.
+
 ## [0.3.0]
 
 - Controles de toque no celular e no tablet: joystick à esquerda, segurar à direita mira o facho, botões de interagir, asas e menu.

@@ -46,6 +46,19 @@ func _ready() -> void:
 	cheia.toggled.connect(Opcoes.definir_tela_cheia)
 	visibility_changed.connect(func(): cheia.set_pressed_no_signal(Opcoes.tela_cheia))
 	col.add_child(cheia)
+	var linha_idioma := HBoxContainer.new()
+	linha_idioma.add_theme_constant_override("separation", 16)
+	var rotulo_idioma := Label.new()
+	rotulo_idioma.text = "Idioma"
+	linha_idioma.add_child(rotulo_idioma)
+	var idioma := OptionButton.new()
+	idioma.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	idioma.add_item("Português")
+	idioma.add_item("English")
+	idioma.selected = 1 if Opcoes.idioma == "en" else 0
+	idioma.item_selected.connect(func(i: int): Opcoes.definir_idioma("en" if i == 1 else "pt"))
+	linha_idioma.add_child(idioma)
+	col.add_child(linha_idioma)
 	for par in [["Continuar", fechar], ["Recomeçar o capítulo", _recomecar], ["Sair do jogo", func(): get_tree().quit()]]:
 		var b := Button.new()
 		b.text = par[0]
