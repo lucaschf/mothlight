@@ -8,7 +8,7 @@ config_version=5
 
 config/name="Mothlight"
 config/version="0.8.1"
-run/main_scene="res://scenes/praca.tscn"
+run/main_scene="res://scenes/inicio.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.png"
 

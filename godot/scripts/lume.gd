@@ -61,6 +61,7 @@ var facho_ativo := false
 var chama := false               # capítulo 2: leva a chama quente da fonte; sem facho e gasta o dobro
 var calor := 1.0                 # quanto a chama aguenta na chuva (o capítulo controla)
 var facho_dir := Vector2.DOWN
+var so_lado := false              # modo plataforma: sempre de perfil (lume_lateral.gd)
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var lampiao: Node2D = $Lampiao
@@ -328,6 +329,8 @@ func _animar(dt: float) -> void:
 		dir_sprite = 1 if absf(facho_dir.x) > absf(facho_dir.y) else (2 if facho_dir.y < 0.0 else 0)
 		if absf(facho_dir.x) > 0.2:
 			face = signf(facho_dir.x)
+	if so_lado:
+		dir_sprite = 1
 	var t := Time.get_ticks_msec() / 1000.0
 
 	# começar e parar dão um pequeno tranco de mola (amassa ao arrancar, estica ao frear)

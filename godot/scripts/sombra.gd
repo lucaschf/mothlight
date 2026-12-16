@@ -9,6 +9,7 @@ extends CharacterBody2D
 @export var altura := 62.0
 @export_enum("miuda", "grudenta", "leitora", "erva", "enchente") var tipo: String = "miuda"
 @export var frag := -1            # fragmento de lembrança que a miúda guarda
+@export var vagar := Vector2(110, 80)   # quanto a miúda passeia em volta da casa (de lado, quase nada em y)
 
 const TEMPO := {"miuda": 2.0, "grudenta": 3.0, "leitora": 4.0, "erva": 2.5, "enchente": 10.0}
 var tempo_proprio := 0.0          # se > 0, substitui o TEMPO do tipo
@@ -111,5 +112,5 @@ func _miuda(lume: Node, d: Vector2, dist: float, parada: bool) -> Vector2:
 			_alvo = _casa
 		return d.normalized() * 80.0
 	if global_position.distance_to(_alvo) < 8.0:
-		_alvo = _casa + Vector2(randf_range(-110, 110), randf_range(-80, 80))
+		_alvo = _casa + Vector2(randf_range(-vagar.x, vagar.x), randf_range(-vagar.y, vagar.y))
 	return (_alvo - global_position).normalized() * 30.0

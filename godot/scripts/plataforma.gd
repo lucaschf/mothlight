@@ -1,0 +1,390 @@
+extends Node2D
+## Modo plataforma: a mesma história vista de lado. Esta cena monta a rua por código, a partir do que o
+## capítulo pede (`montar()` do roteiro chama as funções daqui): chão, canal, fachadas, objetos em que
+## se pode subir, postes, ganchos, moradoras e sombras. O chão fica em y = 0 e o que está acima é negativo.
+## Rode `-- --plataforma` para jogar e `-- --plataforma --capitulo` para o roteiro automático.
+
+const CENA_LUME := preload("res://scenes/lume.tscn")
+const CENA_GANCHO := preload("res://scenes/gancho.tscn")
+const CENA_SOMBRA := preload("res://scenes/sombra.tscn")
+const ROTEIROS := {1: preload("res://scripts/lateral_capitulo_1.gd")}
+const PECAS := "res://assets/pecas/"
+const COR_POSTE := Color(1.0, 0.68, 0.38)
+const MURO := preload("res://assets/pecas/beira-canal.png")
+const MURO_ALTURA := 300.0        # a textura do paredão (904 px) cobre 300 px do mundo: a faixa de água fica abaixo da câmera
+
+var largura := 4400.0
+var lume: CharacterBody2D
+var cap: Node2D
+var _clima: Clima
+var _demo_rodando := false
+var _agua: Array[Polygon2D] = []
+@onready var mundo: Node2D = $Mundo
+@onready var cenario: Node2D = $Cenario
+@onready var frente: Node2D = $Frente
+@onready var fundo: Node2D = $Fundo
+
+
+func _enter_tree() -> void:
+	Progresso.preparar()
+
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	_demo_rodando = "--capitulo" in args or "--demo" in args
+	if _demo_rodando:
+		for acao in InputMap.get_actions():
+			if not str(acao).begins_with("ui_"):
+				InputMap.action_erase_events(acao)
+	lume = CENA_LUME.instantiate()
+	lume.set_script(preload("res://scripts/lume_lateral.gd"))
+	var forma := CapsuleShape2D.new()
+	forma.radius = 13.0
+	forma.height = 70.0
+	var col: CollisionShape2D = lume.get_node("Colisao")
+	col.shape = forma
+	col.position = Vector2(0, -35)
+	lume.name = "Lume"
+	var roteiro: GDScript = ROTEIROS.get(Progresso.capitulo, ROTEIROS[1])
+	cap = Node2D.new()
+	cap.name = "Capitulo"
+	cap.set_script(roteiro)
+	cap.plataforma = self
+	cap.montar()                    # o roteiro monta a rua e diz onde a Lume começa
+	lume.position = cap.inicio
+	mundo.add_child(lume)
+	add_child(cap)
+	var cam: Camera2D = lume.get_node("Camera")
+	cam.position = Vector2(0, -90)
+	cam.limit_left = 0
+	cam.limit_right = int(largura)
+	cam.limit_top = -900
+	cam.limit_bottom = 200
+	cam.drag_vertical_enabled = true
+	cam.drag_top_margin = 0.25
+	cam.drag_bottom_margin = 0.1
+	_clima = Clima.new()
+	add_child(_clima)
+	add_child(preload("res://scripts/menu.gd").new())
+	if "--capitulo" in args:
+		_demo_capitulo_1()
+
+
+func _process(dt: float) -> void:
+	for a in _agua:
+		a.texture_offset.x -= dt * 30.0
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("recomecar") and not _demo_rodando:
+		get_tree().reload_current_scene()
+
+
+# ---------------- peças da rua ----------------
+
+func _tex(nome: String) -> Texture2D:
+	return load(PECAS + nome + ".png")
+
+
+## Um bloco sólido (camada de física 1). `fino` = só segura de cima (dá para subir por baixo).
+func solido(r: Rect2, fino := false) -> StaticBody2D:
+	var c := StaticBody2D.new()
+	c.collision_layer = 1
+	var f := CollisionShape2D.new()
+	var s := RectangleShape2D.new()
+	s.size = r.size
+	f.shape = s
+	f.position = r.get_center()
+	f.one_way_collision = fino
+	c.add_child(f)
+	add_child(c)
+	return c
+
+
+## Chão de rua de x0 a x1: o paredão de pedra de frente, com as pedras de cima no nível y = 0.
+func chao(x0: float, x1: float) -> void:
+	var p := Polygon2D.new()
+	p.polygon = PackedVector2Array([Vector2(x0, 0), Vector2(x1, 0), Vector2(x1, 700), Vector2(x0, 700)])
+	p.texture = MURO
+	p.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	var esc := MURO.get_height() / MURO_ALTURA
+	p.texture_scale = Vector2(esc, esc)
+	frente.add_child(p)
+	solido(Rect2(x0, 0, x1 - x0, 700))
+
+
+## Calçada do fundo, entre as fachadas e a beira: uma faixa escura de pedra.
+func calcada(x0: float, x1: float) -> void:
+	var p := Polygon2D.new()
+	p.polygon = PackedVector2Array([Vector2(x0, -34), Vector2(x1, -34), Vector2(x1, 2), Vector2(x0, 2)])
+	p.texture = _tex("chao-paralelepipedo")
+	p.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	p.texture_scale = Vector2(6, 14)          # achatada: o calçamento visto quase de lado
+	p.color = Color(0.72, 0.72, 0.76)
+	cenario.add_child(p)
+
+
+## Canal entre x0 e x1: o paredão do outro lado, mais escuro, e a água correndo a `nivel` abaixo da rua.
+func canal(x0: float, x1: float, nivel := 95.0) -> void:
+	var muro := Polygon2D.new()
+	# o topo do paredão do outro lado fica abaixo da rua, para o vão ler como vão (e não como chão)
+	muro.polygon = PackedVector2Array([Vector2(x0, 34), Vector2(x1, 34), Vector2(x1, 700), Vector2(x0, 700)])
+	muro.texture = MURO
+	muro.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	var esc := MURO.get_height() / (MURO_ALTURA * 0.8)
+	muro.texture_scale = Vector2(esc, esc)
+	muro.texture_offset = Vector2(0, 34)
+	# o fundo do canal fica longe das luzes da rua: sem luz ele some no preto, então ignora as luzes
+	# (a noite do CanvasModulate ainda escurece: a cor aqui é a de antes da noite)
+	muro.color = Color(0.42, 0.47, 0.62)
+	muro.material = _sem_luz()
+	cenario.add_child(muro)
+	var agua := Polygon2D.new()
+	agua.polygon = PackedVector2Array([Vector2(x0, nivel), Vector2(x1, nivel), Vector2(x1, 700), Vector2(x0, 700)])
+	agua.texture = _tex("chao-agua")
+	agua.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	agua.texture_scale = Vector2(5, 9)
+	agua.color = Color(0.8, 1.0, 1.35)
+	agua.material = _sem_luz()
+	frente.add_child(agua)
+	_agua.append(agua)
+	var borda := Line2D.new()
+	borda.points = PackedVector2Array([Vector2(x0, nivel), Vector2(x1, nivel)])
+	borda.width = 2.0
+	borda.default_color = Color(0.75, 0.85, 1.0, 0.35)
+	frente.add_child(borda)
+
+
+func _sem_luz() -> CanvasItemMaterial:
+	var m := CanvasItemMaterial.new()
+	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return m
+
+
+## Uma peça desenhada com a base em `pe` e a altura pedida. `camada`: "fundo" (fachadas), "mundo" ou "frente".
+func peca(nome: String, pe: Vector2, altura: float, camada := "cenario", espelhar := false, cor := Color.WHITE) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = _tex(nome)
+	var e := altura / s.texture.get_height()
+	s.scale = Vector2(-e if espelhar else e, e)
+	s.offset = Vector2(0, -s.texture.get_height() / 2.0)
+	s.position = pe
+	s.modulate = cor
+	{"cenario": cenario, "mundo": mundo, "frente": frente, "fundo": fundo}[camada].add_child(s)
+	return s
+
+
+## Objeto em que dá para subir: a peça e um bloco do tamanho dela (largura útil em `fator`).
+func obstaculo(nome: String, pe: Vector2, altura: float, fator := 0.8, fino := false) -> Sprite2D:
+	var s := peca(nome, pe, altura, "mundo")
+	var w := s.texture.get_width() * absf(s.scale.x) * fator
+	if fino:
+		solido(Rect2(pe.x - w / 2.0, pe.y - altura, w, 10), true)
+	else:
+		solido(Rect2(pe.x - w / 2.0, pe.y - altura + 4, w, altura - 4))
+	return s
+
+
+## Poste aceso: a peça, um par de luzes na lanterna e o halo.
+func poste(x: float, energia := 0.95) -> Node2D:
+	var s := peca("poste-aceso", Vector2(x, -18), 235.0)
+	var ponto := Node2D.new()
+	ponto.position = Vector2(x, -18 - 235.0 * 0.86)
+	$LuzesFixas.add_child(ponto)
+	var luzes := Luz.par(ponto, 300.0, energia, COR_POSTE)
+	for l in luzes:
+		l.shadow_enabled = false
+	Luz.halo(luzes[0], 70.0, 0.5)
+	return s
+
+
+func gancho(x: float) -> Node2D:
+	var g := CENA_GANCHO.instantiate()
+	g.position = Vector2(x, -10)
+	mundo.add_child(g)
+	return g
+
+
+## Uma moradora parada (Dona Espiral, Bergamota, Tique). O nome do nó é o que o roteiro usa.
+func moradora(nome: String, x: float, altura := 110.0) -> Sprite2D:
+	var s := peca(nome, Vector2(x, -2), altura, "mundo")
+	s.name = nome
+	s.light_mask = 2
+	return s
+
+
+func sombra(tipo: String, pe: Vector2, altura := 62.0, frag := -1, textura: Texture2D = null) -> Node2D:
+	var s := CENA_SOMBRA.instantiate()
+	s.tipo = tipo
+	s.altura = altura
+	s.frag = frag
+	if textura:
+		s.textura = textura
+	s.position = pe
+	s.vagar = Vector2(110, 12)          # de lado, a miúda passeia pela rua e flutua só um pouco
+	mundo.add_child(s)
+	return s
+
+
+## Fundo em paralaxe: telhados e casas longe, mais escuros, andando mais devagar que a câmera.
+func horizonte() -> void:
+	var longe := Parallax2D.new()
+	longe.scroll_scale = Vector2(0.35, 1.0)
+	longe.repeat_size = Vector2(1800, 0)
+	longe.repeat_times = 4
+	fundo.add_child(longe)
+	var n := ["telhado-1", "telhado-2", "telhado-3", "telhado-4", "telhado-5", "telhado-6"]
+	for i in 9:
+		var s := Sprite2D.new()
+		s.texture = _tex(n[i % n.size()])
+		var e := (150.0 + (i * 37) % 70) / s.texture.get_height()
+		s.scale = Vector2(e, e)
+		s.offset = Vector2(0, -s.texture.get_height() / 2.0)
+		s.position = Vector2(i * 200.0, -250.0 - (i * 53) % 40)
+		s.modulate = Color(0.42, 0.46, 0.6)
+		longe.add_child(s)
+	var perto := Parallax2D.new()
+	perto.scroll_scale = Vector2(0.6, 1.0)
+	perto.repeat_size = Vector2(2240, 0)
+	perto.repeat_times = 4
+	fundo.add_child(perto)
+	var casas := ["casa-pedra", "casa-enxaimel", "casa-azul", "casa-pedra", "casa-enxaimel", "casa-azul", "casa-pedra", "casa-enxaimel"]
+	for i in casas.size():
+		var s := Sprite2D.new()
+		s.texture = _tex(casas[i])
+		var e := (330.0 + (i * 41) % 60) / s.texture.get_height()
+		s.scale = Vector2(e * (-1.0 if i % 3 == 1 else 1.0), e)
+		s.offset = Vector2(0, -s.texture.get_height() / 2.0)
+		s.position = Vector2(i * 280.0, -20.0)        # a base fica atrás da calçada: sem faixa escura entre as casas
+		s.modulate = Color(0.55, 0.58, 0.7)
+		perto.add_child(s)
+
+
+# ---------------- roteiro automático ----------------
+
+func _foto(nome: String) -> void:
+	var pasta := OS.get_environment("FOTOS")
+	if pasta == "":
+		pasta = ProjectSettings.globalize_path("res://").path_join("../art/shots")
+	DirAccess.make_dir_recursive_absolute(pasta)
+	get_viewport().get_texture().get_image().save_png(pasta.path_join(nome + ".png"))
+	print("foto ", nome, " lume=", lume.global_position.round(), " oleo=", snappedf(lume.oleo, 0.1))
+
+
+## Anda até x (pulando quando bate em algo) e para.
+func _andar_ate(x: float, tempo_max := 12.0) -> void:
+	var t := 0.0
+	var preso := 0.0
+	while absf(lume.global_position.x - x) > 12.0 and t < tempo_max:
+		lume.entrada_forcada = signf(x - lume.global_position.x)
+		if lume.is_on_wall() and lume.is_on_floor():
+			lume.pulo_forcado = true
+			preso = 0.7
+		lume.segura_forcado = preso > 0.0     # segura o pulo: soltar cedo encurta o salto
+		if preso > 0.0:
+			preso -= get_physics_process_delta_time()
+			if not lume.is_on_floor() and lume.velocity.y > -80.0:
+				lume.bater_asas()                  # no alto do pulo, as asas levam por cima
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	lume.entrada_forcada = 0.0
+	lume.segura_forcado = false
+	await get_tree().create_timer(0.35).timeout
+
+
+func _demo_capitulo_1() -> void:
+	var hud := $HUD/Painel
+	var espera := func(s: float): await get_tree().create_timer(s).timeout
+	var ler_tudo := func(foto: String):
+		await espera.call(0.9)
+		if foto != "":
+			_foto(foto)
+		while hud.em_dialogo() and not hud.tem_opcoes():
+			hud.avancar()
+			await espera.call(0.25)
+	await espera.call(1.2)
+	_foto("lado-inicio")
+	# pulo e asas por cima do barril e dos caixotes
+	await _andar_ate(1880.0)
+	lume.pulo_forcado = true
+	lume.entrada_forcada = 1.0
+	await espera.call(0.3)
+	_foto("lado-pulo")
+	lume.bater_asas()
+	await espera.call(0.15)
+	_foto("lado-asas")
+	lume.segura_forcado = true
+	await espera.call(0.5)
+	_foto("lado-planar")
+	lume.segura_forcado = false
+	await _andar_ate(2860.0, 20.0)
+	print("rua: ", lume.global_position.round())
+	# a ponte de reflexo: facho na água à frente, e atravessa
+	lume.mira_forcada = Vector2(1, 0.45)
+	await espera.call(0.4)
+	_foto("lado-ponte")
+	await _andar_ate(3480.0)
+	lume.mira_forcada = Vector2.ZERO
+	print("depois da ponte: ", lume.global_position.round(), " respingos ", cap._respingos)
+	# a grudenta na porta da biblioteca
+	await _andar_ate(cap.porta_x - 40.0)
+	await espera.call(1.0)
+	_foto("lado-acolher")
+	while not hud.em_dialogo():
+		await espera.call(0.2)
+	await ler_tudo.call("lado-porta")
+	print("etapa ", cap.etapa, " mariposas ", cap.mariposas)
+	# pendurar o lampião e ver as pegadas descendo para o canal
+	await _andar_ate(cap.gancho_biblioteca.position.x)
+	lume.interagir()
+	await espera.call(0.6)
+	await _andar_ate(3460.0)
+	await espera.call(0.6)
+	_foto("lado-pegadas")
+	await _andar_ate(cap.gancho_biblioteca.position.x)
+	lume.interagir()
+	await espera.call(0.6)
+	# de volta pela ponte, mirando para a frente e para baixo
+	lume.mira_forcada = Vector2(-1, 0.45)
+	await _andar_ate(2840.0)
+	lume.mira_forcada = Vector2.ZERO
+	# pendura na praça e segue as pegadas até o beco
+	await _andar_ate(cap.gancho_praca.position.x)
+	lume.interagir()
+	await espera.call(0.6)
+	lume.oleo = 100.0
+	await _andar_ate(cap.leitora_pos.x + 70.0, 20.0)
+	await espera.call(1.6)
+	_foto("lado-leitora")
+	print("etapa ", cap.etapa)
+	await _andar_ate(cap.gancho_praca.position.x, 20.0)
+	lume.interagir()
+	lume.oleo = 100.0
+	await espera.call(0.6)
+	await _andar_ate(cap.leitora_pos.x + 60.0, 20.0)
+	await espera.call(4.5)
+	_foto("lado-acolher-leitora")
+	while not hud.em_dialogo():
+		await espera.call(0.2)
+	await ler_tudo.call("lado-lembranca")
+	print("etapa ", cap.etapa, " mariposas ", cap.mariposas)
+	# volta à biblioteca para a escolha
+	lume.oleo = 100.0
+	await _andar_ate(2860.0, 25.0)
+	lume.mira_forcada = Vector2(1, 0.45)
+	await _andar_ate(3480.0)
+	lume.mira_forcada = Vector2.ZERO
+	await _andar_ate(cap.porta_x - 10.0)
+	lume.interagir()
+	await ler_tudo.call("lado-espiral")
+	await espera.call(1.5)
+	_foto("lado-escolha")
+	hud.avancar()
+	await ler_tudo.call("")
+	await espera.call(2.0)
+	_foto("lado-janela")
+	await espera.call(4.5)
+	_foto("lado-fim")
+	print("etapa ", cap.etapa, " escolha ", cap.escolha, " brasas ", cap.brasas)
+	await espera.call(2.0)
+	get_tree().quit()

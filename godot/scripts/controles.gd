@@ -8,6 +8,7 @@ func _enter_tree() -> void:
 	_acao("cima", [KEY_W, KEY_UP], [JOY_BUTTON_DPAD_UP], JOY_AXIS_LEFT_Y, -1.0)
 	_acao("baixo", [KEY_S, KEY_DOWN], [JOY_BUTTON_DPAD_DOWN], JOY_AXIS_LEFT_Y, 1.0)
 	_acao("asas", [KEY_SHIFT, KEY_K], [JOY_BUTTON_B, JOY_BUTTON_LEFT_SHOULDER])
+	_acao("pular", [KEY_SPACE], [JOY_BUTTON_A])          # só no modo plataforma; Espaço e A também interagem na praça
 	_acao("facho", [KEY_Q, KEY_F], [JOY_BUTTON_RIGHT_SHOULDER], JOY_AXIS_TRIGGER_RIGHT, 1.0, MOUSE_BUTTON_LEFT)
 	_acao("interagir", [KEY_E, KEY_SPACE, KEY_ENTER], [JOY_BUTTON_A, JOY_BUTTON_X])
 	_acao("recomecar", [KEY_R], [JOY_BUTTON_BACK])

@@ -19,6 +19,16 @@ godot --path godot -- --mapa
 
 A terceira joga o capítulo da Dona Espiral inteiro sozinha e salva `art/shots/cap-*.png`. A quarta aproxima a câmera da Lume e fotografa cada animação em sequência (`art/shots/anim-*.png`). A quinta mostra a praça inteira, à noite e com luz de dia, alguns recortes de perto e a Lume empurrando a parede das fachadas (`art/shots/mapa-*.png`), para achar emendas. Durante as demonstrações o jogo ignora teclado, mouse e controle, e fecha sozinho no fim.
 
+## Modo plataforma
+
+A história de lado, no mesmo jogo (`art/plataforma.md`). A linha **Jogo** do menu troca o modo; `scenes/inicio.tscn` abre a cena do modo salvo. Cada modo salva numa seção própria de `user://progresso.cfg` ("progresso" para a praça, "plataforma" para a de lado).
+
+- `scenes/plataforma.tscn` + `scripts/plataforma.gd`: monta a rua por código (chão, canal, fachadas, obstáculos, postes, ganchos, moradoras, sombras, fundo em paralaxe). O chão fica em y = 0.
+- `scripts/lateral_capitulo_1.gd`: o roteiro do capítulo 1 de lado. Reaproveita as falas de `capitulo.gd` e diz em `montar()` onde fica cada coisa.
+- `scripts/lume_lateral.gd`: estende `lume.gd` e troca só o movimento (pulo com folga antes e depois, asas como segundo pulo, planar).
+- `scripts/clima.gd`: a chuva, o som dela e a vinheta, usados pelos dois modos.
+- `-- --plataforma` abre de lado; `-- --plataforma --capitulo` joga o capítulo sozinho e salva `lado-*.png`.
+
 ## Capítulo da Dona Espiral
 
 1. Na porta da biblioteca, do outro lado do canal, há uma sombra grudenta. Fique perto dela com o lampião aceso e sem o facho até o anel fechar: ela vira mariposa e a Dona Espiral fala de trás da porta.

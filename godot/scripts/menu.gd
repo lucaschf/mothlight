@@ -35,6 +35,7 @@ func _ready() -> void:
 	add_child(_tela)
 	_itens = [["acao", "Continuar", fechar],
 		["capitulo", "Capítulo", null],
+		["modo", "Jogo", null],
 		["acao", "Recomeçar o capítulo", _recomecar],
 		["espaco", "", null]]
 	for v in VOLUMES:
@@ -113,6 +114,8 @@ func _ajustar(d: int) -> void:
 			Opcoes.definir_tela_cheia(not Opcoes.tela_cheia)
 		"idioma":
 			Opcoes.definir_idioma("pt" if Opcoes.idioma == "en" else "en")
+		"modo":
+			Progresso.trocar_modo()
 
 
 func _confirmar() -> void:
@@ -125,6 +128,8 @@ func _confirmar() -> void:
 				_ajustar(1 if _cap_escolhido < Progresso.liberado else 1 - Progresso.liberado)
 			else:
 				Progresso.jogar(_cap_escolhido)
+		"modo":
+			Progresso.trocar_modo()
 		"tela", "idioma":
 			_ajustar(1)
 		"volume":
@@ -136,6 +141,8 @@ func _valor(it: Array) -> String:
 	match it[0]:
 		"capitulo":
 			return "%d. %s" % [_cap_escolhido, tr(Progresso.NOMES[_cap_escolhido - 1])]
+		"modo":
+			return tr("Praça, de cima") if Progresso.modo == "praca" else tr("Plataforma, de lado")
 		"tela":
 			return tr("ligada") if Opcoes.tela_cheia else tr("desligada")
 		"idioma":

@@ -4,6 +4,16 @@ extends RefCounted
 ## Texto novo em português sem par aqui aparece em português mesmo com o jogo em inglês.
 
 const EN := {
+	# modo plataforma
+	"Jogo": "Game",
+	"Praça, de cima": "Square, top-down",
+	"Plataforma, de lado": "Platformer, side view",
+	"Vá até a biblioteca, à direita, do outro lado do canal.": "Go to the library, to the right, across the canal.",
+	"A água brilha aqui. Mire o facho na água à frente: enquanto a luz estiver nela, a ponte de reflexo segura você.":
+		"The water shines here. Aim the beam at the water ahead: while the light is on it, the reflection bridge holds you.",
+	"Espaço: pular.  Shift ou pular no ar: asas.  Segure para planar.  Mouse ou Q: facho.  E: interagir.":
+		"Space: jump.  Shift or jump in the air: wings.  Hold to glide.  Mouse or Q: beam.  E: interact.",
+	"O capítulo da botica, de lado, ainda está sendo construído.": "The apothecary chapter, side view, is still being built.",
 	# capítulo da Dona Espiral: falas
 	"Não adianta bater, querida. Sem a voz dela, os livros não falam.":
 		"No use knocking, dear. Without her voice, the books won't speak.",
