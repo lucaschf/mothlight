@@ -341,7 +341,7 @@ _fumo[:, :int(_w * 0.6)] = False
 _t6[_fumo, 3] = 0
 Image.fromarray(_t6.astype("uint8")).save(SAIDA / "telhado-6.png", optimize=True)
 # modo plataforma: peças vistas de lado (a fonte da praça é vista de cima)
-pecas("pecas-lado", ["fonte-lado", "beiral", "quina-canal", "muro-canal-arco", "ponte-pedra", "muro-baixo"])
+pecas("pecas-lado", ["fonte-lado", "beiral", "quina-canal", "muro-canal-arco", "", "muro-baixo"])   # a ponte de pedra fica de fora
 pecas("pecas-sombras", ["sombra", "sombra-grudenta", "sombra-leitora", "mariposa"])
 salvar("lampiao", *recorte(ler("pecas-lampiao")))
 pecas("pecas-hud", ["brasa-acesa", "brasa-apagada", "pegada", "medidor-oleo"])
