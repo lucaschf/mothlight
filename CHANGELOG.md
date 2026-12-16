@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.7.0]
+
+- Epílogo: a manhã. A Dona Espiral chama todo mundo para acolher a sombra da enchente; quem vem, quanto tempo leva e se a chuva para dependem das escolhas dos três capítulos. O que a Lume esqueceu volta como história.
+
 ## [0.6.1]
 
 - O progresso fica salvo: fechar e abrir o jogo volta ao capítulo em que você parou, com as Brasas e escolhas de lá.

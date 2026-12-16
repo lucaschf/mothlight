@@ -2,16 +2,20 @@ extends Node2D
 ## Praça da fonte: chuva, recomeçar e um modo de demonstração (rode com `-- --demo`).
 
 @onready var lume: CharacterBody2D = $Mundo/Lume
+var _gotas: CPUParticles2D
+var _som_chuva: AudioStreamPlayer
 var _demo_rodando := false
 
 
-## Antes dos filhos ficarem prontos: nos capítulos 2 e 3 o nó Capitulo troca de roteiro.
+## Antes dos filhos ficarem prontos: nos capítulos 2, 3 e no epílogo o nó Capitulo troca de roteiro.
 func _enter_tree() -> void:
 	Progresso.preparar()
 	if Progresso.capitulo == 2:
 		$Capitulo.set_script(preload("res://scripts/capitulo_2.gd"))
 	elif Progresso.capitulo == 3:
 		$Capitulo.set_script(preload("res://scripts/capitulo_3.gd"))
+	elif Progresso.capitulo == 4:
+		$Capitulo.set_script(preload("res://scripts/epilogo.gd"))
 
 
 func _ready() -> void:
@@ -46,6 +50,8 @@ func _ready() -> void:
 			_demo_capitulo_2()
 		elif Progresso.capitulo == 3:
 			_demo_capitulo_3()
+		elif Progresso.capitulo == 4:
+			_demo_epilogo()
 		else:
 			_demo_capitulo()
 	elif "--anim" in args:
@@ -104,6 +110,7 @@ func _criar_chuva() -> void:
 	p.initial_velocity_max = 760.0
 	p.particle_flag_align_y = true
 	camada.add_child(p)
+	_gotas = p
 	# som da chuva em loop; continua durante os diálogos, junto com as gotas
 	var som := AudioStreamPlayer.new()
 	var chuva: AudioStreamWAV = load("res://assets/sons/chuva.wav")
@@ -115,6 +122,17 @@ func _criar_chuva() -> void:
 	som.bus = "Ambiente"
 	som.autoplay = true
 	camada.add_child(som)
+	_som_chuva = som
+
+
+## Epílogo: a noite clareia e a chuva afina. forca 0 = como está, 1 = parou de chover e amanheceu.
+func amanhecer(forca: float, tempo := 6.0) -> void:
+	var noite := Color(0.15, 0.18, 0.31)
+	var manha := Color(0.86, 0.8, 0.84)              # luz rosada e fria de manhã depois da chuva
+	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	t.tween_property($Noite, "color", noite.lerp(manha, forca), tempo)
+	t.tween_property(_gotas, "modulate:a", maxf(0.0, 1.0 - forca), tempo)   # CPUParticles2D não tem amount_ratio
+	t.tween_property(_som_chuva, "volume_db", lerpf(-15.0, -60.0, forca), tempo)
 
 
 ## Roteiro automático para gravar e conferir o jogo sem teclado.
@@ -413,6 +431,53 @@ func _demo_capitulo_3() -> void:
 	await espera.call(5.0)
 	_foto("cap3-fim")
 	print("etapa ", cap.etapa, " escolha ", cap.escolha, " brasas ", cap.brasas)
+	get_tree().quit()
+
+
+## Joga o epílogo do começo ao fim (rode com `-- --cap4 --capitulo`; `--brasas` ou `--misto` mudam o final).
+func _demo_epilogo() -> void:
+	var cap := $Capitulo
+	var hud := $HUD/Painel
+	var espiral: Node2D = $Mundo.get_node("espiral")
+	var espera := func(s: float): await get_tree().create_timer(s).timeout
+	var ler_tudo := func(foto: String):
+		await espera.call(0.9)
+		if foto != "":
+			_foto(foto)
+		while hud.em_dialogo() and not hud.tem_opcoes():
+			hud.avancar()
+			await espera.call(0.25)
+	var ir := func(p: Vector2):
+		lume.global_position = p
+		lume._segura = p
+		lume._vel_base = Vector2.ZERO
+	var sufixo := "-brasas" if "--brasas" in OS.get_cmdline_user_args() else ("-misto" if "--misto" in OS.get_cmdline_user_args() else "")
+	await espera.call(1.0)
+	_foto("epi-inicio" + sufixo)
+	ir.call(espiral.global_position + Vector2(-20, 40))
+	await espera.call(0.4)
+	lume.interagir()
+	await ler_tudo.call("epi-espiral" + sufixo)
+	print("etapa ", cap.etapa, " juntos ", cap.juntos, " tempo ", cap._sombra.tempo_proprio)
+	ir.call(cap.SOMBRA_POS + Vector2(-40, 60))
+	await espera.call(2.5)
+	_foto("epi-sombra" + sufixo)
+	var t := 0.0
+	while cap.etapa < 2 and t < 15.0:
+		await espera.call(0.25)
+		t += 0.25
+		if hud.em_dialogo():
+			await ler_tudo.call("")
+	print("acolheu em ", t, " s, etapa ", cap.etapa)
+	await espera.call(6.0)
+	_foto("epi-manha" + sufixo)
+	ir.call(espiral.global_position + Vector2(-20, 40))
+	await espera.call(0.4)
+	lume.interagir()
+	await ler_tudo.call("epi-final" + sufixo)
+	await espera.call(4.0)
+	_foto("epi-fim" + sufixo)
+	print("etapa ", cap.etapa, " brasas ", cap.brasas)
 	get_tree().quit()
 
 

@@ -3,11 +3,12 @@ extends Node
 ## o capítulo em jogo, até onde já foi liberado e, para cada capítulo, as Brasas e escolhas com que ele começa.
 ## Toda vez que a praça carrega, o capítulo começa do seu ponto de partida: recomeçar ou jogar de novo
 ## não leva junto uma Brasa gasta no meio da tentativa anterior.
-## `-- --cap2` e `-- --cap3` começam direto num capítulo; nesses modos de teste nada é lido nem salvo.
+## `-- --cap2`, `-- --cap3` e `-- --cap4` (epílogo) começam direto num capítulo; nesses modos de teste
+## nada é lido nem salvo.
 
 const ARQUIVO := "user://progresso.cfg"
-const ULTIMO := 3
-const NOMES := ["A biblioteca", "A botica", "A torre"]
+const ULTIMO := 4
+const NOMES := ["A biblioteca", "A botica", "A torre", "Epílogo"]
 
 var capitulo := 1
 var liberado := 1                 # o maior capítulo que já dá para escolher no menu
@@ -19,7 +20,7 @@ var _teste := false
 
 func _enter_tree() -> void:
 	var args := OS.get_cmdline_user_args()
-	for a in ["--demo", "--capitulo", "--anim", "--mapa", "--toque", "--cap2", "--cap3"]:
+	for a in ["--demo", "--capitulo", "--anim", "--mapa", "--toque", "--cap2", "--cap3", "--cap4"]:
 		if a in args:
 			_teste = true
 	if not _teste:
@@ -28,6 +29,18 @@ func _enter_tree() -> void:
 		capitulo = 2
 	if "--cap3" in args:
 		capitulo = 3
+	if "--cap4" in args:
+		capitulo = 4
+		# para testar os finais: --brasas (gastou as três Brasas) ou --misto (só a biblioteca no escuro)
+		var e := {"biblioteca": "escuro", "botica": "junto", "torre": "junto"}
+		var b := 5
+		if "--brasas" in args:
+			e = {"biblioteca": "acendeu", "botica": "brasa", "torre": "brasa"}
+			b = 2
+		elif "--misto" in args:
+			e = {"biblioteca": "escuro", "botica": "brasa", "torre": "junto"}
+			b = 4
+		inicios[4] = {"brasas": b, "escolhas": e}
 	liberado = maxi(liberado, capitulo)
 
 
@@ -74,3 +87,5 @@ func _carregar() -> void:
 	var lidos = cfg.get_value("progresso", "inicios", {})
 	if lidos is Dictionary:
 		inicios = lidos
+	if inicios.has(4):              # terminou a torre numa versão sem epílogo: ele já fica liberado
+		liberado = maxi(liberado, 4)

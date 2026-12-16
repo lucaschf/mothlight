@@ -139,3 +139,10 @@ Esc (ou Start no controle) abre a pausa: volume geral, chuva e ambiente, passos 
 
 - `capitulo.gd` → `ponte_acesa()`: a ponte existe inteira enquanto o facho cobre algum ponto dela (amostras no meio e dos lados), e por mais 0,35 s depois que a luz sai (`PONTE_FOLGA`), piscando antes de sumir. A Lume só cai se estiver na água com a ponte apagada.
 - Antes só valia o pedaço dentro do cone. O cone sai do lampião, na ponta da vara; mirando para a frente, os pés da Lume ficavam atrás dele e ela caía mesmo vendo a ponte. A demonstração (`-- --capitulo`) agora atravessa nos dois sentidos (`cap-reflexo`, `cap-reflexo-norte`).
+
+## Epílogo
+
+- `scripts/epilogo.gd` (capítulo 4 no `Progresso`; o fim da torre agora continua para ele). Lê as escolhas salvas em `inicios[4]`. Roteiro e tabela dos finais: `art/historia-epilogo.md`.
+- A sombra da enchente é o tipo `enchente` em `sombra.gd`: grande, não foge do facho (ele só desfaz o abraço), alcance de 120 px, exige a Lume parada e usa `tempo_proprio` (10 s − 2,5 s por escolha junto).
+- `praca.amanhecer(forca, tempo)` clareia o `CanvasModulate` da noite para uma luz rosada de manhã, esmaece as gotas (`modulate:a`, o CPUParticles2D não tem `amount_ratio`) e abaixa o som da chuva.
+- Testes: `-- --cap4 --capitulo` (três escolhas juntas), com `--misto` (duas) ou `--brasas` (nenhuma, 2 Brasas). Fotos `art/shots/epi-*.png`.

@@ -1,15 +1,17 @@
 extends CharacterBody2D
 ## Sombras. A miúda vagueia, foge do facho e persegue a Lume no escuro ou sem óleo.
 ## A grudenta fica na porta da biblioteca; a leitora espera sentada; a da erva (capítulo 2) guarda
-## um ingrediente do chá num canto escuro e só se deixa acolher com a Lume parada.
+## um ingrediente do chá num canto escuro e só se deixa acolher com a Lume parada. A da enchente
+## (epílogo) é enorme, não foge do facho (só desfaz o abraço) e leva o tempo que o capítulo mandar.
 ## Ficar perto com o lampião aceso e sem o facho acolhe a sombra: ela vira mariposa.
 
 @export var textura: Texture2D
 @export var altura := 62.0
-@export_enum("miuda", "grudenta", "leitora", "erva") var tipo: String = "miuda"
+@export_enum("miuda", "grudenta", "leitora", "erva", "enchente") var tipo: String = "miuda"
 @export var frag := -1            # fragmento de lembrança que a miúda guarda
 
-const TEMPO := {"miuda": 2.0, "grudenta": 3.0, "leitora": 4.0, "erva": 2.5}
+const TEMPO := {"miuda": 2.0, "grudenta": 3.0, "leitora": 4.0, "erva": 2.5, "enchente": 10.0}
+var tempo_proprio := 0.0          # se > 0, substitui o TEMPO do tipo
 var abraco := 0.0
 var cresce := 1.0                 # o facho assusta a miúda e ela incha: fica mais difícil de acolher
 var _atingida := 0.0
@@ -41,7 +43,7 @@ func _ready() -> void:
 
 
 func precisa() -> float:
-	return TEMPO[tipo] * cresce
+	return (tempo_proprio if tempo_proprio > 0.0 else TEMPO[tipo]) * cresce
 
 
 func _draw() -> void:
@@ -53,7 +55,7 @@ func _desenhar_anel() -> void:
 	if abraco <= 0.0:
 		return
 	var f := minf(1.0, abraco / precisa())
-	_anel.draw_arc(Vector2(0, -altura * 0.55), 30.0, -PI / 2, -PI / 2 + TAU * f, 40, Color(1.0, 0.84, 0.55, 0.85), 3.0, true)
+	_anel.draw_arc(Vector2(0, -altura * 0.55), maxf(30.0, altura * 0.42), -PI / 2, -PI / 2 + TAU * f, 40, Color(1.0, 0.84, 0.55, 0.85), 3.0, true)
 
 
 func _physics_process(dt: float) -> void:
@@ -65,7 +67,7 @@ func _physics_process(dt: float) -> void:
 		var d: Vector2 = lume.global_position - global_position
 		var dist := d.length()
 		if lume.facho_cobre(global_position + Vector2(0, -20)) and tipo != "leitora":
-			v = -d.normalized() * 150.0
+			v = Vector2.ZERO if tipo == "enchente" else -d.normalized() * 150.0
 			abraco = 0.0
 			if _atingida <= 0.0 and tipo == "miuda":
 				cresce = minf(1.6, cresce + 0.15)
@@ -73,7 +75,8 @@ func _physics_process(dt: float) -> void:
 		else:
 			_atingida -= dt
 			var parada: bool = lume.velocity.length() < 25.0
-			if lume.halo_aceso() and dist < 75.0 and (tipo not in ["miuda", "erva"] or parada):
+			var alcance := 75.0 if tipo != "enchente" else 120.0
+			if lume.halo_aceso() and dist < alcance and (tipo not in ["miuda", "erva", "enchente"] or parada):
 				abraco += dt
 				lume.erguer(0.25)       # ergue o lampião enquanto acolhe
 				if tipo == "miuda" and cap:

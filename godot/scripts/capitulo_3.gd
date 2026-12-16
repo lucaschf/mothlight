@@ -194,13 +194,13 @@ func _escolha() -> void:
 	etapa = 3
 	Progresso.brasas = brasas
 	Progresso.escolhas["torre"] = escolha
-	Progresso.concluir(4)           # guarda como a história terminou (para um epílogo)
+	Progresso.concluir(4)           # salva; o painel do fim recarrega a praça já no epílogo
 	await get_tree().create_timer(4.2).timeout
 	hud.fim("A torre", [
 		"O relógio de bolso voltou a andar, e a Tique o guardou em silêncio." if escolha == "brasa"
 			else "A Tique levou o relógio parado até a biblioteca, e o sino tocou meia-noite para a cidade inteira.",
 		tr("Mariposas acolhidas: %d   ·   Brasas: %d de 5") % [mariposas, brasas],
-		"Fim do capítulo 3."])
+		"Falta pouco para amanhecer. A Dona Espiral chamou todo mundo."], "E ou Espaço para continuar")
 
 
 func acolher(s: Node2D) -> void:
