@@ -154,7 +154,7 @@ func canal(x0: float, x1: float, nivel := 95.0) -> void:
 	var muro := Polygon2D.new()
 	# o paredão do outro lado sobe até atrás das fachadas (o céu não aparece pelo vão) e some numa sombra
 	# no alto, sem borda de cima: assim o vão não lê como chão
-	muro.polygon = PackedVector2Array([Vector2(x0, 60), Vector2(x1, 60), Vector2(x1, 700), Vector2(x0, 700)])
+	muro.polygon = PackedVector2Array([Vector2(x0, nivel + 10.0), Vector2(x1, nivel + 10.0), Vector2(x1, 700), Vector2(x0, 700)])
 	muro.texture = MURO
 	muro.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	var esc := MURO.get_height() / (MURO_ALTURA * 0.8)
@@ -165,21 +165,19 @@ func canal(x0: float, x1: float, nivel := 95.0) -> void:
 	muro.color = Color(0.42, 0.47, 0.62)
 	muro.material = _sem_luz()
 	cenario.add_child(muro)
-	# do outro lado da água, o paredão desenhado com a boca do túnel: cobre o vão até atrás das fachadas
+	# o canal sai de um túnel debaixo da rua de trás: o paredão com o arco fica embaixo da calçada do fundo
+	# (atrás dela e das fachadas), com a boca do túnel na linha da água
 	var arco := Sprite2D.new()
 	arco.texture = _tex("muro-canal-arco")
 	arco.centered = false
-	arco.scale = Vector2((x1 - x0) / arco.texture.get_width(), (nivel + 40.0 + 20.0) / arco.texture.get_height())
-	arco.position = Vector2(x0, -40.0)
-	arco.modulate = Color(0.3, 0.34, 0.46)               # longe das luzes da rua e na sombra da margem
+	arco.scale = Vector2((x1 - x0) / arco.texture.get_width(), (nivel + 45.0) / arco.texture.get_height())
+	arco.position = Vector2(x0, -22.0)
+	arco.modulate = Color(0.36, 0.4, 0.54)               # longe das luzes da rua, na sombra da margem
 	arco.material = _sem_luz()
 	cenario.add_child(arco)
-	# o alto do paredão some no escuro: na altura da rua ele não pode parecer um caminho
-	var nevoa := Polygon2D.new()
-	nevoa.polygon = PackedVector2Array([Vector2(x0, -40), Vector2(x1, -40), Vector2(x1, 45), Vector2(x0, 45)])
-	var escuro := Color(0.04, 0.05, 0.08, 0.93)
-	nevoa.vertex_colors = PackedColorArray([escuro, escuro, Color(escuro, 0.0), Color(escuro, 0.0)])
-	cenario.add_child(nevoa)
+	cenario.move_child(arco, 0)
+	# embaixo do arco, o paredão continua até o fundo da água
+	cenario.move_child(muro, 0)
 	quina(x0, -1.0, nivel)
 	quina(x1, 1.0, nivel)
 	var agua := Polygon2D.new()
@@ -198,16 +196,16 @@ func canal(x0: float, x1: float, nivel := 95.0) -> void:
 	frente.add_child(borda)
 
 
-## A beira de pedra onde o chão acaba (no canal): a coluna de blocos desenhada, metade sobre o chão e metade
-## sobre o canal, para o paredão não terminar num corte reto. `lado` = 1 se o chão fica à direita de x.
+## A beira de pedra onde o chão acaba (no canal): a coluna de blocos desenhada, do lado do chão e rente à
+## beira, para o paredão não terminar num corte reto. `lado` = 1 se o chão fica à direita de x.
 func quina(x: float, lado: float, ate: float) -> void:
 	var s := Sprite2D.new()
 	s.texture = _tex("quina-canal")
-	var e := (ate + 26.0) / s.texture.get_height()     # do alto da rua até um pouco abaixo da água
-	s.scale = Vector2(e * lado, e)
+	var e := (ate + 30.0) / s.texture.get_height()     # do alto da rua até um pouco abaixo da água
+	s.scale = Vector2(e, e)
 	s.centered = false
-	s.offset = Vector2(-s.texture.get_width() * 0.5, 0)
-	s.position = Vector2(x, -8.0)
+	var w := s.texture.get_width() * e
+	s.position = Vector2(x if lado > 0.0 else x - w, -3.0)   # a coluna fecha o chão por dentro, rente à beira
 	frente.add_child(s)
 
 

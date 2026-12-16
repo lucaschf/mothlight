@@ -66,8 +66,7 @@ func _montar_rua() -> void:
 	p.peca("casa-azul", Vector2(3610, -26), 420.0, "cenario", true)
 	p.peca("biblioteca", Vector2(3980, -26), 440.0)
 	p.peca("casa-enxaimel", Vector2(4290, -26), 400.0, "cenario", true)
-	p.calcada(0, CANAL.x)
-	p.calcada(CANAL.y, 4400)
+	p.calcada(0, 4400)              # a rua de trás passa por cima do canal, que sai de um túnel
 	p.chao(-200, CANAL.x)
 	p.chao(CANAL.y, 4600)
 	p.canal(CANAL.x, CANAL.y)
