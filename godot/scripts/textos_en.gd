@@ -14,7 +14,6 @@ const EN := {
 	"Espaço: pular.  Shift ou pular no ar: asas.  Segure para planar.  Mouse ou Q: facho.  E: interagir.":
 		"Space: jump.  Shift or jump in the air: wings.  Hold to glide.  Mouse or Q: beam.  E: interact.",
 	"O capítulo da botica, de lado, ainda está sendo construído.": "The apothecary chapter, side view, is still being built.",
-	"Falta pouco para amanhecer. A Dona Espiral chamou todo mundo.": "Morning is close. Dona Espiral called everyone.",
 	"embaixo da torre": "under the tower",
 	"na praça da fonte": "in the fountain square",
 	"no cais da biblioteca, do outro lado do canal": "on the library quay, across the canal",
