@@ -5,9 +5,11 @@ extends Control
 signal dialogo_fim(escolha: int)
 
 const RETRATOS := {
-	"Dona Espiral": preload("res://assets/pecas/espiral.png"),
-	"Bergamota": preload("res://assets/pecas/bergamota.png"),
-	"Tique": preload("res://assets/pecas/tique.png"),
+	"Lume": preload("res://assets/pecas/retrato-lume.png"),
+	"Dona Espiral": preload("res://assets/pecas/retrato-espiral.png"),
+	"Dona Espiral (atrás da porta)": preload("res://assets/pecas/retrato-espiral.png"),
+	"Bergamota": preload("res://assets/pecas/retrato-bergamota.png"),
+	"Tique": preload("res://assets/pecas/retrato-tique.png"),
 }
 const CREME := Color(0.94, 0.89, 0.81)
 const MEDIDOR := preload("res://assets/pecas/medidor-oleo.png")
@@ -31,6 +33,7 @@ var _sel := 0
 var _aberto_t := 0.0
 var _fechou_ms := -10000
 var _avanco_pedido := false      # usado pelo modo de demonstração no lugar da tecla
+var _no_controle := false        # último aparelho usado: muda a tecla mostrada (E ou A)
 # fim
 var _fim_titulo := ""
 var _fim_linhas: Array = []
@@ -47,6 +50,51 @@ func _ready() -> void:
 		_lume.oleo_mudou.connect(func(v): oleo = v)
 		_lume.aviso.connect(mostrar)
 	mostrar("Segure o botão do mouse (ou Q) para mirar o facho.  Shift: asas.  E: interagir.  Esc: menu.", 5.0)
+
+
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventJoypadButton or (ev is InputEventJoypadMotion and absf(ev.axis_value) > 0.5):
+		_no_controle = true
+	elif ev is InputEventKey or ev is InputEventMouseButton:
+		_no_controle = false
+
+
+## O que a Lume pode usar agora: [posição no mundo, verbo], ou vazio.
+func _alvo_acao() -> Array:
+	if not _lume or not _cap or em_dialogo() or _fim_titulo != "" or not _cap.livre():
+		return []
+	var g: Node2D = _lume._gancho_perto()
+	if g:
+		var verbo := "pegar" if g.com_lampiao else ("pendurar" if _lume.lampiao_na_mao else "")
+		return [g.global_position + Vector2(20, -118), verbo] if verbo != "" else []
+	for m in get_tree().get_nodes_in_group("moradoras"):
+		if m.visible and m.global_position.distance_to(_lume.global_position) < 70.0:
+			return [m.global_position + Vector2(0, -125), "falar"]
+	return []
+
+
+func _desenhar_acao(fonte: Font) -> void:
+	var alvo := _alvo_acao()
+	if alvo.is_empty():
+		return
+	var p: Vector2 = get_viewport().get_canvas_transform() * (alvo[0] as Vector2)
+	p.y += sin(Time.get_ticks_msec() / 260.0) * 3.0
+	var tecla := "A" if _no_controle else "E"
+	var verbo: String = alvo[1]
+	var wv := fonte.get_string_size(verbo, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	var caixa := Rect2(p.x - (34 + 8 + wv + 12) / 2, p.y - 17, 34 + 8 + wv + 12, 34)
+	var fundo := StyleBoxFlat.new()
+	fundo.bg_color = Color(0.05, 0.04, 0.07, 0.8)
+	fundo.set_corner_radius_all(17)
+	draw_style_box(fundo, caixa)
+	var tecla_r := Rect2(caixa.position + Vector2(4, 4), Vector2(26, 26))
+	var cap := StyleBoxFlat.new()
+	cap.bg_color = AMBAR if not _no_controle else Color(0.45, 0.78, 0.42)
+	cap.set_corner_radius_all(13 if _no_controle else 6)
+	draw_style_box(cap, tecla_r)
+	var wt := fonte.get_string_size(tecla, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+	draw_string(fonte, Vector2(tecla_r.get_center().x - wt / 2, tecla_r.end.y - 7), tecla, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(0.08, 0.06, 0.08))
+	draw_string(fonte, Vector2(tecla_r.end.x + 8, caixa.end.y - 11), verbo, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, CREME)
 
 
 func mostrar(texto: String, tempo := 3.5) -> void:
@@ -153,6 +201,7 @@ func _draw() -> void:
 			var t := "mariposas: %d" % _cap.mariposas
 			var w2 := fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 			draw_string(fonte, Vector2(tam.x - 24 - w2, 58), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.9, 0.92, 1.0, 0.75))
+	_desenhar_acao(fonte)
 	if _aviso_t > 0.0 and not em_dialogo():
 		var w := fonte.get_string_size(_aviso, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 40
 		var r := Rect2(tam.x / 2 - w / 2, tam.y - 72, w, 34)
@@ -194,9 +243,9 @@ func _desenhar_dialogo(fonte: Font, tam: Vector2) -> void:
 	if ret:
 		var quadro := Rect2(caixa.position.x + 14, caixa.position.y + 14, 120, 120)
 		draw_rect(quadro, Color(0.12, 0.11, 0.16))
-		var lado := ret.get_width() * 0.8
-		draw_texture_rect_region(ret, quadro, Rect2(ret.get_width() * 0.1, 0, lado, lado))
-		draw_rect(quadro, Color(0.94, 0.85, 0.66, 0.35), false, 1.5)
+		draw_texture_rect(ret, quadro, false)
+		draw_rect(quadro.grow(1), Color(0.08, 0.06, 0.08), false, 3.0)
+		draw_rect(quadro.grow(3), Color(0.94, 0.85, 0.66, 0.55), false, 1.5)
 		x = quadro.end.x + 18
 	var largura := caixa.end.x - 22 - x
 	draw_string(fonte, Vector2(x, caixa.position.y + 32), _nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, AMBAR)

@@ -98,8 +98,6 @@ func _montar_janela() -> void:
 
 
 func _process(_dt: float) -> void:
-	if lume._gancho_perto():
-		dica("gancho", "E: pendurar o lampião no gancho (ou pegar de volta).", 3.5)
 	var p := lume.global_position
 	if absf(p.x - reflexo.get_center().x) < 80.0 and (absf(p.y - reflexo.position.y) < 40.0 or absf(p.y - reflexo.end.y - 20.0) < 40.0):
 		dica("ponte", "A água brilha aqui. Ilumine com o facho para ver a ponte de reflexo.", 4.5)

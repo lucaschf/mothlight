@@ -94,3 +94,8 @@ Esc (ou Start no controle) abre a pausa: volume geral, chuva e ambiente, passos 
   - Névoa da borda do mundo com 180 px e alfa 0,5 (era 100 px e 0,7).
   - Facho 18% mais fraco (energia 1,9 → 1,55), com a borda do cone 25% mais macia (`Luz.cone`).
   - A lanterna de parede da biblioteca (marcador `LanternaBiblioteca`) começa apagada, porque a biblioteca está no escuro. Ela acende junto com a janela só se a Lume gastar a Brasa no fim (`capitulo.gd`, `_acender_janela`). No final "ficar no escuro" continua apagada.
+
+## Tecla de ação e retratos
+
+- Perto de uma moradora ou de um gancho aparece um balão com a tecla e o verbo ("falar", "pendurar", "pegar"), desenhado pelo HUD (`_desenhar_acao`). A tecla mostrada segue o último aparelho usado: E no teclado, A no controle.
+- Retratos de diálogo próprios em `assets/pecas/retrato-*.png` (256 px), recortados da folha do Gemini `art/assets/orig/retratos-dialogo-2.webp` (a primeira versão, `retratos-dialogo.webp`, envelhecia a Dona Espiral; a segunda usa os sprites do jogo como referência).

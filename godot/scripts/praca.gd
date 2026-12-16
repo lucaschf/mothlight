@@ -134,8 +134,13 @@ func _demo() -> void:
 	await espera.call(1.0)
 	_foto("godot-torre")
 	# pendura no gancho e anda no escuro
+	var berg: Node2D = $Mundo.get_node("bergamota")
+	lume.global_position = berg.global_position + Vector2(-45, 15)
+	await espera.call(0.6)
+	_foto("godot-tecla-falar")
 	lume.global_position = Vector2(1035, 1890)
 	await espera.call(0.4)
+	_foto("godot-tecla-gancho")
 	lume.interagir()
 	await espera.call(0.8)
 	_foto("godot-gancho")
