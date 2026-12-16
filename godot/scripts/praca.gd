@@ -4,6 +4,8 @@ extends Node2D
 @onready var lume: CharacterBody2D = $Mundo/Lume
 var _gotas: CPUParticles2D
 var _som_chuva: AudioStreamPlayer
+var _vinheta: TextureRect
+const VINHETA_NOITE := 0.4    # cantos com ~22% de escuro (crítica de luz r1: deixar ver bancos e bordas)
 var _demo_rodando := false
 
 
@@ -66,6 +68,27 @@ func _ready() -> void:
 func _process(dt: float) -> void:
 	# a água do canal corre devagar para o leste
 	$Chao/Agua.texture_offset.x -= dt * 22.0
+	_acender_chuva()
+
+
+## Passa para o shader da chuva onde estão as luzes acesas na tela (chuva.gdshader).
+func _acender_chuva() -> void:
+	var mat := _gotas.material as ShaderMaterial
+	var tela := get_viewport().get_visible_rect().size
+	var zoom := get_viewport().get_canvas_transform().get_scale().y
+	var pontos := PackedVector2Array()
+	for b in get_tree().get_nodes_in_group("brilho"):
+		if not b.ligada or pontos.size() >= 16:
+			continue
+		var p: Vector2 = b.luz.get_global_transform_with_canvas().origin / tela
+		if p.x > -0.3 and p.x < 1.3 and p.y > -0.3 and p.y < 1.3:
+			pontos.append(p)
+	var quantas := pontos.size()
+	pontos.resize(16)              # o uniform do shader tem tamanho fixo
+	mat.set_shader_parameter("luzes", pontos)
+	mat.set_shader_parameter("quantas", quantas)
+	mat.set_shader_parameter("aspecto", tela.x / tela.y)
+	mat.set_shader_parameter("raio", 220.0 * zoom / tela.y)   # 220 px do mundo (a borda é suave: acende de fato uns 140)
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -103,6 +126,8 @@ func _criar_vinheta() -> void:
 	v.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	v.stretch_mode = TextureRect.STRETCH_SCALE
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.modulate.a = VINHETA_NOITE
+	_vinheta = v
 	camada.add_child(v)
 	add_child(camada)
 
@@ -130,6 +155,9 @@ func _criar_chuva() -> void:
 	p.initial_velocity_min = 620.0
 	p.initial_velocity_max = 760.0
 	p.particle_flag_align_y = true
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scripts/chuva.gdshader")
+	p.material = mat
 	camada.add_child(p)
 	_gotas = p
 	# som da chuva em loop; continua durante os diálogos, junto com as gotas
@@ -149,11 +177,19 @@ func _criar_chuva() -> void:
 ## Epílogo: a noite clareia e a chuva afina. forca 0 = como está, 1 = parou de chover e amanheceu.
 func amanhecer(forca: float, tempo := 6.0) -> void:
 	var noite := Color(0.15, 0.18, 0.31)
-	var manha := Color(0.86, 0.8, 0.84)              # luz rosada e fria de manhã depois da chuva
+	var manha := Color(0.839, 0.863, 0.886)          # #D6DCE2: manhã nublada e fria, clara de verdade (crítica de luz r1)
 	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	t.tween_property($Noite, "color", noite.lerp(manha, forca), tempo)
 	t.tween_property(_gotas, "modulate:a", maxf(0.0, 1.0 - forca), tempo)   # CPUParticles2D não tem amount_ratio
 	t.tween_property(_som_chuva, "volume_db", lerpf(-15.0, -60.0, forca), tempo)
+	t.tween_property(_vinheta, "modulate:a", lerpf(VINHETA_NOITE, 0.06, forca), tempo)
+	# de dia as lâmpadas da rua quase não aparecem
+	for m in $LuzesFixas.get_children():
+		for l in m.get_children():
+			if l is PointLight2D:
+				if not l.has_meta("energia_noite"):
+					l.set_meta("energia_noite", l.energy)
+				t.tween_property(l, "energy", lerpf(l.get_meta("energia_noite"), l.get_meta("energia_noite") * 0.22, forca), tempo)
 
 
 ## Roteiro automático para gravar e conferir o jogo sem teclado.

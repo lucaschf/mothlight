@@ -7,10 +7,11 @@ uniform sampler2D ondas : repeat_enable, filter_linear_mipmap;  // mapa de norma
 uniform float escala = 220.0;     // tamanho da onda, em px do mundo
 uniform float forca_onda = 0.9;
 uniform float altura_luz = 90.0;  // a luz fica acima da água, em px
-uniform float brilho = 1.1;
+uniform float brilho = 0.66;   // 0,6× a rodada anterior (crítica de luz r1)
 uniform float dureza = 48.0;
 
 varying vec2 mundo;
+const vec3 TOM_REFLEXO = vec3(1.0, 0.886, 0.682);   // #FFE2AE: reflexo quente, nunca branco
 
 void vertex() {
 	mundo = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
@@ -34,6 +35,9 @@ void light() {
 	float s = pow(max(dot(NORMAL, h), 0.0), dureza);
 	// brilho sem a cor escura da água: é a luz voltando, não a água acesa
 	// luz forte (o facho) não vira placa branca: o brilho cresce devagar com a energia
-	vec3 reflexo = LIGHT_COLOR.rgb * sqrt(LIGHT_ENERGY) * s * brilho;
+	// quebrado em pedaços horizontais (4–8 px de altura) que andam devagar, como luz em ondas
+	float quebra = texture(ondas, vec2(mundo.x / 70.0 + TIME * 0.06, mundo.y / 7.0)).r;
+	s *= mix(0.15, 1.0, smoothstep(0.42, 0.62, quebra));
+	vec3 reflexo = LIGHT_COLOR.rgb * TOM_REFLEXO * sqrt(LIGHT_ENERGY) * s * brilho;
 	LIGHT = vec4(difuso + reflexo, LIGHT_COLOR.a);
 }

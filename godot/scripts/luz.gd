@@ -3,7 +3,7 @@ class_name Luz
 ## uma luz que ilumina o chão (camada 1) e projeta sombras nas paredes,
 ## e outra mais fraca, sem sombra, para quem está de pé (camada 2).
 
-const COR_LAMPIAO := Color(1.0, 0.78, 0.48)
+const COR_LAMPIAO := Color(1.0, 0.75, 0.44)
 static var _radial: Texture2D
 static var _cone: Texture2D
 
@@ -13,7 +13,10 @@ static func radial() -> Texture2D:
 		var g := Gradient.new()
 		g.set_color(0, Color(1, 1, 1, 1))
 		g.set_color(1, Color(1, 1, 1, 0))
+		# miolo cheio como antes e borda longa, sem o "disco" (crítica de luz r1): 1 → 0,9 → 0,62 → 0,25 → 0
+		g.add_point(0.3, Color(1, 1, 1, 0.9))
 		g.add_point(0.6, Color(1, 1, 1, 0.62))
+		g.add_point(0.85, Color(1, 1, 1, 0.25))
 		var t := GradientTexture2D.new()
 		t.gradient = g
 		t.width = 512
@@ -89,9 +92,9 @@ static func textura_halo() -> Texture2D:
 		var g := Gradient.new()
 		g.set_color(0, Color(1, 1, 1, 1))
 		g.set_color(1, Color(1, 1, 1, 0))
-		g.add_point(0.12, Color(1, 1, 1, 0.62))
-		g.add_point(0.35, Color(1, 1, 1, 0.2))
-		g.add_point(0.65, Color(1, 1, 1, 0.05))
+		g.add_point(0.1, Color(1, 1, 1, 0.55))
+		g.add_point(0.4, Color(1, 1, 1, 0.16))
+		g.add_point(0.7, Color(1, 1, 1, 0.04))
 		var t := GradientTexture2D.new()
 		t.gradient = g
 		t.width = 256
@@ -104,6 +107,7 @@ static func textura_halo() -> Texture2D:
 
 
 static func ajustar(chao: PointLight2D, corpo: PointLight2D, raio: float) -> void:
-	var s := raio / 256.0
+	# a cauda da textura vai 15% além do raio: a poça se desfaz em vez de terminar num disco
+	var s := raio * 1.15 / 256.0
 	chao.texture_scale = s
 	corpo.texture_scale = s

@@ -176,7 +176,8 @@ func _acender_fogao() -> void:
 	Luz.halo(par[0], 60.0, 0.45)
 	for l in par:
 		l.shadow_enabled = false
-		create_tween().tween_property(l, "energy", 0.7, 1.0)
+		l.color = Color(1.0, 0.66, 0.36)
+		create_tween().tween_property(l, "energy", 0.65, 1.0)
 	_som_acolher.play()
 	etapa = 3
 	# a água esquenta enquanto elas conversam: nada de ficar esperando parada

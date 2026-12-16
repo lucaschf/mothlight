@@ -4,7 +4,7 @@ extends Node2D
 
 
 # lâmpada de rua: um pouco mais alaranjada que o lampião, para a poça no chão não sair cinza
-const COR := Color(1.0, 0.72, 0.42)
+const COR := Color(1.0, 0.68, 0.38)       # crítica de luz r1: âmbar nas pedras, não bege
 
 
 func _ready() -> void:
@@ -13,4 +13,5 @@ func _ready() -> void:
 		for l in luzes:
 			l.shadow_enabled = false
 			l.color = COR
+			l.energy *= 0.92
 		Luz.halo(luzes[0], m.get_meta("raio", 150.0) * 0.55, 0.5)
