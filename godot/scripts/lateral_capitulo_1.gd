@@ -66,7 +66,8 @@ func _montar_rua() -> void:
 	p.peca("casa-azul", Vector2(3610, -26), 420.0, "cenario", true)
 	p.peca("biblioteca", Vector2(3980, -26), 440.0)
 	p.peca("casa-enxaimel", Vector2(4290, -26), 400.0, "cenario", true)
-	p.calcada(0, 4400)              # a rua de trás passa por cima do canal, que sai de um túnel
+	p.calcada(0, CANAL.x)           # no canal não há chão: a travessia é pela ponte de reflexo
+	p.calcada(CANAL.y, 4400)
 	p.chao(-200, CANAL.x)
 	p.chao(CANAL.y, 4600)
 	p.canal(CANAL.x, CANAL.y)
@@ -92,6 +93,13 @@ func _montar_rua() -> void:
 	p.poste(2840, 0.8)
 	# o cais da biblioteca
 	p.poste(3470, 0.8)
+	# o lampião do cais também enche o lampião: sem ele, quem atravessa com pouco óleo não volta,
+	# porque a ponte de reflexo só aparece com o facho e a fonte fica do outro lado
+	var cais := Node2D.new()
+	cais.position = Vector2(3470, -40)
+	cais.add_to_group("fonte")
+	cais.set_meta("aviso", "O lampião do cais enche o seu de novo.")
+	p.add_child(cais)
 	gancho_biblioteca = p.gancho(3700)
 	p.peca("vasos", Vector2(4120, -2), 46.0, "mundo")
 	# quem mora aqui

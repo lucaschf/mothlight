@@ -13,6 +13,9 @@ const PECAS := "res://assets/pecas/"
 const COR_POSTE := Color(1.0, 0.68, 0.38)
 const MURO := preload("res://assets/pecas/beira-canal.png")
 const MURO_ALTURA := 300.0        # a textura do paredão (904 px) cobre 300 px do mundo: a faixa de água fica abaixo da câmera
+## juntas das pedras de cima na textura do paredão (px da textura, medidas no alto): o topo do chão afunda nelas
+const MURO_JUNTAS := [185.0, 568.0, 932.0, 1302.0, 1709.0, 2097.0, 2463.0, 2827.0]
+const JUNTA_RAIO := 8.0
 
 var largura := 4400.0
 var lume: CharacterBody2D
@@ -127,26 +130,83 @@ func solido(r: Rect2, fino := false) -> StaticBody2D:
 
 
 ## Chão de rua de x0 a x1: o paredão de pedra de frente, com as pedras de cima no nível y = 0.
+## O alto não é uma linha reta: cada pedra de cima tem os cantos arredondados e o chão afunda nas juntas,
+## com um traço de nanquim por cima (a textura começa no meio das pedras e ficaria cortada reta).
 func chao(x0: float, x1: float) -> void:
 	var p := Polygon2D.new()
-	p.polygon = PackedVector2Array([Vector2(x0, 0), Vector2(x1, 0), Vector2(x1, 700), Vector2(x0, 700)])
+	var esc := MURO.get_height() / MURO_ALTURA
+	var topo := _topo_pedras(x0, x1, esc)
+	var pts := topo.duplicate()
+	pts.append(Vector2(x1, 700))
+	pts.append(Vector2(x0, 700))
+	p.polygon = pts
 	p.texture = MURO
 	p.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	var esc := MURO.get_height() / MURO_ALTURA
 	p.texture_scale = Vector2(esc, esc)
 	frente.add_child(p)
+	var traco := Line2D.new()
+	traco.points = topo
+	traco.width = 2.5
+	traco.default_color = Color(0.09, 0.09, 0.12)
+	traco.joint_mode = Line2D.LINE_JOINT_ROUND
+	frente.add_child(traco)
+	var molhado := Line2D.new()                     # o alto molhado pega um pouco de luz
+	var brilho := PackedVector2Array()
+	for q in topo:
+		brilho.append(q + Vector2(0, 2.5))
+	molhado.points = brilho
+	molhado.width = 1.5
+	molhado.default_color = Color(0.75, 0.8, 0.9, 0.25)
+	frente.add_child(molhado)
 	solido(Rect2(x0, 0, x1 - x0, 700))
 
 
+func _topo_pedras(x0: float, x1: float, esc: float) -> PackedVector2Array:
+	var periodo := MURO.get_width() / esc
+	var juntas: Array[float] = []
+	var n0 := floori(x0 / periodo) - 1
+	for n in range(n0, n0 + int((x1 - x0) / periodo) + 3):
+		for j in MURO_JUNTAS:
+			juntas.append(n * periodo + j / esc)
+	var pts := PackedVector2Array()
+	var x := x0
+	while x <= x1:
+		var d := INF
+		for j in juntas:
+			d = minf(d, absf(x - j))
+		var y := 0.0
+		if d < JUNTA_RAIO:
+			var u := (JUNTA_RAIO - d) / JUNTA_RAIO
+			y = JUNTA_RAIO * (1.0 - sqrt(1.0 - u * u))
+		pts.append(Vector2(x, y))
+		x += 2.0 if d < JUNTA_RAIO + 4.0 else 12.0
+	pts.append(Vector2(x1, 0))
+	return pts
+
+
 ## Calçada do fundo, entre as fachadas e a beira: uma faixa escura de pedra.
+## A borda de cima é irregular (as pedras não acabam numa régua) e as fachadas fazem sombra no pé.
 func calcada(x0: float, x1: float) -> void:
 	var p := Polygon2D.new()
-	p.polygon = PackedVector2Array([Vector2(x0, -34), Vector2(x1, -34), Vector2(x1, 2), Vector2(x0, 2)])
+	var pts := PackedVector2Array()
+	var x := x0
+	while x < x1:
+		pts.append(Vector2(x, -34.0 + sin(x * 0.11) * 1.6 + sin(x * 0.037 + 1.3) * 1.8))
+		x += 9.0
+	pts.append(Vector2(x1, -34))
+	pts.append(Vector2(x1, 12))
+	pts.append(Vector2(x0, 12))
+	p.polygon = pts
 	p.texture = _tex("chao-paralelepipedo")
 	p.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	p.texture_scale = Vector2(6, 14)          # achatada: o calçamento visto quase de lado
 	p.color = Color(0.72, 0.72, 0.76)
 	cenario.add_child(p)
+	var pe := Polygon2D.new()
+	pe.polygon = PackedVector2Array([Vector2(x0, -38), Vector2(x1, -38), Vector2(x1, -20), Vector2(x0, -20)])
+	var escuro := Color(0.04, 0.04, 0.07, 0.6)
+	pe.vertex_colors = PackedColorArray([escuro, escuro, Color(escuro, 0.0), Color(escuro, 0.0)])
+	cenario.add_child(pe)
 
 
 ## Canal entre x0 e x1: o paredão do outro lado, mais escuro, e a água correndo a `nivel` abaixo da rua.
@@ -165,19 +225,40 @@ func canal(x0: float, x1: float, nivel := 95.0) -> void:
 	muro.color = Color(0.42, 0.47, 0.62)
 	muro.material = _sem_luz()
 	cenario.add_child(muro)
-	# o canal sai de um túnel debaixo da rua de trás: o paredão com o arco fica embaixo da calçada do fundo
-	# (atrás dela e das fachadas), com a boca do túnel na linha da água
+	# o canal segue para o fundo: as paredes dos lados entram em perspectiva e lá longe, mais baixo e no
+	# escuro, o paredão com a boca do túnel. Acima dele aparecem as casas do fundo: ali não há chão.
+	var fundo_y := 22.0                                  # onde o canal some lá no fundo
+	var recuo := 46.0                                    # quanto as paredes dos lados entram
 	var arco := Sprite2D.new()
 	arco.texture = _tex("muro-canal-arco")
 	arco.centered = false
-	arco.scale = Vector2((x1 - x0) / arco.texture.get_width(), (nivel + 45.0) / arco.texture.get_height())
-	arco.position = Vector2(x0, -22.0)
-	arco.modulate = Color(0.36, 0.4, 0.54)               # longe das luzes da rua, na sombra da margem
+	arco.scale = Vector2((x1 - x0 - 2.0 * recuo) / arco.texture.get_width(), (nivel + 12.0 - fundo_y) / arco.texture.get_height())
+	arco.position = Vector2(x0 + recuo, fundo_y)
+	arco.modulate = Color(0.26, 0.29, 0.4)
 	arco.material = _sem_luz()
 	cenario.add_child(arco)
-	cenario.move_child(arco, 0)
-	# embaixo do arco, o paredão continua até o fundo da água
-	cenario.move_child(muro, 0)
+	for lado in [-1.0, 1.0]:
+		var bx := x0 if lado < 0.0 else x1
+		var dentro := bx + (recuo if lado < 0.0 else -recuo)
+		var parede := Polygon2D.new()
+		parede.polygon = PackedVector2Array([Vector2(bx, -34), Vector2(dentro, fundo_y), Vector2(dentro, nivel + 20.0), Vector2(bx, nivel + 20.0)])
+		parede.texture = MURO
+		parede.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		var e2 := MURO.get_height() / (MURO_ALTURA * 0.6)
+		parede.texture_scale = Vector2(e2 * 1.8, e2)       # vista de lado, as pedras ficam estreitas
+		parede.color = Color(0.2, 0.22, 0.31)
+		parede.material = _sem_luz()
+		cenario.add_child(parede)
+		var aresta := Line2D.new()
+		aresta.points = PackedVector2Array([Vector2(bx, -34), Vector2(dentro, fundo_y), Vector2(dentro, nivel)])
+		aresta.width = 2.0
+		aresta.default_color = Color(0.08, 0.08, 0.11)
+		cenario.add_child(aresta)
+	var nevoa := Polygon2D.new()                         # o fundo do canal some na noite
+	nevoa.polygon = PackedVector2Array([Vector2(x0, -34.0), Vector2(x1, -34.0), Vector2(x1, fundo_y + 60.0), Vector2(x0, fundo_y + 60.0)])
+	var escuro := Color(0.03, 0.04, 0.07, 0.75)
+	nevoa.vertex_colors = PackedColorArray([escuro, escuro, Color(escuro, 0.0), Color(escuro, 0.0)])
+	cenario.add_child(nevoa)
 	quina(x0, -1.0, nivel)
 	quina(x1, 1.0, nivel)
 	var agua := Polygon2D.new()

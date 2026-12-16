@@ -271,13 +271,13 @@ func _atualizar_facho() -> void:
 func _atualizar_oleo(dt: float) -> void:
 	if not lampiao_na_mao:
 		return
-	var perto_fonte := false
+	var perto_fonte: Node = null
 	for f in get_tree().get_nodes_in_group("fonte"):
 		if f.global_position.distance_to(global_position) < 220.0:
-			perto_fonte = true
+			perto_fonte = f
 	if perto_fonte:
 		if not _enchendo and oleo < 95.0:
-			aviso.emit("A fonte enche o lampião de novo.")
+			aviso.emit(perto_fonte.get_meta("aviso", "A fonte enche o lampião de novo."))
 		_enchendo = true
 		oleo = minf(100.0, oleo + 25.0 * dt)
 		if oleo > 60.0:
@@ -286,7 +286,8 @@ func _atualizar_oleo(dt: float) -> void:
 		_enchendo = false
 		if oleo < 25.0 and not _avisou_pouco:
 			_avisou_pouco = true
-			aviso.emit("O óleo está no fim. Volte à fonte da praça para encher o lampião.")
+			aviso.emit("O óleo está no fim. A fonte da praça e o lampião do cais enchem o seu." if so_lado
+				else "O óleo está no fim. Volte à fonte da praça para encher o lampião.")
 		oleo = maxf(0.0, oleo - (3.0 if facho_ativo else 1.0) * (2.0 if chama else 1.0) * dt)
 	var raio := 70.0 + oleo * 1.3 if oleo > 0.0 else 30.0
 	Luz.ajustar(_halo[0], _halo[1], raio * (1.0 + sin(Time.get_ticks_msec() / 110.0) * 0.03))

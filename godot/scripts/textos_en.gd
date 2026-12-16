@@ -90,6 +90,8 @@ const EN := {
 	"Sem o lampião, o escuro mostra o que a luz esconde.": "Without the lantern, the dark shows what the light hides.",
 	"Uma sombra bebeu um pouco do óleo. Que frio.": "A shadow drank some of the oil. So cold.",
 	"A fonte enche o lampião de novo.": "The fountain fills the lantern again.",
+	"O lampião do cais enche o seu de novo.": "The quay lamp fills yours again.",
+	"O óleo está no fim. A fonte da praça e o lampião do cais enchem o seu.": "The oil is running out. The square's fountain and the quay lamp fill yours.",
 	"O óleo está no fim. Volte à fonte da praça para encher o lampião.":
 		"The oil is almost gone. Go back to the fountain in the square to fill the lantern.",
 	"Fique parada perto dela, sem o facho, para acolher.": "Stand still near it, without the beam, to welcome it.",

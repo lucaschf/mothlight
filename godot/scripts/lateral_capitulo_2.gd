@@ -101,6 +101,8 @@ func _abrigado(p: Vector2) -> bool:
 
 func _perto_da_fonte() -> bool:
 	for f in get_tree().get_nodes_in_group("fonte"):
+		if f.has_meta("aviso"):
+			continue                    # o lampião do cais enche o óleo, mas a chama quente só sai da fonte
 		if absf(lume.global_position.x - f.global_position.x) < 160.0 and lume.global_position.y > -60.0:
 			return true
 	return false
@@ -110,7 +112,8 @@ func _perto_da_fonte() -> bool:
 func acao_extra() -> Array:
 	if etapa == 2 and _explicou and not lume.chama and lume.lampiao_na_mao and _perto_da_fonte():
 		for f in get_tree().get_nodes_in_group("fonte"):
-			return [f.global_position + Vector2(0, -170), "pegar a chama"]
+			if not f.has_meta("aviso"):
+				return [f.global_position + Vector2(0, -170), "pegar a chama"]
 	return []
 
 
