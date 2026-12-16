@@ -392,3 +392,21 @@ for nome in ["lume-8", "lume-maos-8", "lume-acoes", "lume-asas-maos", "lume-asas
                   f'"pes": {_gd([d["pes_x"], d["pes_y"]])}, "lampiao": {_gd(d["lampiao"])}}},')
 linhas += ["}", f"const ALTURA_PERSONAGEM := {medidas['lume-8']['altura_personagem']}.0", ""]
 (Path(__file__).resolve().parent.parent / "godot" / "scripts" / "lume_quadros.gd").write_text("\n".join(linhas), encoding="utf-8")
+
+
+def apagar_ponteiros():
+    """Tira os ponteiros pintados do relógio da torre: o capítulo 3 desenha ponteiros que andam.
+    O Gemini redesenhou o mesmo mostrador sem ponteiros (art/assets/orig/relogio-sem-ponteiros.png,
+    a partir do recorte 220..740 x 1170..1690 da torre); aqui só o disco dele entra na peça."""
+    caminho = SAIDA / "torre.png"
+    torre = Image.open(caminho).convert("RGBA")
+    limpo = Image.open(RAIZ / "art/assets/orig/relogio-sem-ponteiros.png").convert("RGBA").resize((520, 520), Image.LANCZOS)
+    yy, xx = np.mgrid[0:520, 0:520]
+    r = np.hypot(xx - 263, yy - 263)
+    alfa = np.clip((212 - r) / 8, 0, 1)             # disco do mostrador, borda suave antes do aro
+    limpo.putalpha(Image.fromarray((alfa * 255).astype(np.uint8)))
+    torre.alpha_composite(limpo, (220, 1170))
+    torre.save(caminho)
+    print("torre: ponteiros apagados")
+
+apagar_ponteiros()

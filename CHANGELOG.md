@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.0]
+
+- Capítulo 3: a torre da Tique. O relógio parou na noite da enchente; o facho no mostrador faz o tempo andar, e a cada hora o sino espanta uma lembrança.
+- O fim da botica continua no capítulo da torre.
+- Correção: com o jogo em português, parte dos textos aparecia em inglês.
+
 ## [0.5.0]
 
 - Capítulo 2: a botica da Bergamota. Três sombras guardam as ervas do chá, e a chama quente precisa ir da fonte até o fogão, de abrigo em abrigo, sem apagar na chuva.

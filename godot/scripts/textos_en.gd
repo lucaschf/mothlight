@@ -164,4 +164,56 @@ const EN := {
 	"As mãos da Bergamota pararam de tremer, e o segredo ficou guardado.": "Bergamota's hands stopped shaking, and the secret stayed hidden.",
 	"As mãos ainda tremem, mas agora ela não serve o chá sozinha.": "Her hands still shake, but now she doesn't pour the tea alone.",
 	"Fim do capítulo 2.": "End of chapter 2.",
+	# capítulo 3: a torre da Tique
+	"Na torre, o relógio parou às nove e sete.": "In the tower, the clock stopped at seven past nine.",
+	"Fale com a Tique, na torre do relógio.": "Talk to Tique at the clock tower.",
+	"Ilumine o relógio da torre com o facho para o tempo andar (%d de 3).": "Light the tower clock with the beam to make time move (%d of 3).",
+	"Fale com a Tique.": "Talk to Tique.",
+	"O sino espantou uma sombra %s. Acolha-a.": "The bell scared a shadow %s. Welcome it.",
+	"Dong! O sino espantou uma sombra %s.": "Dong! The bell scared a shadow %s.",
+	"perto da torre": "near the tower",
+	"do outro lado da praça, a oeste": "across the square, to the west",
+	"no canto de baixo, perto do poste apagado": "in the bottom corner, by the dark lamppost",
+	"Mire o facho no mostrador, lá no alto da torre.": "Aim the beam at the clock face, high up on the tower.",
+	"Tic... e nada de tac. Fui eu que parei o relógio, sabia? Às nove e sete.":
+		"Tick... and no tock. I'm the one who stopped the clock, you know? At seven past nine.",
+	"Se o ponteiro andar, a noite da enchente acaba. E aí ela vira ontem.":
+		"If the hands move, the night of the flood ends. And then it becomes yesterday.",
+	"Mas a cidade inteira ficou presa nessa hora. Você acende o mostrador pra mim? Com luz forte o mecanismo destrava.":
+		"But the whole town got stuck at that hour. Will you light the clock face for me? Strong light unlocks the mechanism.",
+	"Mire o facho no mostrador, lá em cima. Cada hora que passa, o sino espanta uma lembrança.":
+		"Aim the beam at the clock face, up there. Every hour that passes, the bell scares out a memory.",
+	"Meia-noite. Fazia tanto tempo que eu não ouvia esse sino.": "Midnight. It's been so long since I heard that bell.",
+	"Ela me deixou o relógio de bolso pra consertar. Eu prometi pra terça. Não ficou pronto.":
+		"She left me her pocket watch to fix. I promised it for Tuesday. It wasn't ready.",
+	"Sem relógio ela não viu a hora passar, lá na beira do canal. Eu parei a torre pra ela não ter se atrasado.":
+		"Without a watch she didn't see the time go by, out by the canal. I stopped the tower so she wouldn't have been late.",
+	"A Bergamota acha que foi o chá. Você acha que foi o relógio.": "Bergamota thinks it was the tea. You think it was the watch.",
+	"Não foi o chá, nem o relógio. Foi a água.": "It wasn't the tea, or the watch. It was the water.",
+	"...Foi a água.": "...It was the water.",
+	"O relógio dela ainda está parado. Gastaria uma Brasa por ele?": "Her watch is still stopped. Would you spend an Ember on it?",
+	"Levar o relógio parado até a Dona Espiral": "Take the stopped watch to Dona Espiral",
+	"Tic... tac. Ele anda. Vou guardar com cuidado, do lado do meu.": "Tick... tock. It runs. I'll keep it carefully, next to mine.",
+	"Um dia eu conto pra Dona Espiral. Hoje não.": "Someday I'll tell Dona Espiral. Not today.",
+	"Parado mesmo, ele é dela. A Dona Espiral tem que receber do jeito que ficou.":
+		"Stopped or not, it's hers. Dona Espiral should get it just as it was left.",
+	"Vem comigo até a biblioteca? Eu não sei bater naquela porta sozinha.": "Will you come with me to the library? I don't know how to knock on that door alone.",
+	"Às nove ela passou aqui embaixo olhando o pulso vazio, e perguntou as horas para a torre.":
+		"At nine she walked by down here looking at her empty wrist, and asked the tower for the time.",
+	"O relógio de bolso dela ficou na minha bancada, aberto, esperando uma peça.": "Her pocket watch stayed on my workbench, open, waiting for a part.",
+	"Ela disse que ia buscar o chá e voltava para pegar o relógio.": "She said she'd fetch the tea and come back for the watch.",
+	"Lume esqueceu a música que cantava para dormir. Restam %d Brasas.": "Lume forgot the song she used to sing herself to sleep. %d Embers left.",
+	"A torre": "The tower",
+	"O relógio de bolso voltou a andar, e a Tique o guardou em silêncio.": "The pocket watch runs again, and Tique kept it in silence.",
+	"A Tique levou o relógio parado até a biblioteca, e o sino tocou meia-noite para a cidade inteira.":
+		"Tique took the stopped watch to the library, and the bell rang midnight for the whole town.",
+	"Fim do capítulo 3.": "End of chapter 3.",
+	"Meia-noite. Volte à Tique.": "Midnight. Go back to Tique.",
+	"Ilumine o relógio de novo para a próxima hora.": "Light the clock again for the next hour.",
+	"A Tique trouxe o relógio dela. Parado nas nove e sete. Do jeitinho que ela deixou.":
+		"Tique brought me her watch. Stopped at seven past nine. Just the way she left it.",
+	"A Bergamota me contou tudo. Agora eu sei por que ela foi pela beira do canal.": "Bergamota told me everything. Now I know why she went along the canal.",
+	"Escutou? O relógio da torre está parado desde aquela noite.": "Did you hear? The tower clock has been stopped since that night.",
+	"Passa na botica depois. Tem chá.": "Stop by the apothecary later. There's tea.",
+	"Tic... tac.": "Tick... tock.",
 }

@@ -113,3 +113,10 @@ Esc (ou Start no controle) abre a pausa: volume geral, chuva e ambiente, passos 
 - Etapas: falar com a Bergamota → acolher as três sombras das ervas (tipo `erva` em `sombra.gd`, cada uma com o ícone do ingrediente e uma lembrança) → ela explica a chama quente → pegar a chama na fonte (balão "pegar a chama", via `acao_extra()` do capítulo) → levar até o fogão → enquanto a água esquenta ela conta o segredo → a escolha (Brasa ou segurar junto). (A primeira versão pedia 4 s parada ao lado dela; no teste ficou parado demais e saiu.)
 - Chama quente (`lume.chama`, `lume.calor`): sem facho, óleo gasta o dobro, o calor dura 5,5 s na chuva e volta debaixo dos abrigos: calçada coberta pelos beirais (acima do marcador `Calcada`), em volta da fonte e das duas barracas nas cabeceiras da ponte da direita (`Abrigo0`, `Abrigo1`). Pendurar o lampião apaga a chama. O HUD mostra o medidor "chama quente".
 - Marcadores novos em `gera_praca.py`: `Fogao`, `Calcada`, `Abrigo0-1`, `Erva0-2`, e as peças `Barraca0-1`. Arte nova do Gemini: `art/assets/pecas/orig/pecas-capitulo-2.webp` (barraca, fogareiro apagado e aceso, casca de bergamota, hortelã, pote de mel).
+
+## Capítulo 3: a torre da Tique
+
+- `scripts/capitulo_3.gd`, mesmo esquema do capítulo 2: `praca.gd` troca o roteiro quando `Progresso.capitulo == 3`, e o fim do capítulo 2 agora continua para ele. Direto: `-- --cap3`; demonstração com fotos: `-- --cap3 --capitulo` (`art/shots/cap3-*.png`).
+- O facho mirado no mostrador (`facho_no_relogio()`: ângulo de até 0,2 rad e até 760 px, porque a torre é alta) faz os ponteiros andarem 9 minutos do relógio por segundo. A cada hora o sino toca e uma sombra tipo `erva` aparece num dos marcadores `Erva0-2`; o relógio só volta a andar depois de acolhê-la.
+- Os ponteiros são um Node2D filho da torre, no espaço da textura (centro 483,1433): herdam escala e luz. Uma luz no mostrador e a câmera subindo (`Camera.offset`) acompanham o facho.
+- Idioma: `internationalization/locale/fallback="pt"`. Antes, com o jogo em português, o Godot caía na tradução inglesa (o padrão de reserva é `en`) e mostrava em inglês tudo o que já tinha tradução.

@@ -5,10 +5,12 @@ extends Node2D
 var _demo_rodando := false
 
 
-## Antes dos filhos ficarem prontos: no capítulo 2 o nó Capitulo troca de roteiro.
+## Antes dos filhos ficarem prontos: nos capítulos 2 e 3 o nó Capitulo troca de roteiro.
 func _enter_tree() -> void:
 	if Progresso.capitulo == 2:
 		$Capitulo.set_script(preload("res://scripts/capitulo_2.gd"))
+	elif Progresso.capitulo == 3:
+		$Capitulo.set_script(preload("res://scripts/capitulo_3.gd"))
 
 
 func _ready() -> void:
@@ -41,6 +43,8 @@ func _ready() -> void:
 	elif "--capitulo" in args:
 		if Progresso.capitulo == 2:
 			_demo_capitulo_2()
+		elif Progresso.capitulo == 3:
+			_demo_capitulo_3()
 		else:
 			_demo_capitulo()
 	elif "--anim" in args:
@@ -322,6 +326,68 @@ func _demo_capitulo_2() -> void:
 	await ler_tudo.call("")
 	await espera.call(5.0)
 	_foto("cap2-fim")
+	print("etapa ", cap.etapa, " escolha ", cap.escolha, " brasas ", cap.brasas)
+	get_tree().quit()
+
+
+## Joga o capítulo da Tique do começo ao fim (rode com `-- --cap3 --capitulo`).
+func _demo_capitulo_3() -> void:
+	var cap := $Capitulo
+	var hud := $HUD/Painel
+	var tique: Node2D = $Mundo.get_node("tique")
+	var espera := func(s: float): await get_tree().create_timer(s).timeout
+	var ler_tudo := func(foto: String):
+		await espera.call(0.9)
+		if foto != "":
+			_foto(foto)
+		while hud.em_dialogo() and not hud.tem_opcoes():
+			hud.avancar()
+			await espera.call(0.25)
+	var ir := func(p: Vector2):
+		lume.global_position = p
+		lume._segura = p
+		lume._vel_base = Vector2.ZERO
+	var falar_tique := func(foto: String):
+		ir.call(tique.global_position + Vector2(-60, 14))
+		await espera.call(0.4)
+		lume.interagir()
+		await ler_tudo.call(foto)
+	await espera.call(1.0)
+	_foto("cap3-inicio")
+	await falar_tique.call("cap3-tique")
+	print("etapa ", cap.etapa)
+	for i in 3:
+		ir.call(tique.global_position + Vector2(-110, 14))
+		await espera.call(0.5)
+		lume.mira_forcada = (cap._centro - lume.facho.global_position).normalized()
+		var t := 0.0
+		while not cap._pendente and t < 12.0:
+			await espera.call(0.2)
+			t += 0.2
+			if i == 0 and is_equal_approx(t, 3.0):
+				_foto("cap3-facho")
+		lume.mira_forcada = Vector2.ZERO
+		print("hora ", i, " minutos ", int(cap.minutos), " pendente ", cap._pendente, " oleo ", int(lume.oleo))
+		if i == 0:
+			await espera.call(0.6)
+			_foto("cap3-sino")
+		ir.call(get_node("Erva%d" % i).global_position + Vector2(-46, 10))
+		t = 0.0
+		while cap.horas <= i and t < 8.0:
+			await espera.call(0.2)
+			t += 0.2
+		await ler_tudo.call("cap3-lembranca" if i == 0 else "")
+		lume.oleo = 100.0
+	print("etapa ", cap.etapa, " horas ", cap.horas)
+	await falar_tique.call("cap3-segredo")
+	await espera.call(1.0)
+	hud._sel = 1
+	await espera.call(0.6)
+	_foto("cap3-escolha")
+	hud.avancar()
+	await ler_tudo.call("")
+	await espera.call(5.0)
+	_foto("cap3-fim")
 	print("etapa ", cap.etapa, " escolha ", cap.escolha, " brasas ", cap.brasas)
 	get_tree().quit()
 

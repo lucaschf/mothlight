@@ -226,12 +226,13 @@ func _escolha() -> void:
 	etapa = 5
 	Progresso.brasas = brasas
 	Progresso.escolhas["botica"] = escolha
+	Progresso.capitulo = 3          # o painel do fim recarrega a praça já no capítulo da Tique
 	await get_tree().create_timer(4.2).timeout
 	hud.fim("A botica", [
 		"As mãos da Bergamota pararam de tremer, e o segredo ficou guardado." if escolha == "brasa"
 			else "As mãos ainda tremem, mas agora ela não serve o chá sozinha.",
 		tr("Mariposas acolhidas: %d   ·   Brasas: %d de 5") % [mariposas, brasas],
-		"Fim do capítulo 2."])
+		"Na torre, o relógio parou às nove e sete."], "E ou Espaço para continuar")
 
 
 func acolher(s: Node2D) -> void:
