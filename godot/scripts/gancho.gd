@@ -23,6 +23,7 @@ func _ready() -> void:
 	ponto.position = BRACO + Vector2(0, 18)
 	add_child(ponto)
 	_luz = Luz.par(ponto, 190.0, 1.1)
+	Luz.halo(_luz[0], 70.0, 0.42)
 	for l in _luz:
 		l.visible = false
 

@@ -24,6 +24,7 @@ func _ready() -> void:
 		p.add_to_group("pocas")
 	_criar_chuva()
 	_criar_vinheta()
+	_criar_agua()
 	add_child(preload("res://scripts/menu.gd").new())
 	if preload("res://scripts/toque.gd").precisa():
 		var camada_toque := CanvasLayer.new()
@@ -70,6 +71,26 @@ func _process(dt: float) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("recomecar") and not _demo_rodando:
 		get_tree().reload_current_scene()
+
+
+## Água do canal com ondulação que reflete as luzes (agua.gdshader).
+func _criar_agua() -> void:
+	var ruido := FastNoiseLite.new()
+	ruido.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	ruido.frequency = 0.012
+	ruido.fractal_octaves = 3
+	var ondas := NoiseTexture2D.new()
+	ondas.width = 256
+	ondas.height = 256
+	ondas.seamless = true
+	ondas.as_normal_map = true
+	ondas.bump_strength = 6.0
+	ondas.generate_mipmaps = true
+	ondas.noise = ruido
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scripts/agua.gdshader")
+	mat.set_shader_parameter("ondas", ondas)
+	$Chao/Agua.material = mat
 
 
 ## Cantos da tela um pouco mais escuros: puxa o olho para a Lume e dá fundo à cena.
@@ -627,7 +648,10 @@ func _demo_toque() -> void:
 
 
 func _foto(nome: String) -> void:
-	var pasta := ProjectSettings.globalize_path("res://").path_join("../art/shots")
+	# FOTOS muda a pasta (o C: anda cheio; as capturas vão para o E:)
+	var pasta := OS.get_environment("FOTOS")
+	if pasta == "":
+		pasta = ProjectSettings.globalize_path("res://").path_join("../art/shots")
 	DirAccess.make_dir_recursive_absolute(pasta)
 	get_viewport().get_texture().get_image().save_png(pasta.path_join(nome + ".png"))
 	print("foto ", nome, " lume=", lume.global_position.round(), " oleo=", snappedf(lume.oleo, 0.1), " tela=", lume.get_global_transform_with_canvas().origin.round())

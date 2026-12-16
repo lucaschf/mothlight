@@ -1,5 +1,9 @@
 # Changelog
 
+## [Não lançado]
+
+- Iluminação: as lâmpadas brilham no ar da chuva, a água do canal ondula e reflete a luz (postes, lampião e o facho), e a luz dos postes no chão ficou mais quente.
+
 ## [0.7.0]
 
 - Epílogo: a manhã. A Dona Espiral chama todo mundo para acolher a sombra da enchente; quem vem, quanto tempo leva e se a chuva para dependem das escolhas dos três capítulos. O que a Lume esqueceu volta como história.

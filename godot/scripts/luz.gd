@@ -71,6 +71,38 @@ static func par(pai: Node2D, raio: float, energia := 1.1, cor := COR_LAMPIAO, te
 	return [chao, corpo]
 
 
+static var _halo_tex: Texture2D
+
+
+## Brilho no ar (camada sem a noite) que segue a luz. tamanho: raio da névoa em px do mundo.
+static func halo(luz: PointLight2D, tamanho: float, forca := 0.5) -> void:
+	var b := preload("res://scripts/brilho.gd").new()
+	b.luz = luz
+	b.tamanho = tamanho
+	b.forca = forca
+	luz.add_child(b)
+
+
+## Miolo forte e cauda longa, para a borda nunca aparecer.
+static func textura_halo() -> Texture2D:
+	if _halo_tex == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		g.add_point(0.12, Color(1, 1, 1, 0.62))
+		g.add_point(0.35, Color(1, 1, 1, 0.2))
+		g.add_point(0.65, Color(1, 1, 1, 0.05))
+		var t := GradientTexture2D.new()
+		t.gradient = g
+		t.width = 256
+		t.height = 256
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)
+		t.fill_to = Vector2(1.0, 0.5)
+		_halo_tex = t
+	return _halo_tex
+
+
 static func ajustar(chao: PointLight2D, corpo: PointLight2D, raio: float) -> void:
 	var s := raio / 256.0
 	chao.texture_scale = s

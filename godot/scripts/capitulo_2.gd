@@ -172,7 +172,9 @@ func _acender_fogao() -> void:
 	var ponto := Node2D.new()
 	ponto.position = _fogao_pos + Vector2(0, -20)
 	mundo.add_child(ponto)
-	for l in Luz.par(ponto, 130.0, 0.0):
+	var par := Luz.par(ponto, 130.0, 0.0)
+	Luz.halo(par[0], 60.0, 0.45)
+	for l in par:
 		l.shadow_enabled = false
 		create_tween().tween_property(l, "energy", 0.7, 1.0)
 	_som_acolher.play()

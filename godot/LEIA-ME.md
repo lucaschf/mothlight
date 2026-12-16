@@ -146,3 +146,10 @@ Esc (ou Start no controle) abre a pausa: volume geral, chuva e ambiente, passos 
 - A sombra da enchente é o tipo `enchente` em `sombra.gd`: grande, não foge do facho (ele só desfaz o abraço), alcance de 120 px, exige a Lume parada e usa `tempo_proprio` (10 s − 2,5 s por escolha junto).
 - `praca.amanhecer(forca, tempo)` clareia o `CanvasModulate` da noite para uma luz rosada de manhã, esmaece as gotas (`modulate:a`, o CPUParticles2D não tem `amount_ratio`) e abaixa o som da chuva.
 - Testes: `-- --cap4 --capitulo` (três escolhas juntas), com `--misto` (duas) ou `--brasas` (nenhuma, 2 Brasas). Fotos `art/shots/epi-*.png`.
+
+## Iluminação
+
+- Halo: `Luz.halo(luz, tamanho, forca)` cria um `brilho.gd`, um CanvasLayer (camada 1, `follow_viewport_enabled`) com dois sprites aditivos (miolo e névoa). Fica fora do `CanvasModulate` da noite, por isso sai quente em vez de azulado. Copia da luz a posição, a cor, a força e o tamanho (o halo do lampião acompanha o óleo) e some quando ela apaga ou fica invisível. De dia (manhã do epílogo, `--mapa` de dia) quase some. Usado nos postes e na fonte, no lampião da Lume, no gancho, na lanterna da biblioteca e no fogareiro.
+- Água: `scripts/agua.gdshader` no `Chao/Agua`. Duas camadas de normais de ruído (`NoiseTexture2D` sem emenda, montada em `praca._criar_agua()`) correndo em sentidos diferentes, e um `light()` que soma ao difuso um reflexo especular com a câmera ao sul. Toda luz que chega na água acende brilhos; o reflexo cresce com a raiz da energia para o facho não virar placa branca.
+- Postes com cor própria (`luzes_fixas.gd`, `COR`), um pouco mais alaranjada que o lampião.
+- Capturas: a variável de ambiente `FOTOS` muda a pasta das fotos das demonstrações (padrão `art/shots`). Exemplo: `FOTOS=E:/mothlight-build/shots`.

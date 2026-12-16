@@ -79,6 +79,7 @@ func _ready() -> void:
 	sprite.centered = true
 	_usar_folha("lume-8")
 	_halo = Luz.par(lampiao, 160.0, 1.15)
+	Luz.halo(_halo[0], 60.0, 0.42)
 	_cone = Luz.par(facho, FACHO_ALCANCE, 1.55, Luz.COR_LAMPIAO, Luz.cone(FACHO_ABERTURA))
 	for l in _cone:
 		l.texture_scale = FACHO_ALCANCE / 128.0

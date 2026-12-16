@@ -200,7 +200,9 @@ func _acender_janela(forte: bool) -> void:
 		# a lanterna de parede ao lado da porta acende junto com a janela (fica apagada no outro final)
 		var m := get_node_or_null("../LanternaBiblioteca")
 		if m:
-			for l in Luz.par(m, 150.0, 0.0):
+			var par := Luz.par(m, 150.0, 0.0)
+			Luz.halo(par[0], 80.0, 0.6)
+			for l in par:
 				l.shadow_enabled = false
 				t.tween_property(l, "energy", 0.55 if l.name == "LuzChao" else 0.41, 1.2)
 	for l in _luz_janela:
