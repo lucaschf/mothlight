@@ -1,0 +1,171 @@
+name: Versão
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versão (ex.: 0.3.0)'
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  GODOT: 4.8-stable
+
+jobs:
+  exportar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Godot e modelos de exportação
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/$GODOT"
+          curl -sSLo godot.zip "$base/Godot_v${GODOT}_linux.x86_64.zip"
+          curl -sSLo modelos.tpz "$base/Godot_v${GODOT}_export_templates.tpz"
+          unzip -q godot.zip && mv "Godot_v${GODOT}_linux.x86_64" "$RUNNER_TEMP/godot"
+          pasta="$HOME/.local/share/godot/export_templates/${GODOT/-/.}"
+          mkdir -p "$pasta" && unzip -q modelos.tpz && mv templates/* "$pasta/"
+
+      - name: Configuração do Android
+        run: |
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey \
+            -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.8.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$RUNNER_TEMP/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+      - name: Chave de assinatura do Android (opcional)
+        if: env.KS != ''
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+
+      - name: Exportar
+        working-directory: godot
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          G="$RUNNER_TEMP/godot"
+          $G --headless --path . --import || true
+          mkdir -p ../out ../build/windows ../build/linux ../build/android
+          $G --headless --path . --export-release "Windows" ../out/Mothlight-Portatil.exe
+          $G --headless --path . --export-release "Linux" ../build/linux/Mothlight.x86_64
+          if [ -n "${GODOT_ANDROID_KEYSTORE_RELEASE_PATH:-}" ]; then modo=--export-release; else modo=--export-debug; fi
+          $G --headless --path . $modo "Android" ../out/Mothlight.apk
+          ls -la ../out ../build/linux
+          test -s ../out/Mothlight-Portatil.exe && test -s ../out/Mothlight.apk && test -s ../build/linux/Mothlight.x86_64
+
+      - name: Pacotes do Linux (AppImage e .deb)
+        run: |
+          VER="${GITHUB_REF_NAME#v}"; [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && VER="${{ inputs.version }}"
+          desktop="[Desktop Entry]
+          Type=Application
+          Name=Mothlight
+          Comment=Uma menina-mariposa, um lampião e uma cidade alagada
+          Icon=mothlight
+          Exec=mothlight
+          Categories=Game;AdventureGame;"
+          # AppImage
+          mkdir -p AppDir/usr/bin
+          cp build/linux/Mothlight.x86_64 AppDir/usr/bin/mothlight && chmod +x AppDir/usr/bin/mothlight
+          cp godot/icon.png AppDir/mothlight.png
+          echo "$desktop" | sed 's/^ *//' > AppDir/mothlight.desktop
+          printf '#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/usr/bin/mothlight" "$@"\n' > AppDir/AppRun && chmod +x AppDir/AppRun
+          curl -sSLo appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 ./appimagetool AppDir out/Mothlight-linux-x86_64.AppImage
+          # .deb
+          d=deb
+          mkdir -p $d/DEBIAN $d/opt/mothlight $d/usr/bin $d/usr/share/applications $d/usr/share/icons/hicolor/256x256/apps
+          cp build/linux/Mothlight.x86_64 $d/opt/mothlight/mothlight && chmod 755 $d/opt/mothlight/mothlight
+          ln -s /opt/mothlight/mothlight $d/usr/bin/mothlight
+          echo "$desktop" | sed 's/^ *//' > $d/usr/share/applications/mothlight.desktop
+          cp godot/icon.png $d/usr/share/icons/hicolor/256x256/apps/mothlight.png
+          printf 'Package: mothlight\nVersion: %s\nSection: games\nPriority: optional\nArchitecture: amd64\nDepends: libc6, libgl1\nMaintainer: lucaschf <noreply@github.com>\nDescription: Mothlight\n Uma menina-mariposa, um lampião e uma cidade alagada que esqueceu a luz.\n' "$VER" > $d/DEBIAN/control
+          dpkg-deb --root-owner-group --build $d out/Mothlight-linux-amd64.deb
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-linux
+          path: out/*
+          if-no-files-found: error
+
+  instalador:
+    needs: exportar
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-linux
+          path: out
+      - name: Instalador (Inno Setup)
+        shell: pwsh
+        run: |
+          $ver = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "${{ inputs.version }}" }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          & $iscc "/DVersao=$ver" instalador\mothlight.iss
+          if (-not (Test-Path out\Mothlight-Setup.exe)) { throw "instalador não foi gerado" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-windows
+          path: out/Mothlight-Setup.exe
+          if-no-files-found: error
+
+  release:
+    needs: [exportar, instalador]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - name: Notas da versão a partir do CHANGELOG
+        env:
+          VER: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version) }}
+        run: |
+          v="${VER#v}"
+          awk -v v="$v" '/^## \[/{f=index($0,"["v"]")>0;next} f' src/CHANGELOG.md > notes.md
+          { echo "## Novidades"; echo; cat notes.md; echo; echo "## Baixar"; echo; } > body.md
+          cat >> body.md <<'TXT'
+          Baixe a versão do seu sistema:
+          - **Windows (instalador):** Mothlight-Setup.exe
+          - **Windows (portátil, sem instalar):** Mothlight-Portatil.exe
+          - **Linux (AppImage):** Mothlight-linux-x86_64.AppImage — dê permissão de execução e abra
+          - **Linux (Debian/Ubuntu):** Mothlight-linux-amd64.deb
+          - **Android:** Mothlight.apk — permita instalar apps desta origem quando o Android pedir
+          - **Navegador:** https://lucaschf.github.io/mothlight/jogar/
+          TXT
+          sed -i 's/^ *- /- /; s/^ *Baixe/Baixe/' body.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version) }}
+          target_commitish: ${{ github.sha }}
+          name: Mothlight ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version) }}
+          make_latest: true
+          files: out/*
+          body_path: body.md

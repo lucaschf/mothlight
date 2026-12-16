@@ -12,6 +12,11 @@ func _ready() -> void:
 	_criar_chuva()
 	_criar_vinheta()
 	add_child(preload("res://scripts/menu.gd").new())
+	if preload("res://scripts/toque.gd").precisa():
+		var camada_toque := CanvasLayer.new()
+		camada_toque.layer = 20
+		camada_toque.add_child(preload("res://scripts/toque.gd").new())
+		add_child(camada_toque)
 	var cam: Camera2D = lume.get_node("Camera")
 	var tam: Vector2 = get_meta("tamanho", Vector2(2040, 1148))
 	cam.limit_right = int(tam.x)
@@ -19,7 +24,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if "--4k" in args:
 		get_window().size = Vector2i(3840, 2160)
-	_demo_rodando = "--demo" in args or "--capitulo" in args or "--anim" in args or "--mapa" in args
+	_demo_rodando = "--demo" in args or "--capitulo" in args or "--anim" in args or "--mapa" in args or "--toque" in args
 	if _demo_rodando:
 		# na demonstração, teclado, mouse e controle de verdade não fazem nada: só o roteiro mexe na Lume
 		for acao in InputMap.get_actions():
@@ -33,6 +38,8 @@ func _ready() -> void:
 		_demo_anim()
 	elif "--mapa" in args:
 		_demo_mapa()
+	elif "--toque" in args:
+		_demo_toque()
 
 
 func _process(dt: float) -> void:
@@ -353,6 +360,36 @@ func _demo_anim() -> void:
 		await espera.call(0.7)
 	lume.lampiao_na_mao = true
 	await espera.call(1.0)
+	get_tree().quit()
+
+
+## Simula dedos na tela: anda pelo joystick e mira o facho segurando à direita.
+func _demo_toque() -> void:
+	var tela := get_viewport().get_visible_rect().size
+	var toque := func(i: int, p: Vector2, apertado: bool):
+		var e := InputEventScreenTouch.new()
+		e.index = i
+		e.position = p
+		e.pressed = apertado
+		Input.parse_input_event(e)
+	var arrasta := func(i: int, p: Vector2):
+		var e := InputEventScreenDrag.new()
+		e.index = i
+		e.position = p
+		Input.parse_input_event(e)
+	await get_tree().create_timer(1.0).timeout
+	var antes := lume.global_position
+	toque.call(0, Vector2(120, tela.y - 110), true)
+	arrasta.call(0, Vector2(175, tela.y - 110))
+	await get_tree().create_timer(0.8).timeout
+	toque.call(1, Vector2(tela.x * 0.8, tela.y * 0.25), true)
+	await get_tree().create_timer(0.5).timeout
+	_foto("toque")
+	print("andou ", (lume.global_position - antes).round(), " facho ", lume.facho_ativo)
+	toque.call(0, Vector2(175, tela.y - 110), false)
+	toque.call(1, Vector2(tela.x * 0.8, tela.y * 0.25), false)
+	await get_tree().create_timer(0.3).timeout
+	print("parou facho ", lume.facho_ativo)
 	get_tree().quit()
 
 

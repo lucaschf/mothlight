@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mothlight — uma menina-mariposa e um lampião</title>
-<meta name="description" content="Mothlight é um jogo 2D fofo e sombrio: Lume, uma menina-mariposa com um lampião, atravessa uma cidade alagada à noite e acolhe as sombras que guardam as lembranças dos moradores. Jogue no navegador ou baixe para Windows e Linux.">
+<meta name="description" content="Mothlight é um jogo 2D fofo e sombrio: Lume, uma menina-mariposa com um lampião, atravessa uma cidade alagada à noite e acolhe as sombras que guardam as lembranças dos moradores. Jogue no navegador ou baixe para Windows, Linux e Android.">
 <meta property="og:title" content="Mothlight">
 <meta property="og:description" content="Uma menina-mariposa, um lampião e uma cidade alagada que esqueceu a luz.">
 <meta property="og:image" content="assets/hero.webp">
@@ -44,6 +44,7 @@ section{padding:84px 0}
 .center{text-align:center}.center .lead{margin-inline:auto}
 .grid{display:grid;gap:22px;margin-top:34px}
 .g3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .g5{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 @media (min-width:1000px){.g5{grid-template-columns:repeat(5,1fr)}}
 .dl{font-size:16px;min-height:44px;padding:10px 18px;white-space:nowrap}
@@ -152,11 +153,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 
 <section id="baixar"><div class="wrap">
   <h2 data-en="Download">Baixar</h2>
-  <p class="lead" data-en="Test chapter: Dona Espiral's library. Unzip and open, no install needed.">Capítulo de teste: a biblioteca da Dona Espiral. Descompacte e abra, sem instalar nada.</p>
-  <div class="grid g3">
-    <div class="card mec"><h3>Windows</h3><p data-en="64-bit. If Windows warns about an unknown publisher, click “More info” and then “Run anyway”.">64 bits. Se o Windows avisar sobre editor desconhecido, clique em “Mais informações” e depois em “Executar assim mesmo”.</p><p><a class="btn ghost dl" href="https://github.com/lucaschf/mothlight/releases/latest/download/Mothlight-windows.zip" data-en="⬇ Windows (.zip)">⬇ Windows (.zip)</a></p></div>
-    <div class="card mec"><h3>Linux</h3><p data-en="64-bit. Give Mothlight.x86_64 permission to run and open it.">64 bits. Dê permissão de execução ao Mothlight.x86_64 e abra.</p><p><a class="btn ghost dl" href="https://github.com/lucaschf/mothlight/releases/latest/download/Mothlight-linux.zip" data-en="⬇ Linux (.zip)">⬇ Linux (.zip)</a></p></div>
-    <div class="card mec"><h3 data-en="Browser">Navegador</h3><p data-en="Runs on a computer, in Chrome, Edge or Firefox. The first load takes a moment (about 120 MB).">Roda no computador, no Chrome, Edge ou Firefox. A primeira carga demora um pouco (uns 120 MB).</p><p><a class="btn ghost" href="jogar/" data-en="▶ Play now">▶ Jogar agora</a></p></div>
+  <p class="lead" data-en="Test chapter: Dona Espiral's library. Free, for Windows, Linux, Android and the browser.">Capítulo de teste: a biblioteca da Dona Espiral. De graça, para Windows, Linux, Android e navegador.</p>
+  <div class="grid g4">
+    <div class="card mec"><h3>Windows</h3><p data-en="64-bit. If Windows warns about an unknown publisher, click “More info” and then “Run anyway”.">64 bits. Se o Windows avisar sobre editor desconhecido, clique em “Mais informações” e depois em “Executar assim mesmo”.</p><p><a class="btn ghost dl" href="https://github.com/lucaschf/mothlight/releases/latest/download/Mothlight-Setup.exe" data-en="⬇ Installer">⬇ Instalador</a></p><p><a class="btn ghost dl" href="https://github.com/lucaschf/mothlight/releases/latest/download/Mothlight-Portatil.exe" data-en="⬇ Portable">⬇ Portátil</a></p></div>
+    <div class="card mec"><h3>Linux</h3><p data-en="64-bit. AppImage runs anywhere after you allow it to execute; the .deb installs on Debian and Ubuntu.">64 bits. O AppImage roda em qualquer distribuição depois de dar permissão de execução; o .deb instala no Debian e no Ubuntu.</p><p><a class="btn ghost dl" href="https://github.com/lucaschf/mothlight/releases/latest/download/Mothlight-linux-x86_64.AppImage" data-en="⬇ AppImage">⬇ AppImage</a></p><p><a class="btn ghost dl" href="https://github.com/lucaschf/mothlight/releases/latest/download/Mothlight-linux-amd64.deb" data-en="⬇ .deb">⬇ .deb</a></p></div>
+    <div class="card mec"><h3>Android</h3><p data-en="Allow installing apps from this source when Android asks. Touch controls: joystick on the left, hold on the right to aim the light.">Permita instalar apps desta origem quando o Android pedir. No toque: joystick à esquerda, segure à direita para mirar a luz.</p><p><a class="btn ghost dl" href="https://github.com/lucaschf/mothlight/releases/latest/download/Mothlight.apk" data-en="⬇ APK">⬇ APK</a></p></div>
+    <div class="card mec"><h3 data-en="Browser">Navegador</h3><p data-en="Chrome, Edge or Firefox, on a computer or a phone. The first load takes a moment (about 120 MB).">Chrome, Edge ou Firefox, no computador ou no celular. A primeira carga demora um pouco (uns 120 MB).</p><p><a class="btn ghost" href="jogar/" data-en="▶ Play now">▶ Jogar agora</a></p></div>
   </div>
   <p class="note" data-en="The game is in Portuguese for now.">Por enquanto o jogo está em português.</p>
 </div></section>
@@ -171,7 +173,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 <script>
 (function(){
 var META={pt:{title:document.title,desc:document.querySelector('meta[name=description]').content,og:document.querySelector('meta[property="og:description"]').content},
-en:{title:'Mothlight — a moth-girl and a lantern',desc:'Mothlight is a cute and gloomy 2D game: Lume, a moth-girl with a lantern, crosses a flooded town at night and welcomes the shadows that hold the townsfolk\'s memories. Play in your browser or download for Windows and Linux.',og:'A moth-girl, a lantern and a flooded town that forgot the light.'}};
+en:{title:'Mothlight — a moth-girl and a lantern',desc:'Mothlight is a cute and gloomy 2D game: Lume, a moth-girl with a lantern, crosses a flooded town at night and welcomes the shadows that hold the townsfolk\'s memories. Play in your browser or download for Windows, Linux and Android.',og:'A moth-girl, a lantern and a flooded town that forgot the light.'}};
 var els=[].slice.call(document.querySelectorAll('[data-en]')),alts=[].slice.call(document.querySelectorAll('[data-en-alt]'));
 els.forEach(function(e){e.dataset.pt=e.innerHTML});alts.forEach(function(e){e.dataset.ptAlt=e.alt});
 var btn=document.getElementById('lang');

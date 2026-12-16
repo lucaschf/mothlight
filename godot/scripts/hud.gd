@@ -49,7 +49,10 @@ func _ready() -> void:
 	if _lume:
 		_lume.oleo_mudou.connect(func(v): oleo = v)
 		_lume.aviso.connect(mostrar)
-	mostrar("Segure o botão do mouse (ou Q) para mirar o facho.  Shift: asas.  E: interagir.  Esc: menu.", 5.0)
+	if preload("res://scripts/toque.gd").precisa():
+		mostrar("Esquerda: andar.  Segure à direita para mirar o facho.  E: interagir.", 6.0)
+	else:
+		mostrar("Segure o botão do mouse (ou Q) para mirar o facho.  Shift: asas.  E: interagir.  Esc: menu.", 5.0)
 
 
 func _input(ev: InputEvent) -> void:

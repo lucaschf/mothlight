@@ -4,7 +4,7 @@ Jogo 2D fofo e sombrio. Lume, uma menina-mariposa com um lampião, atravessa à 
 
 - **Página do jogo:** https://lucaschf.github.io/mothlight/
 - **Jogar no navegador:** https://lucaschf.github.io/mothlight/jogar/
-- **Windows e Linux:** [Releases](https://github.com/lucaschf/mothlight/releases)
+- **Windows, Linux e Android:** [Releases](https://github.com/lucaschf/mothlight/releases) (instalador e portátil para Windows, AppImage e .deb, APK)
 
 ## Estrutura
 
@@ -28,7 +28,12 @@ godot --headless --export-release "Linux"     # build/linux/Mothlight.x86_64
 
 A versão web é exportada sem threads, porque o GitHub Pages não manda os cabeçalhos COOP/COEP.
 
+## Versões
+
+Cada tag `v*` roda `.github/workflows/release.yml`, que exporta com o Godot 4.8 e publica na release: `Mothlight-Setup.exe` (Inno Setup), `Mothlight-Portatil.exe`, `Mothlight-linux-x86_64.AppImage`, `Mothlight-linux-amd64.deb` e `Mothlight.apk`. As novidades vêm do `CHANGELOG.md`. Sem os segredos `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_ALIAS` e `ANDROID_KEYSTORE_PASSWORD`, o APK sai assinado com uma chave de depuração.
+
 ## Controles
 
 - WASD ou setas: andar. Shift: asas. Segure o mouse ou Q: mirar o facho. E: interagir, pendurar o lampião e conversar. R: recomeçar. Esc: menu. F11: tela cheia.
+- Toque (celular e tablet): joystick à esquerda, segure à direita para mirar o facho, botões E, asas e menu.
 - Controle: analógico anda, RT ou RB facho, B ou LB asas, A ou X interage, Start menu.
