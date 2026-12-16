@@ -24,7 +24,8 @@ A terceira joga o capítulo da Dona Espiral inteiro sozinha e salva `art/shots/c
 A história de lado, no mesmo jogo (`art/plataforma.md`). A linha **Jogo** do menu troca o modo; `scenes/inicio.tscn` abre a cena do modo salvo. Cada modo salva numa seção própria de `user://progresso.cfg` ("progresso" para a praça, "plataforma" para a de lado).
 
 - `scenes/plataforma.tscn` + `scripts/plataforma.gd`: monta a rua por código (chão, canal, fachadas, obstáculos, postes, ganchos, moradoras, sombras, fundo em paralaxe). O chão fica em y = 0.
-- `scripts/lateral_capitulo_1.gd`: o roteiro do capítulo 1 de lado. Reaproveita as falas de `capitulo.gd` e diz em `montar()` onde fica cada coisa.
+- `scripts/lateral_capitulo_1.gd`: o roteiro do capítulo 1 de lado. Reaproveita as falas de `capitulo.gd`. `_montar_rua()` põe a rua, que é a mesma em todos os capítulos, e `_montar_capitulo()` põe o que é só do capítulo.
+- `scripts/lateral_capitulo_2.gd`: a botica de lado. Estende o capítulo 1 como `capitulo_2.gd` estende `capitulo.gd`. Os abrigos são trechos de x (`ABRIGOS`); `-- --plataforma --cap2 --capitulo` joga sozinho.
 - `scripts/lume_lateral.gd`: estende `lume.gd` e troca só o movimento (pulo com folga antes e depois, asas como segundo pulo, planar).
 - `scripts/clima.gd`: a chuva, o som dela e a vinheta, usados pelos dois modos.
 - `-- --plataforma` abre de lado; `-- --plataforma --capitulo` joga o capítulo sozinho e salva `lado-*.png`.

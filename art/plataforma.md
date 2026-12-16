@@ -20,8 +20,10 @@ A mesma história da praça (os três capítulos e o epílogo, com as mesmas fal
 ## Capítulo 1 (pronto): a biblioteca
 Uma rua só, da esquerda para a direita: beco escuro (a leitora), praça da fonte (gancho, Bergamota), rua (barril e caixotes, que pedem as asas; toldo da barraca; Tique), canal, cais da biblioteca (gancho, porta). As pegadas saem da porta, atravessam o canal e terminam no beco.
 
+## Capítulo 2 (pronto): a botica
+A mesma rua; a botica fica perto do canal, longe da fonte. As sombras das ervas estão no beco escuro, em cima do toldo da barraca e em cima dos caixotes do cais (pedem pulo e asas). A chama quente aguenta 3,2 s na chuva e se recupera debaixo dos abrigos: a fonte, o beiral da casa azul, o beiral da torre e a barraca. Enquanto a Lume leva a chama, o chão seco debaixo de cada abrigo brilha. O trecho mais difícil é subir o barril e os caixotes na chuva.
+
 ## Próximos capítulos (plano)
-- **2, a botica:** a chama quente na chuva. Os abrigos (toldos, beirais) viram plataformas em altura: ir de abrigo em abrigo pelo alto, porque no chão chove mais. As três sombras das ervas em cantos que pedem as asas.
 - **3, a torre:** subida vertical por dentro e por fora da torre. O facho no mostrador faz o tempo andar, e os ponteiros viram plataformas que giram.
 - **Epílogo:** a beira do canal, com a sombra da enchente ocupando a tela. Quem veio aparece no cais, e a manhã clareia o fundo.
 

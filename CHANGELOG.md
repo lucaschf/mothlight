@@ -3,6 +3,7 @@
 ## [Não lançado]
 
 - Modo plataforma: a história de lado, escolhido no menu (linha "Jogo"). O capítulo da biblioteca já está completo, com pulo, asas que planam e a ponte de reflexo como travessia do canal. Cada modo tem o seu progresso salvo.
+- Modo plataforma: o capítulo da botica, com as ervas em cantos altos e a chama quente levada de abrigo em abrigo, debaixo de beirais.
 
 ## [0.8.1]
 

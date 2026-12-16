@@ -16,6 +16,7 @@ const OBJETIVOS := ["Vá até a biblioteca, à direita, do outro lado do canal."
 	"Volte à porta da biblioteca.", ""]
 const CANAL := Vector2(2900, 3420)       # de onde a onde vai a água
 const PONTE_FOLGA := 0.35
+const BERGAMOTA_X := 2700.0
 
 var plataforma: Node                     # a cena, com as funções que montam a rua
 var inicio := Vector2(1180, 0)
@@ -42,18 +43,24 @@ var lume: CharacterBody2D
 var hud: Control
 
 
-## Monta a rua. Chamado pela plataforma antes da Lume e deste nó entrarem na árvore.
+## Monta a rua e o que é do capítulo. Chamado pela plataforma antes da Lume e deste nó entrarem na árvore.
 func montar() -> void:
+	_montar_rua()
+	_montar_capitulo()
+
+
+## A rua é a mesma em todos os capítulos (a cidade é uma só); muda o que cada capítulo põe nela.
+func _montar_rua() -> void:
 	var p = plataforma
 	p.largura = 4400.0
 	p.horizonte()
 	# fachadas, da esquerda para a direita (o beco fica escuro: nenhum poste perto)
 	p.peca("casa-pedra", Vector2(230, -26), 330.0, "cenario", false, Color(0.7, 0.72, 0.8))
 	p.peca("casa-enxaimel", Vector2(610, -26), 400.0)
-	p.peca("botica", Vector2(1560, -26), 430.0)
+	p.peca("casa-pedra", Vector2(1560, -26), 330.0, "cenario", true)
 	p.peca("casa-azul", Vector2(1900, -26), 420.0)
 	p.peca("torre", Vector2(2210, -26), 720.0)
-	p.peca("casa-pedra", Vector2(2560, -26), 330.0)
+	p.peca("botica", Vector2(2600, -26), 430.0)     # perto do canal: a chama quente tem um caminho de verdade
 	p.peca("casa-azul", Vector2(3610, -26), 420.0, "cenario", true)
 	p.peca("biblioteca", Vector2(3980, -26), 440.0)
 	p.peca("casa-enxaimel", Vector2(4290, -26), 400.0, "cenario", true)
@@ -78,8 +85,8 @@ func montar() -> void:
 	# a rua: barril e caixotes formam um degrau (o caixote pede as asas); o toldo segura por cima
 	p.obstaculo("barril", Vector2(1988, 0), 72.0, 0.75)   # encostado nos caixotes: vão estreito prende a Lume
 	p.obstaculo("caixotes", Vector2(2040, 0), 118.0, 0.85)
-	p.obstaculo("barraca", Vector2(2420, 0), 150.0, 0.8, true)
-	p.peca("carrinho", Vector2(2700, -2), 70.0, "mundo")
+	p.obstaculo("barraca", Vector2(2390, 0), 150.0, 0.8, true)
+	p.peca("carrinho", Vector2(1720, -2), 70.0, "mundo")
 	p.poste(2330)
 	p.poste(2840, 0.8)
 	# o cais da biblioteca
@@ -87,18 +94,22 @@ func montar() -> void:
 	gancho_biblioteca = p.gancho(3700)
 	p.peca("vasos", Vector2(4120, -2), 46.0, "mundo")
 	# quem mora aqui
-	p.moradora("bergamota", 1640, 108.0)
+	p.moradora("bergamota", BERGAMOTA_X, 108.0)
 	p.moradora("tique", 2260, 104.0)
 	_espiral = p.moradora("espiral", porta_x + 30.0, 112.0)
+	# a ponte de reflexo: só segura enquanto o facho estiver na água
+	_ponte = p.solido(Rect2(CANAL.x - 4, 0, CANAL.y - CANAL.x + 8, 12), true)
+	_ponte.get_child(0).disabled = true
+
+
+func _montar_capitulo() -> void:
+	var p = plataforma
 	_espiral.visible = false                  # fica atrás da porta até a lembrança voltar
 	# sombras: a grudenta na porta e as miúdas com os fragmentos da lembrança
 	p.sombra("grudenta", Vector2(porta_x, -12), 70.0, -1, TEX_GRUDENTA)
 	for i in 5:
 		var x: float = [700.0, 1780.0, 2560.0, 3560.0, 4230.0][i]
 		p.sombra("miuda", Vector2(x, -14), 58.0, i)
-	# a ponte de reflexo: só segura enquanto o facho estiver na água
-	_ponte = p.solido(Rect2(CANAL.x - 4, 0, CANAL.y - CANAL.x + 8, 12), true)
-	_ponte.get_child(0).disabled = true
 	# as pegadas: da porta, pela beira, através do canal, pela praça até o beco
 	var x := porta_x - 30.0
 	var k := 0
@@ -111,6 +122,7 @@ func montar() -> void:
 func _ready() -> void:
 	add_to_group("capitulo")
 	lume = plataforma.lume
+	brasas = Progresso.brasas
 	hud = plataforma.get_node("HUD/Painel")
 	var m := CanvasItemMaterial.new()
 	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -154,15 +166,19 @@ func _montar_janela() -> void:
 	plataforma.cenario.add_child(_lanterna)
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
 	var p := lume.global_position
 	if p.x > CANAL.x - 160 and p.x < CANAL.x + 20 or p.x > CANAL.y - 20 and p.x < CANAL.y + 160:
 		dica("ponte", "A água brilha aqui. Mire o facho na água à frente: enquanto a luz estiver nela, a ponte de reflexo segura você.", 5.0)
-	if etapa == 1 and lume.no_escuro() and absf(p.x - leitora_pos.x) < 110.0:
-		_surgir_leitora()
-	var acesa := ponte_acesa()
-	_ponte.get_child(0).set_deferred("disabled", not acesa)
+	_ponte.get_child(0).set_deferred("disabled", not ponte_acesa())
+	_passo(dt)
 	queue_redraw()
+
+
+## O que é só deste capítulo, a cada quadro.
+func _passo(_dt: float) -> void:
+	if etapa == 1 and lume.no_escuro() and absf(lume.global_position.x - leitora_pos.x) < 110.0:
+		_surgir_leitora()
 
 
 func objetivo() -> String:
@@ -243,7 +259,7 @@ func _falar(quem: String) -> void:
 	hud.fim("A biblioteca", [
 		"A janela voltou a brilhar. Lume esqueceu uma lembrança." if escolha == "acendeu" else "A janela ficou escura, com uma luzinha só para a mesa.",
 		tr("Mariposas acolhidas: %d   ·   Brasas: %d de 5") % [mariposas, brasas],
-		"O capítulo da botica, de lado, ainda está sendo construído."], "E ou Espaço para jogar de novo")
+		"Na botica, alguém deixou o fogão esfriar."], "E ou Espaço para continuar")
 
 
 func _acender_janela(forte: bool) -> void:

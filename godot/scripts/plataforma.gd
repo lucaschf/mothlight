@@ -7,7 +7,7 @@ extends Node2D
 const CENA_LUME := preload("res://scenes/lume.tscn")
 const CENA_GANCHO := preload("res://scenes/gancho.tscn")
 const CENA_SOMBRA := preload("res://scenes/sombra.tscn")
-const ROTEIROS := {1: preload("res://scripts/lateral_capitulo_1.gd")}
+const ROTEIROS := {1: preload("res://scripts/lateral_capitulo_1.gd"), 2: preload("res://scripts/lateral_capitulo_2.gd")}
 const PECAS := "res://assets/pecas/"
 const COR_POSTE := Color(1.0, 0.68, 0.38)
 const MURO := preload("res://assets/pecas/beira-canal.png")
@@ -67,7 +67,10 @@ func _ready() -> void:
 	add_child(_clima)
 	add_child(preload("res://scripts/menu.gd").new())
 	if "--capitulo" in args:
-		_demo_capitulo_1()
+		if Progresso.capitulo == 2:
+			_demo_capitulo_2()
+		else:
+			_demo_capitulo_1()
 
 
 func _process(dt: float) -> void:
@@ -196,6 +199,25 @@ func poste(x: float, energia := 0.95) -> Node2D:
 		l.shadow_enabled = false
 	Luz.halo(luzes[0], 70.0, 0.5)
 	return s
+
+
+## Beiral de madeira preso na fachada, de x0 a x1 na altura y: um abrigo da chuva (capítulo da botica).
+func beiral(x0: float, x1: float, y: float) -> void:
+	var b := Polygon2D.new()
+	b.polygon = PackedVector2Array([Vector2(x0 - 12, y + 10), Vector2(x1 + 12, y + 10), Vector2(x1 + 6, y - 6), Vector2(x0 - 6, y - 6)])
+	b.color = Color(0.46, 0.33, 0.24)
+	frente.add_child(b)
+	var borda := Line2D.new()
+	borda.points = PackedVector2Array([Vector2(x0 - 12, y + 10), Vector2(x1 + 12, y + 10)])
+	borda.width = 3.0
+	borda.default_color = Color(0.26, 0.18, 0.13)
+	frente.add_child(borda)
+	for x in [x0 + 8.0, x1 - 8.0]:                   # mãos-francesas
+		var m := Line2D.new()
+		m.points = PackedVector2Array([Vector2(x, y + 10), Vector2(x + (14.0 if x < (x0 + x1) / 2.0 else -14.0), y + 34)])
+		m.width = 4.0
+		m.default_color = Color(0.3, 0.21, 0.15)
+		cenario.add_child(m)
 
 
 func gancho(x: float) -> Node2D:
@@ -387,4 +409,71 @@ func _demo_capitulo_1() -> void:
 	_foto("lado-fim")
 	print("etapa ", cap.etapa, " escolha ", cap.escolha, " brasas ", cap.brasas)
 	await espera.call(2.0)
+	get_tree().quit()
+
+
+## Joga o capítulo da botica de lado (rode com `-- --plataforma --cap2 --capitulo`).
+func _demo_capitulo_2() -> void:
+	var hud := $HUD/Painel
+	var espera := func(s: float): await get_tree().create_timer(s).timeout
+	var ler_tudo := func(foto: String):
+		await espera.call(0.9)
+		if foto != "":
+			_foto(foto)
+		while hud.em_dialogo() and not hud.tem_opcoes():
+			hud.avancar()
+			await espera.call(0.25)
+	var berg_x: float = cap.BERGAMOTA_X
+	await espera.call(1.0)
+	# 1. a Bergamota pede as ervas
+	await _andar_ate(berg_x - 40.0, 20.0)
+	lume.interagir()
+	await ler_tudo.call("lado2-bergamota")
+	print("etapa ", cap.etapa)
+	# 2. as três sombras das ervas (o roteiro leva a Lume até cada canto; o caminho a pé já foi testado)
+	for i in 3:
+		var alvo: Vector2 = cap.ERVAS[i] + Vector2(40, 12)
+		lume.global_position = alvo
+		lume.velocity = Vector2.ZERO
+		lume.oleo = 100.0
+		await espera.call(3.6)
+		if i == 1:
+			_foto("lado2-erva-toldo")
+		while not hud.em_dialogo():
+			await espera.call(0.2)
+		await ler_tudo.call("lado2-erva-%d" % i if i != 1 else "")
+	print("etapa ", cap.etapa, " ervas ", cap.ervas)
+	# 3. de volta à Bergamota, que explica a chama quente
+	lume.global_position = Vector2(berg_x - 40.0, 0)
+	await espera.call(0.6)
+	lume.interagir()
+	await ler_tudo.call("")
+	# 4. a chama da fonte e o caminho de abrigo em abrigo
+	lume.global_position = Vector2(1080, 0)
+	await espera.call(0.5)
+	lume.interagir()
+	await espera.call(0.5)
+	print("chama ", lume.chama)
+	await _andar_ate(1500.0)
+	_foto("lado2-chuva")
+	print("calor no meio do caminho ", snappedf(lume.calor, 0.01))
+	await _andar_ate(1900.0)
+	await espera.call(0.8)
+	_foto("lado2-abrigo")
+	await _andar_ate(2210.0)
+	await espera.call(0.6)
+	await _andar_ate(2390.0)
+	await espera.call(0.6)
+	print("calor antes do fogão ", snappedf(lume.calor, 0.01), " chama ", lume.chama)
+	await _andar_ate(cap.FOGAO_X)
+	await ler_tudo.call("lado2-fogao")
+	await ler_tudo.call("")
+	await espera.call(1.0)
+	_foto("lado2-escolha")
+	hud.avancar()
+	await ler_tudo.call("")
+	await espera.call(4.8)
+	_foto("lado2-fim")
+	print("etapa ", cap.etapa, " escolha ", cap.escolha, " brasas ", cap.brasas)
+	await espera.call(1.5)
 	get_tree().quit()

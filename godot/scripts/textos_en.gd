@@ -14,6 +14,7 @@ const EN := {
 	"Espaço: pular.  Shift ou pular no ar: asas.  Segure para planar.  Mouse ou Q: facho.  E: interagir.":
 		"Space: jump.  Shift or jump in the air: wings.  Hold to glide.  Mouse or Q: beam.  E: interact.",
 	"O capítulo da botica, de lado, ainda está sendo construído.": "The apothecary chapter, side view, is still being built.",
+	"O capítulo da torre, de lado, ainda está sendo construído.": "The tower chapter, side view, is still being built.",
 	# capítulo da Dona Espiral: falas
 	"Não adianta bater, querida. Sem a voz dela, os livros não falam.":
 		"No use knocking, dear. Without her voice, the books won't speak.",
