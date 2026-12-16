@@ -16,6 +16,7 @@ const TEXTURAS := {
 	"lume-acoes": preload("res://assets/pecas/lume-acoes.png"),
 	"lume-asas-maos": preload("res://assets/pecas/lume-asas-maos.png"),
 	"lume-asas-costas": preload("res://assets/pecas/lume-asas-costas.png"),
+	"lume-pulo": preload("res://assets/pecas/lume-pulo.png"),
 }
 const PASSADA := 112.0          # pixels andados por ciclo de 8 quadros (cerca de 1,3 ciclo por segundo)
 ## quadros em que a bota toca o chão, por direção (frente, lado, costas); de lado, medido pela abertura das pernas
@@ -381,6 +382,11 @@ func _animar(dt: float) -> void:
 			_quadro_antes = -1
 			quadro = dir_sprite * 8
 			respira = sin(t * 2.4) * 0.014          # respira quando parada
+	var outro := _quadro_proprio()
+	if not outro.is_empty():
+		_usar_folha(outro[0])
+		quadro = outro[1]
+		subida = 0.0
 	sprite.frame = quadro
 
 	# corpo inclina um pouco para onde anda e volta suave
@@ -402,6 +408,12 @@ func _animar(dt: float) -> void:
 		_lamp_alvo = (Vector2(lp[0] * sx * lado, lp[1] * sy)).rotated(_inclina) + sprite.position
 	lampiao.position = lampiao.position.lerp(_lamp_alvo, 1.0 - exp(-dt * 22.0))
 	facho.position = lampiao.position     # o facho sai do vidro do lampião, em qualquer quadro
+
+
+## Um quadro de outra folha no lugar do que a Lume escolheu ([folha, quadro]); vazio = nenhum.
+## O modo plataforma usa para o pulo e a queda.
+func _quadro_proprio() -> Array:
+	return []
 
 
 func _tocar_passo() -> void:

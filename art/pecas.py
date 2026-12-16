@@ -328,7 +328,8 @@ alvo = montar_grade([("pecas-lume-8", "lume-8", 8, 3, 0, (1, "pecas-lume-lado", 
 montar_grade([("pecas-lume-maos-8", "lume-maos-8", 8, 3, 0, (1, "pecas-lume-lado", 8, 2, 1)),
               ("pecas-lume-acoes", "lume-acoes", 4, 3, 1),
               ("pecas-lume-asas-maos", "lume-asas-maos", 4, 3, 1),
-              ("pecas-lume-asas-costas", "lume-asas-costas", 4, 2, 0)], alvo)
+              ("pecas-lume-asas-costas", "lume-asas-costas", 4, 2, 0),
+              ("pecas-lume-pulo", "lume-pulo", 4, 1, 0)], alvo)        # modo plataforma: agachar, subir, alto, cair
 pecas("pecas-moradoras", ["espiral", "bergamota", "tique"])
 pecas("pecas-telhados", [f"telhado-{i}" for i in range(1, 7)])   # rua de trás (fundo em parallax)
 # a fumaça da chaminé do telhado-6 era rosada e o recorte do magenta a deixou verde: sai
@@ -339,6 +340,8 @@ _fumo[int(_h * 0.35):] = False
 _fumo[:, :int(_w * 0.6)] = False
 _t6[_fumo, 3] = 0
 Image.fromarray(_t6.astype("uint8")).save(SAIDA / "telhado-6.png", optimize=True)
+# modo plataforma: peças vistas de lado (a fonte da praça é vista de cima)
+pecas("pecas-lado", ["fonte-lado", "beiral", "quina-canal", "muro-canal-arco", "ponte-pedra", "muro-baixo"])
 pecas("pecas-sombras", ["sombra", "sombra-grudenta", "sombra-leitora", "mariposa"])
 salvar("lampiao", *recorte(ler("pecas-lampiao")))
 pecas("pecas-hud", ["brasa-acesa", "brasa-apagada", "pegada", "medidor-oleo"])
@@ -386,7 +389,7 @@ def _gd(v):
 
 linhas = ["## Gerado por art/pecas.py: tamanho, pés e lampião de cada quadro das folhas da Lume. Não edite à mão.",
           "extends RefCounted", "", "const FOLHAS := {"]
-for nome in ["lume-8", "lume-maos-8", "lume-acoes", "lume-asas-maos", "lume-asas-costas"]:
+for nome in ["lume-8", "lume-maos-8", "lume-acoes", "lume-asas-maos", "lume-asas-costas", "lume-pulo"]:
     d = medidas[nome]
     linhas.append(f'\t"{nome}": {{"quadro": {_gd(d["quadro"])}, "grade": {_gd(d["grade"])}, '
                   f'"pes": {_gd([d["pes_x"], d["pes_y"]])}, "lampiao": {_gd(d["lampiao"])}}},')

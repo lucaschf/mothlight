@@ -30,7 +30,12 @@ Lá de baixo o facho não alcança o mostrador: a Lume sobe pelo toldo da barrac
 A Lume começa na rua, atravessa o canal pela ponte de reflexo e encontra na porta da biblioteca a Dona Espiral e quem ela acompanhou (quem recebeu a Brasa ficou em casa). A sombra da enchente aparece na beira do canal, do lado da biblioteca, com 230 px de altura. Quando a Lume chega perto, as que vieram ficam em volta, viradas para ela, e cada escolha "junto" tira 2,5 s do abraço (10 s sozinha). Depois a noite clareia: o céu atrás das casas é um painel no mundo, então clareia junto com a rua, e a chuva afina ou para conforme as escolhas. As falas e os quatro finais são os da praça.
 
 ## Arte
-Tudo é reaproveitado: as fachadas e os objetos já são vistos de frente, e a Lume já tem a caminhada e as asas de perfil. Falta, quando fizer diferença:
-- quadros de pulo e queda da Lume (hoje são dois quadros da caminhada);
-- a ponte da praça de lado;
-- o interior da torre para o capítulo 3.
+As fachadas e os objetos da praça já são vistos de frente e foram reaproveitados. O que precisou de desenho novo saiu do Gemini, com as casas, a fonte e o paredão como referência (`art/assets/pecas/orig/pecas-lado.webp` e `pecas-lume-pulo.webp`, recortados por `art/pecas.py`):
+- `fonte-lado`: a fonte da praça vista de lado (a original é vista de cima);
+- `beiral`: os abrigos da botica e o degrau da torre;
+- `quina-canal`: a coluna de pedras onde o chão acaba, dos dois lados do canal;
+- `muro-canal-arco`: o paredão do outro lado do canal, com a boca do túnel;
+- `muro-baixo`: o muro atrás das casas do fundo;
+- `lume-pulo`: a Lume agachada (ao pousar), subindo, no alto e caindo.
+
+A folha também trouxe uma ponte de pedra, que ficou de fora: no jogo, o canal só se atravessa pela ponte de reflexo.

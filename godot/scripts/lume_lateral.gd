@@ -23,6 +23,7 @@ var _buffer := 0.0
 var _asa_disponivel := true
 var _chao_seguro := Vector2.ZERO
 var _planando := false
+var _pouso := 0.0                 # agachada por um instante ao tocar o chão
 
 
 func _ready() -> void:
@@ -53,6 +54,8 @@ func _physics_process(dt: float) -> void:
 	var tau := (0.06 if absf(x) > 0.1 else 0.05) if no_chao else 0.14
 	velocity.x = lerpf(velocity.x, x * CORRE, 1.0 - exp(-dt / tau))
 	if no_chao:
+		if _no_ar_t > 0.25:
+			_pouso = 0.09
 		_no_ar_t = 0.0
 		_asa_disponivel = true
 	else:
@@ -120,11 +123,21 @@ func bater_asas() -> void:
 func _animar(dt: float) -> void:
 	if _planando and _asas_anim <= 0.0:
 		_asas_anim = ASAS_ANIM          # planando, as asas batem devagar sem parar
+	_pouso = maxf(0.0, _pouso - dt)
 	super(dt)
-	if not is_on_floor() and _asas_anim <= 0.0 and _erguer_t <= 0.0:
-		# no ar: passada aberta subindo, a outra perna na frente caindo
-		sprite.frame = 8 + (3 if velocity.y < 0.0 else 7)
-		sprite.position.y = 0.0
+
+
+## No ar: subindo, no alto e caindo (folha lume-pulo); ao pousar, um instante agachada.
+func _quadro_proprio() -> Array:
+	if _asas_anim > 0.0 or _erguer_t > 0.0 or not lampiao_na_mao:
+		return []
+	if is_on_floor():
+		return ["lume-pulo", 0] if _pouso > 0.0 else []
+	if velocity.y < -220.0:
+		return ["lume-pulo", 1]
+	if velocity.y < 220.0:
+		return ["lume-pulo", 2]
+	return ["lume-pulo", 3]
 
 
 func _draw() -> void:

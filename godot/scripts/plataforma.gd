@@ -154,22 +154,32 @@ func canal(x0: float, x1: float, nivel := 95.0) -> void:
 	var muro := Polygon2D.new()
 	# o paredão do outro lado sobe até atrás das fachadas (o céu não aparece pelo vão) e some numa sombra
 	# no alto, sem borda de cima: assim o vão não lê como chão
-	muro.polygon = PackedVector2Array([Vector2(x0, -40), Vector2(x1, -40), Vector2(x1, 700), Vector2(x0, 700)])
+	muro.polygon = PackedVector2Array([Vector2(x0, 60), Vector2(x1, 60), Vector2(x1, 700), Vector2(x0, 700)])
 	muro.texture = MURO
 	muro.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	var esc := MURO.get_height() / (MURO_ALTURA * 0.8)
 	muro.texture_scale = Vector2(esc, esc)
-	muro.texture_offset = Vector2(0, 60)
+	muro.texture_offset = Vector2(0, -60)
 	# o fundo do canal fica longe das luzes da rua: sem luz ele some no preto, então ignora as luzes
 	# (a noite do CanvasModulate ainda escurece: a cor aqui é a de antes da noite)
 	muro.color = Color(0.42, 0.47, 0.62)
 	muro.material = _sem_luz()
 	cenario.add_child(muro)
-	var sombra_vao := Polygon2D.new()
-	sombra_vao.polygon = PackedVector2Array([Vector2(x0, -40), Vector2(x1, -40), Vector2(x1, 80), Vector2(x0, 80)])
-	var escuro := Color(0.03, 0.04, 0.07, 1.0)
-	sombra_vao.vertex_colors = PackedColorArray([escuro, escuro, Color(escuro, 0.0), Color(escuro, 0.0)])
-	cenario.add_child(sombra_vao)
+	# do outro lado da água, o paredão desenhado com a boca do túnel: cobre o vão até atrás das fachadas
+	var arco := Sprite2D.new()
+	arco.texture = _tex("muro-canal-arco")
+	arco.centered = false
+	arco.scale = Vector2((x1 - x0) / arco.texture.get_width(), (nivel + 40.0 + 20.0) / arco.texture.get_height())
+	arco.position = Vector2(x0, -40.0)
+	arco.modulate = Color(0.3, 0.34, 0.46)               # longe das luzes da rua e na sombra da margem
+	arco.material = _sem_luz()
+	cenario.add_child(arco)
+	# o alto do paredão some no escuro: na altura da rua ele não pode parecer um caminho
+	var nevoa := Polygon2D.new()
+	nevoa.polygon = PackedVector2Array([Vector2(x0, -40), Vector2(x1, -40), Vector2(x1, 45), Vector2(x0, 45)])
+	var escuro := Color(0.04, 0.05, 0.08, 0.93)
+	nevoa.vertex_colors = PackedColorArray([escuro, escuro, Color(escuro, 0.0), Color(escuro, 0.0)])
+	cenario.add_child(nevoa)
 	quina(x0, -1.0, nivel)
 	quina(x1, 1.0, nivel)
 	var agua := Polygon2D.new()
@@ -188,48 +198,17 @@ func canal(x0: float, x1: float, nivel := 95.0) -> void:
 	frente.add_child(borda)
 
 
-## A beira de pedra onde o chão acaba (no canal): uma coluna de blocos com cantos arredondados, para o
-## paredão não terminar num corte reto no meio das pedras. `lado` = 1 se o chão fica à direita de x.
+## A beira de pedra onde o chão acaba (no canal): a coluna de blocos desenhada, metade sobre o chão e metade
+## sobre o canal, para o paredão não terminar num corte reto. `lado` = 1 se o chão fica à direita de x.
 func quina(x: float, lado: float, ate: float) -> void:
-	var alturas := [30.0, 38.0, 26.0, 34.0, 40.0, 28.0]
-	var y := 0.0
-	var i := 0
-	while y < ate + 30.0:
-		var h: float = 22.0 if i == 0 else alturas[i % alturas.size()]
-		var w: float = 38.0 if i == 0 else (30.0 if i % 2 == 0 else 24.0)
-		var sai: float = 5.0 if i == 0 else 0.0          # a pedra de cima sobra um pouco sobre o canal
-		var x_fora := x - lado * sai
-		var r := Rect2(minf(x_fora, x_fora + lado * w), y, w, h)
-		var pedra := Polygon2D.new()
-		pedra.polygon = _retangulo_redondo(r, 7.0 if i == 0 else 4.0)
-		var tom := 0.4 if i == 0 else (0.32 if i % 2 == 0 else 0.28)
-		pedra.color = Color(tom, tom + 0.03, tom + 0.09)
-		frente.add_child(pedra)
-		var contorno := Line2D.new()
-		contorno.points = pedra.polygon
-		contorno.closed = true
-		contorno.width = 2.0
-		contorno.default_color = Color(0.13, 0.13, 0.17)
-		frente.add_child(contorno)
-		if i == 0:                                     # luz da chuva no alto da pedra
-			var brilho := Line2D.new()
-			brilho.points = PackedVector2Array([Vector2(r.position.x + 7, r.position.y + 2.5), Vector2(r.end.x - 7, r.position.y + 2.5)])
-			brilho.width = 2.0
-			brilho.default_color = Color(0.7, 0.76, 0.88, 0.35)
-			frente.add_child(brilho)
-		y += h
-		i += 1
-
-
-func _retangulo_redondo(r: Rect2, raio: float) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	var cantos := [[r.position + Vector2(raio, raio), PI], [Vector2(r.end.x - raio, r.position.y + raio), PI * 1.5],
-		[r.end - Vector2(raio, raio), 0.0], [Vector2(r.position.x + raio, r.end.y - raio), PI * 0.5]]
-	for c in cantos:
-		for k in 5:
-			var a: float = c[1] + k * PI / 8.0
-			pts.append(c[0] + Vector2(cos(a), sin(a)) * raio)
-	return pts
+	var s := Sprite2D.new()
+	s.texture = _tex("quina-canal")
+	var e := (ate + 26.0) / s.texture.get_height()     # do alto da rua até um pouco abaixo da água
+	s.scale = Vector2(e * lado, e)
+	s.centered = false
+	s.offset = Vector2(-s.texture.get_width() * 0.5, 0)
+	s.position = Vector2(x, -8.0)
+	frente.add_child(s)
 
 
 func _sem_luz() -> CanvasItemMaterial:
@@ -275,23 +254,15 @@ func poste(x: float, energia := 0.95) -> Node2D:
 	return s
 
 
-## Beiral de madeira preso na fachada, de x0 a x1 na altura y: um abrigo da chuva (capítulo da botica).
+## Beiral de telhas preso na fachada, de x0 a x1, com o telhado na altura y: um abrigo da chuva (botica).
 func beiral(x0: float, x1: float, y: float) -> void:
-	var b := Polygon2D.new()
-	b.polygon = PackedVector2Array([Vector2(x0 - 12, y + 10), Vector2(x1 + 12, y + 10), Vector2(x1 + 6, y - 6), Vector2(x0 - 6, y - 6)])
-	b.color = Color(0.46, 0.33, 0.24)
-	frente.add_child(b)
-	var borda := Line2D.new()
-	borda.points = PackedVector2Array([Vector2(x0 - 12, y + 10), Vector2(x1 + 12, y + 10)])
-	borda.width = 3.0
-	borda.default_color = Color(0.26, 0.18, 0.13)
-	frente.add_child(borda)
-	for x in [x0 + 8.0, x1 - 8.0]:                   # mãos-francesas
-		var m := Line2D.new()
-		m.points = PackedVector2Array([Vector2(x, y + 10), Vector2(x + (14.0 if x < (x0 + x1) / 2.0 else -14.0), y + 34)])
-		m.width = 4.0
-		m.default_color = Color(0.3, 0.21, 0.15)
-		cenario.add_child(m)
+	var s := Sprite2D.new()
+	s.texture = _tex("beiral")
+	var e := (x1 - x0 + 24.0) / s.texture.get_width()
+	s.scale = Vector2(e, e)
+	s.centered = false
+	s.position = Vector2(x0 - 12.0, y - 8.0)        # o alto do telhado fica um pouco acima de y
+	frente.add_child(s)
 
 
 func gancho(x: float) -> Node2D:
@@ -348,17 +319,22 @@ func horizonte() -> void:
 		s.position = Vector2(i * 150.0, -150.0 - (i * 53) % 50)
 		s.modulate = Color(0.26, 0.3, 0.43)
 		longe.add_child(s)
-	# casas de perto: mais escuras que a rua e encostadas umas nas outras, sobre uma faixa de sombra,
+	# casas de perto: mais escuras que a rua e encostadas umas nas outras, na frente de um muro baixo,
 	# para o céu não descer até o chão entre elas
 	var perto := Parallax2D.new()
 	perto.scroll_scale = Vector2(0.6, 1.0)
 	perto.repeat_size = Vector2(2070, 0)
 	perto.repeat_times = 4
 	fundo.add_child(perto)
-	var base := Polygon2D.new()
-	base.polygon = PackedVector2Array([Vector2(-150, -170), Vector2(2220, -170), Vector2(2220, 40), Vector2(-150, 40)])
-	base.color = Color(0.12, 0.13, 0.2)
-	perto.add_child(base)
+	for k in 4:                                     # um muro baixo atrás de tudo: o céu não desce até o chão
+		var m := Sprite2D.new()
+		m.texture = _tex("muro-baixo")
+		var em := 560.0 / m.texture.get_width()
+		m.scale = Vector2(em, em * 1.6)
+		m.centered = false
+		m.position = Vector2(-150.0 + k * 555.0, -m.texture.get_height() * em * 1.6 + 30.0)
+		m.modulate = Color(0.3, 0.34, 0.47)
+		perto.add_child(m)
 	var casas := ["casa-pedra", "casa-enxaimel", "casa-azul", "casa-pedra", "casa-enxaimel", "casa-azul", "casa-enxaimel", "casa-pedra", "casa-azul"]
 	for i in casas.size():
 		var s := Sprite2D.new()
@@ -706,4 +682,14 @@ func _demo_mapa() -> void:
 		await espera.call(1.2)
 		_foto("mapa-lado-%02d" % i)
 		i += 1
+	# a Lume pulando: subindo, no alto, caindo e pousando
+	lume.visible = true
+	lume.global_position = Vector2(1500, -2)
+	lume.set_physics_process(true)
+	await espera.call(0.6)
+	lume.pulo_forcado = true
+	lume.segura_forcado = true
+	for nome in ["sobe", "alto", "cai"]:
+		await espera.call(0.13 if nome == "sobe" else 0.2)
+		_foto("mapa-pulo-" + nome)
 	get_tree().quit()

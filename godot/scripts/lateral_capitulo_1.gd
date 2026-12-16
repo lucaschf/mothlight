@@ -74,7 +74,7 @@ func _montar_rua() -> void:
 	p.solido(Rect2(-60, -1200, 60, 1200))          # fim do beco
 	p.solido(Rect2(4400, -1200, 60, 1200))         # fim do cais
 	# a praça: a fonte enche o lampião
-	var fonte: Sprite2D = p.peca("fonte", Vector2(1080, -6), 200.0)
+	var fonte: Sprite2D = p.peca("fonte-lado", Vector2(1080, -6), 185.0)
 	var ponto_fonte := Node2D.new()
 	ponto_fonte.position = Vector2(1080, -40)
 	ponto_fonte.add_to_group("fonte")

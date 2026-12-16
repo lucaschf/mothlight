@@ -6,6 +6,7 @@
 - Modo plataforma: o capítulo da botica, com as ervas em cantos altos e a chama quente levada de abrigo em abrigo, debaixo de beirais.
 - Modo plataforma: o capítulo da torre, com a subida até a varanda do relógio e as sombras das horas espalhadas pela rua.
 - Modo plataforma: o epílogo. A sombra da enchente fica na beira do canal, do lado da biblioteca; quem a Lume acompanhou espera na porta e fica em volta dela, e a manhã clareia o céu atrás das casas. Com isso a história inteira dá para jogar de lado.
+- Modo plataforma: arte nova vista de lado (a fonte, os beirais, as pedras da beira do canal, o paredão com o túnel e o muro atrás das casas) e quadros de pulo, queda e pouso da Lume. O fundo em paralaxe ficou mais escuro e sem céu entre as casas.
 
 ## [0.8.1]
 
