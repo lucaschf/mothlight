@@ -44,6 +44,7 @@ section{padding:84px 0}
 .center{text-align:center}.center .lead{margin-inline:auto}
 .grid{display:grid;gap:22px;margin-top:34px}
 .g3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 .g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .g5{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 @media (min-width:1000px){.g5{grid-template-columns:repeat(5,1fr)}}
@@ -75,6 +76,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
   <a class="brand" href="#"><img src="assets/icon.png" alt="">Mothlight</a>
   <div class="links">
     <a href="#mundo" data-en="World">Mundo</a>
+    <a href="#lado" data-en="Side view">De lado</a>
     <a href="#personagens" data-en="Characters">Personagens</a>
     <a href="#como" data-en="How to play">Como jogar</a>
     <a href="#controles" data-en="Controls">Controles</a>
@@ -99,6 +101,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
     <div class="card"><img src="assets/shot-facho.webp" alt="Lume aponta o facho do lampião na praça da fonte" data-en-alt="Lume points the lantern beam across the fountain square" loading="lazy"><div class="t"><h3 data-en="The fountain square">A praça da fonte</h3><p data-en="The only place where the lantern fills up again. Everything else drinks its oil.">O único lugar onde o lampião se enche de novo. Todo o resto bebe o óleo dele.</p></div></div>
     <div class="card"><img src="assets/shot-ponte.webp" alt="Lume atravessa a ponte sobre o canal" data-en-alt="Lume crosses the bridge over the canal" loading="lazy"><div class="t"><h3 data-en="The canal">O canal</h3><p data-en="Where the water glows, the beam reveals a bridge of reflections. Look away and it's a splash.">Onde a água brilha, o facho revela uma ponte de reflexo. Se a luz sair de cima, splash.</p></div></div>
     <div class="card"><img src="assets/shot-biblioteca.webp" alt="A janela da biblioteca acesa de novo" data-en-alt="The library window lit again" loading="lazy"><div class="t"><h3 data-en="The library">A biblioteca</h3><p data-en="Dona Espiral reads behind a dark window. Lighting it again costs Lume an Ember, and a memory.">Dona Espiral lê atrás de uma janela apagada. Reacender custa à Lume uma Brasa, e uma lembrança.</p></div></div>
+  </div>
+</div></section>
+
+<section id="lado"><div class="wrap">
+  <h2 data-en="The same night, from the side">A mesma noite, de lado</h2>
+  <p class="lead" data-en="The whole story can also be played as a platformer: the same street, the same neighbours and the same choices, now with jumps, wings that glide and the canal in the way. Switch on the &lt;b&gt;Game&lt;/b&gt; row of the pause menu; each way of playing keeps its own progress.">A história inteira também pode ser jogada como plataforma: a mesma rua, os mesmos moradores e as mesmas escolhas, agora com pulo, asas que planam e o canal no caminho. Troque na linha <b>Jogo</b> do menu de pausa; cada jeito de jogar guarda o próprio progresso.</p>
+  <div class="grid g3">
+    <div class="card"><img src="assets/shot-lado-ponte.webp" alt="Lume mira o facho na água e a ponte de reflexo aparece sobre o canal" data-en-alt="Lume aims the beam at the water and the reflection bridge appears over the canal" loading="lazy"><div class="t"><h3 data-en="Over the canal">Sobre o canal</h3><p data-en="There is no ground over the water. Keep the beam on it and the reflection bridge holds you up.">Sobre a água não há chão. Mantenha o facho nela e a ponte de reflexo segura você.</p></div></div>
+    <div class="card"><img src="assets/shot-lado-abrigos.webp" alt="Lume leva a chama quente debaixo dos beirais, na chuva" data-en-alt="Lume carries the hot flame under the eaves, in the rain" loading="lazy"><div class="t"><h3 data-en="Shelter to shelter">De abrigo em abrigo</h3><p data-en="The rain puts out the hot flame. Run from eave to eave and climb barrels and crates to reach the herbs.">A chuva apaga a chama quente. Corra de beiral em beiral e suba em barris e caixotes para chegar às ervas.</p></div></div>
+    <div class="card"><img src="assets/shot-lado-torre.webp" alt="Lume na varanda da torre, com o relógio aceso" data-en-alt="Lume on the tower balcony, with the clock lit" loading="lazy"><div class="t"><h3 data-en="Up the tower">Torre acima</h3><p data-en="From the street the beam can't reach the clock. Jump from awning to eave up to the balcony.">Da rua o facho não alcança o relógio. Pule do toldo para o beiral até a varanda.</p></div></div>
   </div>
 </div></section>
 
@@ -128,7 +140,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 
 <section id="controles" class="band"><div class="wrap">
   <h2 data-en="Controls">Controles</h2>
-  <div class="grid g3">
+  <div class="grid g2">
     <div class="card mec"><h3 data-en="Keyboard and mouse">Teclado e mouse</h3><div class="keys">
       <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span data-en="walk (or arrows)">andar (ou setas)</span>
       <span><kbd>🖱</kbd><kbd>Q</kbd></span><span data-en="hold to aim the beam">segure para mirar o facho</span>
@@ -145,6 +157,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
       <span><kbd>A</kbd><kbd>X</kbd></span><span data-en="interact">interagir</span>
       <span><kbd>Start</kbd></span><span data-en="menu">menu</span>
     </div></div>
+    <div class="card mec"><h3 data-en="Side view">De lado</h3><div class="keys">
+      <span><kbd data-en="Space">Espaço</kbd></span><span data-en="jump (hold to go higher)">pular (segure para ir mais alto)</span>
+      <span><kbd data-en="Space">Espaço</kbd></span><span data-en="in the air: one wing flap">no ar: uma batida de asas</span>
+      <span><kbd>Shift</kbd></span><span data-en="hold to glide">segure para planar</span>
+    </div><p data-en="With a controller, A jumps. The rest is the same as from above.">No controle, o A pula. O resto é igual ao de cima.</p></div>
     <div class="card mec"><h3 data-en="In dialogues">Nos diálogos</h3><div class="keys">
       <span><kbd>E</kbd></span><span data-en="next line">próxima fala</span>
       <span><kbd>↑</kbd><kbd>↓</kbd></span><span data-en="choose">escolher</span>
@@ -154,11 +171,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 
 <section id="baixar"><div class="wrap">
   <h2 data-en="Download">Baixar</h2>
-  <p class="lead" data-en="The whole story: Dona Espiral's library, Bergamota's apothecary, Tique's clock tower and an epilogue whose ending depends on your choices. Free, for Windows, Linux, Android and the browser.">A história inteira: a biblioteca da Dona Espiral, a botica da Bergamota, a torre do relógio da Tique e um epílogo cujo final depende das suas escolhas. De graça, para Windows, Linux, Android e navegador.</p>
+  <p class="lead" data-en="The whole story: Dona Espiral's library, Bergamota's apothecary, Tique's clock tower and an epilogue whose ending depends on your choices, seen from above or from the side. Free, for Windows, Linux, Android and the browser.">A história inteira: a biblioteca da Dona Espiral, a botica da Bergamota, a torre do relógio da Tique e um epílogo cujo final depende das suas escolhas, vista de cima ou de lado. De graça, para Windows, Linux, Android e navegador.</p>
   <div class="grid g4">
     <div class="card mec"><h3>Windows</h3><p data-en="64-bit. If Windows warns about an unknown publisher, click “More info” and then “Run anyway”.">64 bits. Se o Windows avisar sobre editor desconhecido, clique em “Mais informações” e depois em “Executar assim mesmo”.</p><p><a class="btn ghost dl" href="https://github.com/lucaschf/mothlight/releases/latest/download/Mothlight-Setup.exe" data-en="⬇ Installer">⬇ Instalador</a></p><p><a class="btn ghost dl" href="https://github.com/lucaschf/mothlight/releases/latest/download/Mothlight-Portatil.exe" data-en="⬇ Portable">⬇ Portátil</a></p></div>
     <div class="card mec"><h3>Linux</h3><p data-en="64-bit. AppImage runs anywhere after you allow it to execute; the .deb installs on Debian and Ubuntu.">64 bits. O AppImage roda em qualquer distribuição depois de dar permissão de execução; o .deb instala no Debian e no Ubuntu.</p><p><a class="btn ghost dl" href="https://github.com/lucaschf/mothlight/releases/latest/download/Mothlight-linux-x86_64.AppImage" data-en="⬇ AppImage">⬇ AppImage</a></p><p><a class="btn ghost dl" href="https://github.com/lucaschf/mothlight/releases/latest/download/Mothlight-linux-amd64.deb" data-en="⬇ .deb">⬇ .deb</a></p></div>
-    <div class="card mec"><h3>Android</h3><p data-en="Allow installing apps from this source when Android asks. Touch controls: joystick on the left, hold on the right to aim the light.">Permita instalar apps desta origem quando o Android pedir. No toque: joystick à esquerda, segure à direita para mirar a luz.</p><p><a class="btn ghost dl" href="https://github.com/lucaschf/mothlight/releases/latest/download/Mothlight.apk" data-en="⬇ APK">⬇ APK</a></p></div>
+    <div class="card mec"><h3>Android</h3><p data-en="Allow installing apps from this source when Android asks. Touch controls: joystick on the left, hold on the right to aim the light. The side view still needs a keyboard or a controller.">Permita instalar apps desta origem quando o Android pedir. No toque: joystick à esquerda, segure à direita para mirar a luz. O modo de lado ainda pede teclado ou controle.</p><p><a class="btn ghost dl" href="https://github.com/lucaschf/mothlight/releases/latest/download/Mothlight.apk" data-en="⬇ APK">⬇ APK</a></p></div>
     <div class="card mec"><h3 data-en="Browser">Navegador</h3><p data-en="Chrome, Edge or Firefox, on a computer or a phone. The first load takes a moment (about 120 MB).">Chrome, Edge ou Firefox, no computador ou no celular. A primeira carga demora um pouco (uns 120 MB).</p><p><a class="btn ghost" href="jogar/" data-en="▶ Play now">▶ Jogar agora</a></p></div>
   </div>
   <p class="note" data-en="The game is in English and Portuguese: it follows your system language, and you can switch in the pause menu.">O jogo está em português e inglês: segue o idioma do sistema, e dá para trocar no menu de pausa.</p>
