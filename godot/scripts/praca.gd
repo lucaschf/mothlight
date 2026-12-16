@@ -5,6 +5,12 @@ extends Node2D
 var _demo_rodando := false
 
 
+## Antes dos filhos ficarem prontos: no capítulo 2 o nó Capitulo troca de roteiro.
+func _enter_tree() -> void:
+	if Progresso.capitulo == 2:
+		$Capitulo.set_script(preload("res://scripts/capitulo_2.gd"))
+
+
 func _ready() -> void:
 	$Fonte.add_to_group("fonte")
 	for p in $Pocas.get_children():
@@ -33,7 +39,10 @@ func _ready() -> void:
 	if "--demo" in args:
 		_demo()
 	elif "--capitulo" in args:
-		_demo_capitulo()
+		if Progresso.capitulo == 2:
+			_demo_capitulo_2()
+		else:
+			_demo_capitulo()
 	elif "--anim" in args:
 		_demo_anim()
 	elif "--mapa" in args:
@@ -245,6 +254,75 @@ func _demo_capitulo() -> void:
 	_foto("cap-fim")
 	print("etapa ", cap.etapa, " escolha ", cap.escolha, " brasas ", cap.brasas)
 	await espera.call(4.0)   # deixa o painel do fim na tela um pouco antes de fechar
+	get_tree().quit()
+
+
+## Joga o capítulo da Bergamota do começo ao fim (rode com `-- --cap2 --capitulo`).
+func _demo_capitulo_2() -> void:
+	var cap := $Capitulo
+	var hud := $HUD/Painel
+	var berg: Node2D = $Mundo.get_node("bergamota")
+	var espera := func(s: float): await get_tree().create_timer(s).timeout
+	var ler_tudo := func(foto: String):
+		await espera.call(0.9)
+		if foto != "":
+			_foto(foto)
+		while hud.em_dialogo() and not hud.tem_opcoes():
+			hud.avancar()
+			await espera.call(0.25)
+	var ir := func(p: Vector2):
+		lume.global_position = p
+		lume._segura = p
+		lume._vel_base = Vector2.ZERO
+	var falar_berg := func(foto: String):
+		ir.call(berg.global_position + Vector2(-50, 16))
+		await espera.call(0.4)
+		lume.interagir()
+		await ler_tudo.call(foto)
+	await espera.call(1.0)
+	await falar_berg.call("cap2-bergamota")
+	print("etapa ", cap.etapa)
+	for i in 3:
+		ir.call(get_node("Erva%d" % i).global_position + Vector2(-46, 10))
+		var t := 0.0
+		while cap.ervas <= i and t < 8.0:
+			await espera.call(0.2)
+			t += 0.2
+			if i == 0 and is_equal_approx(t, 1.2):
+				_foto("cap2-erva")
+		await ler_tudo.call("cap2-lembranca" if i == 0 else "")
+	print("etapa ", cap.etapa, " ervas ", cap.ervas)
+	await falar_berg.call("")
+	# a chama quente: pegar na fonte, esfriar na chuva, recuperar na barraca, acender o fogão
+	ir.call($Fonte.global_position + Vector2(0, 150))
+	await espera.call(0.8)
+	_foto("cap2-fonte")
+	lume.interagir()
+	await espera.call(0.5)
+	print("chama ", lume.chama)
+	ir.call(Vector2(1460, 1720))
+	await espera.call(2.0)
+	_foto("cap2-chuva")
+	print("calor na chuva ", snappedf(lume.calor, 0.01))
+	ir.call($Abrigo0.global_position + Vector2(0, 30))
+	await espera.call(1.5)
+	_foto("cap2-abrigo")
+	print("calor no abrigo ", snappedf(lume.calor, 0.01))
+	ir.call($Fogao.global_position + Vector2(60, 10))
+	await espera.call(0.3)
+	while not hud.em_dialogo():
+		await espera.call(0.2)
+	await ler_tudo.call("cap2-fogao")
+	print("etapa ", cap.etapa)
+	await espera.call(1.0)
+	hud._sel = 1
+	await espera.call(0.6)
+	_foto("cap2-escolha")
+	hud.avancar()
+	await ler_tudo.call("")
+	await espera.call(5.0)
+	_foto("cap2-fim")
+	print("etapa ", cap.etapa, " escolha ", cap.escolha, " brasas ", cap.brasas)
 	get_tree().quit()
 
 

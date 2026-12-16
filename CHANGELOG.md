@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.0]
+
+- Capítulo 2: a botica da Bergamota. Três sombras guardam as ervas do chá, e a chama quente precisa ir da fonte até o fogão, de abrigo em abrigo, sem apagar na chuva.
+- O fim do capítulo da biblioteca continua no capítulo novo, levando as Brasas que sobraram.
+
 ## [0.4.0]
 
 - O jogo agora está em inglês também. Ele segue o idioma do sistema, e o menu de pausa tem a opção de idioma.

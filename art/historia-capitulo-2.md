@@ -1,4 +1,6 @@
-# Capítulo 2: o fogão da Bergamota (proposta)
+# Capítulo 2: o fogão da Bergamota
+
+> Implementado em `godot/scripts/capitulo_2.gd` (v0.5.0). Diferenças da proposta: os abrigos são os beirais, a fonte e duas barracas com toldo (não os ganchos, porque pendurar o lampião apaga a chama); o medidor de calor fica embaixo das Brasas.
 
 ## A ideia em uma frase
 A Bergamota fazia, toda noite, o chá que esquentava a cidade. Desde a enchente as mãos dela tremem e o fogão está frio. Ela acha que foi culpa dela.

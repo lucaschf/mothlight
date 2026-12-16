@@ -174,6 +174,7 @@ pecas("pecas-casas", ["casa-azul", "casa-pedra", "casa-enxaimel"])
 pecas("pecas-objetos", [None, None, None, "barril", "caixotes", "banco", "gancho", "carrinho", "vasos"])
 # barril e caixotes de novo, com o tampo visto a 0,55 como a fonte (rodada 2 de perspectiva); substituem os de cima
 pecas("pecas-objetos-2", ["barril", "caixotes"])
+pecas("pecas-capitulo-2", ["barraca", "fogareiro-apagado", "fogareiro-aceso", "casca-bergamota", "hortela", "pote-mel"])
 pecas("pecas-detalhes-chao", ["poca-1", "poca-2", "poca-3", "poca-4", "mato-1", "mato-2", "mato-3", "mato-4",
                               "folhas", "tabua", "pedras", "cogumelos"], min_area=15000)
 

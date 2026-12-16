@@ -92,6 +92,30 @@
   "w": 457,
   "h": 392
  },
+ "barraca": {
+  "w": 678,
+  "h": 676
+ },
+ "fogareiro-apagado": {
+  "w": 488,
+  "h": 606
+ },
+ "fogareiro-aceso": {
+  "w": 488,
+  "h": 606
+ },
+ "casca-bergamota": {
+  "w": 593,
+  "h": 524
+ },
+ "hortela": {
+  "w": 518,
+  "h": 586
+ },
+ "pote-mel": {
+  "w": 551,
+  "h": 575
+ },
  "poca-1": {
   "w": 383,
   "h": 193

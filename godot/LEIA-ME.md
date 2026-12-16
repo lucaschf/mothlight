@@ -105,3 +105,11 @@ Esc (ou Start no controle) abre a pausa: volume geral, chuva e ambiente, passos 
 - Textos em português no código; `scripts/textos_en.gd` tem o par em inglês, com o texto em português como chave. `Opcoes` registra a tradução no TranslationServer, e o jogo usa `tr()` (os Controls do menu traduzem sozinhos). Texto novo sem par aparece em português.
 - O idioma segue o sistema na primeira vez e fica salvo em `user://opcoes.cfg` quando o jogador troca no menu. Para fotos: `-- --capitulo --en`.
 - Controles de toque em `scripts/toque.gd` (só com tela de toque, ou `-- --toque` para testar).
+
+## Capítulo 2: a botica da Bergamota
+
+- `scripts/capitulo_2.gd` estende o capítulo 1 e troca só o roteiro. `praca.gd` troca o script do nó Capitulo em `_enter_tree` quando `Progresso.capitulo == 2` (autoload `scripts/progresso.gd`, que leva Brasas e escolhas de um capítulo para o outro; fica só na memória).
+- O fim do capítulo 1 agora continua para o 2 ("E ou Espaço para continuar"). Para começar direto: `-- --cap2`; para jogar sozinho e tirar fotos: `-- --cap2 --capitulo` (fotos `art/shots/cap2-*.png`).
+- Etapas: falar com a Bergamota → acolher as três sombras das ervas (tipo `erva` em `sombra.gd`, cada uma com o ícone do ingrediente e uma lembrança) → ela explica a chama quente → pegar a chama na fonte (balão "pegar a chama", via `acao_extra()` do capítulo) → levar até o fogão → enquanto a água esquenta ela conta o segredo → a escolha (Brasa ou segurar junto). (A primeira versão pedia 4 s parada ao lado dela; no teste ficou parado demais e saiu.)
+- Chama quente (`lume.chama`, `lume.calor`): sem facho, óleo gasta o dobro, o calor dura 5,5 s na chuva e volta debaixo dos abrigos: calçada coberta pelos beirais (acima do marcador `Calcada`), em volta da fonte e das duas barracas nas cabeceiras da ponte da direita (`Abrigo0`, `Abrigo1`). Pendurar o lampião apaga a chama. O HUD mostra o medidor "chama quente".
+- Marcadores novos em `gera_praca.py`: `Fogao`, `Calcada`, `Abrigo0-1`, `Erva0-2`, e as peças `Barraca0-1`. Arte nova do Gemini: `art/assets/pecas/orig/pecas-capitulo-2.webp` (barraca, fogareiro apagado e aceso, casca de bergamota, hortelã, pote de mel).

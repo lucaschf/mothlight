@@ -37,6 +37,7 @@ var _no_controle := false        # último aparelho usado: muda a tecla mostrada
 # fim
 var _fim_titulo := ""
 var _fim_linhas: Array = []
+var _fim_rodape := ""
 
 
 func _ready() -> void:
@@ -66,6 +67,10 @@ func _input(ev: InputEvent) -> void:
 func _alvo_acao() -> Array:
 	if not _lume or not _cap or em_dialogo() or _fim_titulo != "" or not _cap.livre():
 		return []
+	if _cap.has_method("acao_extra"):
+		var extra: Array = _cap.acao_extra()
+		if not extra.is_empty():
+			return extra
 	var g: Node2D = _lume._gancho_perto()
 	if g:
 		var verbo := "pegar" if g.com_lampiao else ("pendurar" if _lume.lampiao_na_mao else "")
@@ -136,7 +141,8 @@ func dizer(nome: String, paginas: Array, opcoes: Array = []) -> int:
 	return await dialogo_fim
 
 
-func fim(titulo: String, linhas: Array) -> void:
+func fim(titulo: String, linhas: Array, rodape := "E ou Espaço para jogar de novo") -> void:
+	_fim_rodape = rodape
 	_fim_titulo = tr(titulo)
 	_fim_linhas = linhas.map(func(l): return tr(l))
 	_aberto_t = 0.0
@@ -196,6 +202,16 @@ func _draw() -> void:
 			var tam_b := tex.get_size() * e * pulso
 			draw_texture_rect(tex, Rect2(Vector2(34 + i * 27, 72) - tam_b / 2, tam_b), false)
 		draw_string(fonte, Vector2(170, 77), tr("brasas"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.78, 0.8, 0.86))
+		if _lume and _lume.chama:
+			# capítulo 2: quanto a chama quente ainda aguenta na chuva
+			var c: float = clampf(_lume.calor, 0.0, 1.0)
+			var piscar := c < 0.35 and int(Time.get_ticks_msec() / 180) % 2 == 0
+			var tam_c := BRASA_ACESA.get_size() * (26.0 / BRASA_ACESA.get_height())
+			draw_texture_rect(BRASA_ACESA, Rect2(Vector2(34, 108) - tam_c / 2, tam_c), false, Color(1, 1, 1, 0.5 if piscar else 1.0))
+			draw_rect(Rect2(56, 101, 150, 14), Color(0.05, 0.04, 0.07, 0.75))
+			draw_rect(Rect2(58, 103, 146 * c, 10), Color(1.0, 0.55 + 0.25 * c, 0.25))
+			draw_rect(Rect2(56, 101, 150, 14), Color(0.94, 0.85, 0.66, 0.5), false, 1.5)
+			draw_string(fonte, Vector2(216, 113), tr("chama quente"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.78, 0.8, 0.86))
 		var obj: String = tr(_cap.objetivo())
 		if obj != "":
 			var w := fonte.get_string_size(obj, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
@@ -270,7 +286,7 @@ func _desenhar_fim(fonte: Font, tam: Vector2) -> void:
 	var y := tam.y / 2 - 70
 	var w := fonte.get_string_size(_fim_titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
 	draw_string(fonte, Vector2(tam.x / 2 - w / 2, y), _fim_titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, AMBAR)
-	var linhas: Array = _fim_linhas + [tr("E ou Espaço para jogar de novo")]
+	var linhas: Array = _fim_linhas + [tr(_fim_rodape)]
 	for i in linhas.size():
 		var t: String = linhas[i]
 		var wl := fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x

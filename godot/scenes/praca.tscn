@@ -1,4 +1,4 @@
-[gd_scene load_steps=105 format=3]
+[gd_scene load_steps=110 format=3]
 
 [ext_resource type="Script" path="res://scripts/praca.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/lume.tscn" id="2"]
@@ -54,11 +54,12 @@
 [ext_resource type="Texture2D" path="res://assets/pecas/mato-2.png" id="52"]
 [ext_resource type="Texture2D" path="res://assets/pecas/mato-3.png" id="53"]
 [ext_resource type="Texture2D" path="res://assets/pecas/mato-4.png" id="54"]
-[ext_resource type="Texture2D" path="res://assets/pecas/espiral.png" id="55"]
-[ext_resource type="Texture2D" path="res://assets/pecas/bergamota.png" id="56"]
-[ext_resource type="Texture2D" path="res://assets/pecas/tique.png" id="57"]
-[ext_resource type="Texture2D" path="res://assets/pecas/sombra-grudenta.png" id="58"]
-[ext_resource type="Texture2D" path="res://assets/pecas/sombra-contato.png" id="59"]
+[ext_resource type="Texture2D" path="res://assets/pecas/barraca.png" id="55"]
+[ext_resource type="Texture2D" path="res://assets/pecas/espiral.png" id="56"]
+[ext_resource type="Texture2D" path="res://assets/pecas/bergamota.png" id="57"]
+[ext_resource type="Texture2D" path="res://assets/pecas/tique.png" id="58"]
+[ext_resource type="Texture2D" path="res://assets/pecas/sombra-grudenta.png" id="59"]
+[ext_resource type="Texture2D" path="res://assets/pecas/sombra-contato.png" id="60"]
 
 [sub_resource type="RectangleShape2D" id="s0"]
 size = Vector2(20, 232)
@@ -121,78 +122,90 @@ size = Vector2(46.158, 22)
 size = Vector2(60.144, 22)
 
 [sub_resource type="RectangleShape2D" id="s20"]
-size = Vector2(2500, 50)
+size = Vector2(105.19, 18)
 
 [sub_resource type="RectangleShape2D" id="s21"]
-size = Vector2(2500, 50)
+size = Vector2(105.19, 18)
 
 [sub_resource type="RectangleShape2D" id="s22"]
-size = Vector2(50, 2000)
+size = Vector2(2500, 50)
 
 [sub_resource type="RectangleShape2D" id="s23"]
-size = Vector2(50, 2000)
+size = Vector2(2500, 50)
 
 [sub_resource type="RectangleShape2D" id="s24"]
-size = Vector2(500, 227)
+size = Vector2(50, 2000)
 
 [sub_resource type="RectangleShape2D" id="s25"]
-size = Vector2(1058.2, 227)
+size = Vector2(50, 2000)
 
 [sub_resource type="RectangleShape2D" id="s26"]
+size = Vector2(500, 227)
+
+[sub_resource type="RectangleShape2D" id="s27"]
+size = Vector2(1058.2, 227)
+
+[sub_resource type="RectangleShape2D" id="s28"]
 size = Vector2(558.17, 227)
 
-[sub_resource type="OccluderPolygon2D" id="s27"]
+[sub_resource type="OccluderPolygon2D" id="s29"]
 polygon = PackedVector2Array(1324.7, 1582.0, 1320.4, 1596.3, 1308.0, 1609.6, 1288.1, 1621.1, 1262.3, 1629.8, 1232.3, 1635.4, 1200.0, 1637.2, 1167.7, 1635.4, 1137.7, 1629.8, 1111.9, 1621.1, 1092.0, 1609.6, 1079.6, 1596.3, 1075.3, 1582.0, 1079.6, 1567.7, 1092.0, 1554.4, 1111.9, 1542.9, 1137.7, 1534.2, 1167.7, 1528.6, 1200.0, 1526.8, 1232.3, 1528.6, 1262.3, 1534.2, 1288.1, 1542.9, 1308.0, 1554.4, 1320.4, 1567.7)
 
-[sub_resource type="OccluderPolygon2D" id="s28"]
+[sub_resource type="OccluderPolygon2D" id="s30"]
 polygon = PackedVector2Array(2266.2, 1897.0, 2262.7, 1903.6, 2252.6, 1909.8, 2236.5, 1915.0, 2215.6, 1919.1, 2191.1, 1921.6, 2164.9, 1922.5, 2138.8, 1921.6, 2114.3, 1919.1, 2093.4, 1915.0, 2077.3, 1909.8, 2067.2, 1903.6, 2063.7, 1897.0, 2067.2, 1890.4, 2077.3, 1884.2, 2093.4, 1879.0, 2114.3, 1874.9, 2138.8, 1872.4, 2164.9, 1871.5, 2191.1, 1872.4, 2215.6, 1874.9, 2236.5, 1879.0, 2252.6, 1884.2, 2262.7, 1890.4)
 
-[sub_resource type="OccluderPolygon2D" id="s29"]
+[sub_resource type="OccluderPolygon2D" id="s31"]
 polygon = PackedVector2Array(834.1, 1551.0, 833.7, 1552.3, 832.5, 1553.5, 830.7, 1554.6, 828.3, 1555.4, 825.5, 1555.9, 822.6, 1556.1, 819.6, 1555.9, 816.8, 1555.4, 814.4, 1554.6, 812.6, 1553.5, 811.5, 1552.3, 811.1, 1551.0, 811.5, 1549.7, 812.6, 1548.5, 814.4, 1547.4, 816.8, 1546.6, 819.6, 1546.1, 822.6, 1545.9, 825.5, 1546.1, 828.3, 1546.6, 830.7, 1547.4, 832.5, 1548.5, 833.7, 1549.7)
 
-[sub_resource type="OccluderPolygon2D" id="s30"]
+[sub_resource type="OccluderPolygon2D" id="s32"]
 polygon = PackedVector2Array(1634.1, 1891.0, 1633.7, 1892.3, 1632.5, 1893.5, 1630.7, 1894.6, 1628.3, 1895.4, 1625.5, 1895.9, 1622.6, 1896.1, 1619.6, 1895.9, 1616.8, 1895.4, 1614.4, 1894.6, 1612.6, 1893.5, 1611.5, 1892.3, 1611.1, 1891.0, 1611.5, 1889.7, 1612.6, 1888.5, 1614.4, 1887.4, 1616.8, 1886.6, 1619.6, 1886.1, 1622.6, 1885.9, 1625.5, 1886.1, 1628.3, 1886.6, 1630.7, 1887.4, 1632.5, 1888.5, 1633.7, 1889.7)
 
-[sub_resource type="OccluderPolygon2D" id="s31"]
+[sub_resource type="OccluderPolygon2D" id="s33"]
 polygon = PackedVector2Array(392.9, 1931.0, 392.6, 1932.3, 391.4, 1933.5, 389.6, 1934.6, 387.3, 1935.4, 384.6, 1935.9, 381.7, 1936.1, 378.8, 1935.9, 376.1, 1935.4, 373.7, 1934.6, 371.9, 1933.5, 370.8, 1932.3, 370.4, 1931.0, 370.8, 1929.7, 371.9, 1928.5, 373.7, 1927.4, 376.1, 1926.6, 378.8, 1926.1, 381.7, 1925.9, 384.6, 1926.1, 387.3, 1926.6, 389.6, 1927.4, 391.4, 1928.5, 392.6, 1929.7)
 
-[sub_resource type="OccluderPolygon2D" id="s32"]
+[sub_resource type="OccluderPolygon2D" id="s34"]
 polygon = PackedVector2Array(2004.1, 891.0, 2003.7, 892.3, 2002.5, 893.5, 2000.7, 894.6, 1998.3, 895.4, 1995.5, 895.9, 1992.6, 896.1, 1989.6, 895.9, 1986.8, 895.4, 1984.4, 894.6, 1982.6, 893.5, 1981.5, 892.3, 1981.1, 891.0, 1981.5, 889.7, 1982.6, 888.5, 1984.4, 887.4, 1986.8, 886.6, 1989.6, 886.1, 1992.6, 885.9, 1995.5, 886.1, 1998.3, 886.6, 2000.7, 887.4, 2002.5, 888.5, 2003.7, 889.7)
 
-[sub_resource type="OccluderPolygon2D" id="s33"]
+[sub_resource type="OccluderPolygon2D" id="s35"]
 polygon = PackedVector2Array(202.9, 891.0, 202.6, 892.3, 201.4, 893.5, 199.6, 894.6, 197.3, 895.4, 194.6, 895.9, 191.7, 896.1, 188.8, 895.9, 186.1, 895.4, 183.7, 894.6, 181.9, 893.5, 180.8, 892.3, 180.4, 891.0, 180.8, 889.7, 181.9, 888.5, 183.7, 887.4, 186.1, 886.6, 188.8, 886.1, 191.7, 885.9, 194.6, 886.1, 197.3, 886.6, 199.6, 887.4, 201.4, 888.5, 202.6, 889.7)
 
-[sub_resource type="OccluderPolygon2D" id="s34"]
+[sub_resource type="OccluderPolygon2D" id="s36"]
 polygon = PackedVector2Array(1707.3, 732.0, 1706.6, 734.2, 1704.6, 736.2, 1701.5, 738.0, 1697.4, 739.4, 1692.6, 740.2, 1687.5, 740.5, 1682.4, 740.2, 1677.6, 739.4, 1673.5, 738.0, 1670.3, 736.2, 1668.4, 734.2, 1667.7, 732.0, 1668.4, 729.8, 1670.3, 727.8, 1673.5, 726.0, 1677.6, 724.6, 1682.4, 723.8, 1687.5, 723.5, 1692.6, 723.8, 1697.4, 724.6, 1701.5, 726.0, 1704.6, 727.8, 1706.6, 729.8)
 
-[sub_resource type="OccluderPolygon2D" id="s35"]
+[sub_resource type="OccluderPolygon2D" id="s37"]
 polygon = PackedVector2Array(1791.6, 747.0, 1790.7, 749.2, 1788.1, 751.2, 1784.0, 753.0, 1778.7, 754.4, 1772.5, 755.2, 1765.8, 755.5, 1759.1, 755.2, 1752.9, 754.4, 1747.6, 753.0, 1743.5, 751.2, 1740.9, 749.2, 1740.0, 747.0, 1740.9, 744.8, 1743.5, 742.8, 1747.6, 741.0, 1752.9, 739.6, 1759.1, 738.8, 1765.8, 738.5, 1772.5, 738.8, 1778.7, 739.6, 1784.0, 741.0, 1788.1, 742.8, 1790.7, 744.8)
 
-[sub_resource type="OccluderPolygon2D" id="s36"]
+[sub_resource type="OccluderPolygon2D" id="s38"]
 polygon = PackedVector2Array(326.7, 777.0, 325.3, 779.2, 321.2, 781.2, 314.8, 783.0, 306.4, 784.4, 296.7, 785.2, 286.2, 785.5, 275.7, 785.2, 266.0, 784.4, 257.6, 783.0, 251.2, 781.2, 247.1, 779.2, 245.7, 777.0, 247.1, 774.8, 251.2, 772.8, 257.6, 771.0, 266.0, 769.6, 275.7, 768.8, 286.2, 768.5, 296.7, 768.8, 306.4, 769.6, 314.8, 771.0, 321.2, 772.8, 325.3, 774.8)
 
-[sub_resource type="OccluderPolygon2D" id="s37"]
+[sub_resource type="OccluderPolygon2D" id="s39"]
 polygon = PackedVector2Array(962.5, 722.0, 961.5, 724.2, 958.5, 726.2, 953.8, 728.0, 947.7, 729.4, 940.5, 730.2, 932.9, 730.5, 925.2, 730.2, 918.1, 729.4, 911.9, 728.0, 907.2, 726.2, 904.3, 724.2, 903.2, 722.0, 904.3, 719.8, 907.2, 717.8, 911.9, 716.0, 918.1, 714.6, 925.2, 713.8, 932.9, 713.5, 940.5, 713.8, 947.7, 714.6, 953.8, 716.0, 958.5, 717.8, 961.5, 719.8)
 
-[sub_resource type="OccluderPolygon2D" id="s38"]
+[sub_resource type="OccluderPolygon2D" id="s40"]
 polygon = PackedVector2Array(961.0, 1767.0, 959.6, 1769.2, 955.4, 1771.2, 948.6, 1773.0, 939.9, 1774.4, 929.7, 1775.2, 918.7, 1775.5, 907.8, 1775.2, 897.6, 1774.4, 888.8, 1773.0, 882.1, 1771.2, 877.9, 1769.2, 876.4, 1767.0, 877.9, 1764.8, 882.1, 1762.8, 888.8, 1761.0, 897.6, 1759.6, 907.8, 1758.8, 918.7, 1758.5, 929.7, 1758.8, 939.9, 1759.6, 948.6, 1761.0, 955.4, 1762.8, 959.6, 1764.8)
 
-[sub_resource type="OccluderPolygon2D" id="s39"]
+[sub_resource type="OccluderPolygon2D" id="s41"]
 polygon = PackedVector2Array(1531.0, 1777.0, 1529.6, 1779.2, 1525.4, 1781.2, 1518.6, 1783.0, 1509.9, 1784.4, 1499.7, 1785.2, 1488.7, 1785.5, 1477.8, 1785.2, 1467.6, 1784.4, 1458.8, 1783.0, 1452.1, 1781.2, 1447.9, 1779.2, 1446.4, 1777.0, 1447.9, 1774.8, 1452.1, 1772.8, 1458.8, 1771.0, 1467.6, 1769.6, 1477.8, 1768.8, 1488.7, 1768.5, 1499.7, 1768.8, 1509.9, 1769.6, 1518.6, 1771.0, 1525.4, 1772.8, 1529.6, 1774.8)
 
-[sub_resource type="OccluderPolygon2D" id="s40"]
+[sub_resource type="OccluderPolygon2D" id="s42"]
 polygon = PackedVector2Array(2317.3, 1977.0, 2316.6, 1979.2, 2314.6, 1981.2, 2311.5, 1983.0, 2307.4, 1984.4, 2302.6, 1985.2, 2297.5, 1985.5, 2292.4, 1985.2, 2287.6, 1984.4, 2283.5, 1983.0, 2280.3, 1981.2, 2278.4, 1979.2, 2277.7, 1977.0, 2278.4, 1974.8, 2280.3, 1972.8, 2283.5, 1971.0, 2287.6, 1969.6, 2292.4, 1968.8, 2297.5, 1968.5, 2302.6, 1968.8, 2307.4, 1969.6, 2311.5, 1971.0, 2314.6, 1972.8, 2316.6, 1974.8)
 
-[sub_resource type="OccluderPolygon2D" id="s41"]
+[sub_resource type="OccluderPolygon2D" id="s43"]
 polygon = PackedVector2Array(121.6, 1487.0, 120.7, 1489.2, 118.1, 1491.2, 114.0, 1493.0, 108.7, 1494.4, 102.5, 1495.2, 95.8, 1495.5, 89.1, 1495.2, 82.9, 1494.4, 77.6, 1493.0, 73.5, 1491.2, 70.9, 1489.2, 70.0, 1487.0, 70.9, 1484.8, 73.5, 1482.8, 77.6, 1481.0, 82.9, 1479.6, 89.1, 1478.8, 95.8, 1478.5, 102.5, 1478.8, 108.7, 1479.6, 114.0, 1481.0, 118.1, 1482.8, 120.7, 1484.8)
 
-[sub_resource type="OccluderPolygon2D" id="s42"]
+[sub_resource type="OccluderPolygon2D" id="s44"]
+polygon = PackedVector2Array(1677.8, 1331.0, 1676.1, 1333.4, 1671.2, 1335.7, 1663.2, 1337.6, 1652.9, 1339.1, 1640.9, 1340.0, 1628.0, 1340.3, 1615.1, 1340.0, 1603.1, 1339.1, 1592.8, 1337.6, 1584.8, 1335.7, 1579.9, 1333.4, 1578.2, 1331.0, 1579.9, 1328.6, 1584.8, 1326.3, 1592.8, 1324.4, 1603.1, 1322.9, 1615.1, 1322.0, 1628.0, 1321.7, 1640.9, 1322.0, 1652.9, 1322.9, 1663.2, 1324.4, 1671.2, 1326.3, 1676.1, 1328.6)
+
+[sub_resource type="OccluderPolygon2D" id="s45"]
+polygon = PackedVector2Array(1674.8, 891.0, 1673.1, 893.4, 1668.2, 895.7, 1660.2, 897.6, 1649.9, 899.1, 1637.9, 900.0, 1625.0, 900.4, 1612.1, 900.0, 1600.1, 899.1, 1589.8, 897.6, 1581.8, 895.7, 1576.9, 893.4, 1575.2, 891.0, 1576.9, 888.6, 1581.8, 886.3, 1589.8, 884.4, 1600.1, 882.9, 1612.1, 882.0, 1625.0, 881.6, 1637.9, 882.0, 1649.9, 882.9, 1660.2, 884.4, 1668.2, 886.3, 1673.1, 888.6)
+
+[sub_resource type="OccluderPolygon2D" id="s46"]
 polygon = PackedVector2Array(755.8, 707.0, 755.3, 708.6, 753.7, 710.0, 751.1, 711.2, 747.8, 712.2, 744.0, 712.8, 739.8, 713.0, 735.7, 712.8, 731.8, 712.2, 728.5, 711.2, 726.0, 710.0, 724.4, 708.6, 723.8, 707.0, 724.4, 705.4, 726.0, 704.0, 728.5, 702.8, 731.8, 701.8, 735.7, 701.2, 739.8, 701.0, 744.0, 701.2, 747.8, 701.8, 751.1, 702.8, 753.7, 704.0, 755.3, 705.4)
 
-[sub_resource type="OccluderPolygon2D" id="s43"]
+[sub_resource type="OccluderPolygon2D" id="s47"]
 polygon = PackedVector2Array(1705.7, 709.0, 1705.2, 710.6, 1703.6, 712.0, 1701.0, 713.2, 1697.7, 714.2, 1693.8, 714.8, 1689.7, 715.0, 1685.6, 714.8, 1681.7, 714.2, 1678.4, 713.2, 1675.8, 712.0, 1674.2, 710.6, 1673.7, 709.0, 1674.2, 707.4, 1675.8, 706.0, 1678.4, 704.8, 1681.7, 703.8, 1685.6, 703.2, 1689.7, 703.0, 1693.8, 703.2, 1697.7, 703.8, 1701.0, 704.8, 1703.6, 706.0, 1705.2, 707.4)
 
-[sub_resource type="OccluderPolygon2D" id="s44"]
+[sub_resource type="OccluderPolygon2D" id="s48"]
 polygon = PackedVector2Array(2250.9, 1950.0, 2250.4, 1951.6, 2248.8, 1953.0, 2246.3, 1954.2, 2242.9, 1955.2, 2239.1, 1955.8, 2234.9, 1956.0, 2230.8, 1955.8, 2226.9, 1955.2, 2223.6, 1954.2, 2221.1, 1953.0, 2219.5, 1951.6, 2218.9, 1950.0, 2219.5, 1948.4, 2221.1, 1947.0, 2223.6, 1945.8, 2226.9, 1944.8, 2230.8, 1944.2, 2234.9, 1944.0, 2239.1, 1944.2, 2242.9, 1944.8, 2246.3, 1945.8, 2248.8, 1947.0, 2250.4, 1948.4)
 
 [node name="Praca" type="Node2D"]
@@ -1118,11 +1131,27 @@ texture = ExtResource("54")
 centered = false
 offset = Vector2(0, -360)
 
+[node name="Barraca0" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(1558.8, 1345)
+scale = Vector2(0.20414, 0.20414)
+texture = ExtResource("55")
+centered = false
+offset = Vector2(0, -676)
+
+[node name="Barraca1" type="Sprite2D" parent="Mundo"]
+light_mask = 2
+position = Vector2(1555.8, 905)
+scale = Vector2(0.20414, 0.20414)
+texture = ExtResource("55")
+centered = false
+offset = Vector2(0, -676)
+
 [node name="espiral" type="Sprite2D" parent="Mundo"]
 light_mask = 2
 position = Vector2(739.81, 712)
 scale = Vector2(0.075988, 0.075988)
-texture = ExtResource("55")
+texture = ExtResource("56")
 offset = Vector2(0, -658)
 metadata/nome = "Dona Espiral"
 
@@ -1130,7 +1159,7 @@ metadata/nome = "Dona Espiral"
 light_mask = 2
 position = Vector2(1689.7, 714)
 scale = Vector2(0.075153, 0.075153)
-texture = ExtResource("56")
+texture = ExtResource("57")
 offset = Vector2(0, -652)
 metadata/nome = "Bergamota"
 
@@ -1138,7 +1167,7 @@ metadata/nome = "Bergamota"
 light_mask = 2
 position = Vector2(2234.9, 1955)
 scale = Vector2(0.069164, 0.069164)
-texture = ExtResource("57")
+texture = ExtResource("58")
 offset = Vector2(0, -694)
 metadata/nome = "Tique"
 
@@ -1175,7 +1204,7 @@ frag = 4
 
 [node name="Sombra5" parent="Mundo" instance=ExtResource("3")]
 position = Vector2(634.5, 740)
-textura = ExtResource("58")
+textura = ExtResource("59")
 altura = 70.0
 tipo = "grudenta"
 
@@ -1183,235 +1212,259 @@ tipo = "grudenta"
 position = Vector2(1200, 1840)
 
 [node name="S0" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(224, 692)
 scale = Vector2(0.81845, 0.375)
 modulate = Color(1, 1, 1, 0.8)
 
 [node name="S1" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(682.37, 692)
 scale = Vector2(1.0098, 0.375)
 modulate = Color(1, 1, 1, 0.8)
 
 [node name="S2" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(1109.2, 692)
 scale = Vector2(0.70662, 0.375)
 modulate = Color(1, 1, 1, 0.8)
 
 [node name="S3" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(1546.1, 692)
 scale = Vector2(1.0098, 0.375)
 modulate = Color(1, 1, 1, 0.8)
 
 [node name="S4" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(1987.8, 692)
 scale = Vector2(0.74811, 0.375)
 modulate = Color(1, 1, 1, 0.8)
 
 [node name="S5" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(2379.1, 692)
 scale = Vector2(0.81845, 0.375)
 modulate = Color(1, 1, 1, 0.8)
 
 [node name="S6" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(1200, 1648)
 scale = Vector2(0.6441, 0.3)
 modulate = Color(1, 1, 1, 0.75)
 
 [node name="S7" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(1200, 1649)
 scale = Vector2(0.5024, 0.1)
 modulate = Color(1, 1, 1, 0.95)
 
 [node name="S8" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(2164.9, 1928)
 scale = Vector2(0.48809, 0.3)
 modulate = Color(1, 1, 1, 0.75)
 
 [node name="S9" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(2164.9, 1929)
 scale = Vector2(0.38071, 0.1)
 modulate = Color(1, 1, 1, 0.95)
 
 [node name="S10" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(822.56, 1558)
 scale = Vector2(0.16625, 0.11704)
 modulate = Color(1, 1, 1, 0.75)
 
 [node name="S11" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(822.56, 1559)
 scale = Vector2(0.12968, 0.0375)
 modulate = Color(1, 1, 1, 0.95)
 
 [node name="S12" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(1622.6, 1898)
 scale = Vector2(0.16625, 0.11704)
 modulate = Color(1, 1, 1, 0.75)
 
 [node name="S13" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(1622.6, 1899)
 scale = Vector2(0.12968, 0.0375)
 modulate = Color(1, 1, 1, 0.95)
 
 [node name="S14" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(381.68, 1938)
 scale = Vector2(0.16281, 0.11462)
 modulate = Color(1, 1, 1, 0.75)
 
 [node name="S15" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(381.68, 1939)
 scale = Vector2(0.12699, 0.0375)
 modulate = Color(1, 1, 1, 0.95)
 
 [node name="S16" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(1992.6, 898)
 scale = Vector2(0.16625, 0.11704)
 modulate = Color(1, 1, 1, 0.75)
 
 [node name="S17" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(1992.6, 899)
 scale = Vector2(0.12968, 0.0375)
 modulate = Color(1, 1, 1, 0.95)
 
 [node name="S18" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(191.68, 898)
 scale = Vector2(0.16281, 0.11462)
 modulate = Color(1, 1, 1, 0.75)
 
 [node name="S19" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(191.68, 899)
 scale = Vector2(0.12699, 0.0375)
 modulate = Color(1, 1, 1, 0.95)
 
 [node name="S20" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(1687.5, 743)
 scale = Vector2(0.10732, 0.075556)
 modulate = Color(1, 1, 1, 0.75)
 
 [node name="S21" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(1687.5, 744)
 scale = Vector2(0.083713, 0.0375)
 modulate = Color(1, 1, 1, 0.95)
 
 [node name="S22" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(1765.8, 758)
 scale = Vector2(0.13984, 0.09845)
 modulate = Color(1, 1, 1, 0.75)
 
 [node name="S23" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(1765.8, 759)
 scale = Vector2(0.10908, 0.0375)
 modulate = Color(1, 1, 1, 0.95)
 
 [node name="S24" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(286.2, 788)
 scale = Vector2(0.21953, 0.15455)
 modulate = Color(1, 1, 1, 0.75)
 
 [node name="S25" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(286.2, 789)
 scale = Vector2(0.17123, 0.049175)
 modulate = Color(1, 1, 1, 0.95)
 
 [node name="S26" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(932.86, 733)
 scale = Vector2(0.16066, 0.11311)
 modulate = Color(1, 1, 1, 0.75)
 
 [node name="S27" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(932.86, 734)
 scale = Vector2(0.12532, 0.0375)
 modulate = Color(1, 1, 1, 0.95)
 
 [node name="S28" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(918.74, 1778)
 scale = Vector2(0.22945, 0.16154)
 modulate = Color(1, 1, 1, 0.75)
 
 [node name="S29" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(918.74, 1779)
 scale = Vector2(0.17897, 0.051398)
 modulate = Color(1, 1, 1, 0.95)
 
 [node name="S30" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(1488.7, 1788)
 scale = Vector2(0.22945, 0.16154)
 modulate = Color(1, 1, 1, 0.75)
 
 [node name="S31" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(1488.7, 1789)
 scale = Vector2(0.17897, 0.051398)
 modulate = Color(1, 1, 1, 0.95)
 
 [node name="S32" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(2297.5, 1988)
 scale = Vector2(0.10732, 0.075556)
 modulate = Color(1, 1, 1, 0.75)
 
 [node name="S33" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(2297.5, 1989)
 scale = Vector2(0.083713, 0.0375)
 modulate = Color(1, 1, 1, 0.95)
 
 [node name="S34" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(95.8, 1498)
 scale = Vector2(0.13984, 0.09845)
 modulate = Color(1, 1, 1, 0.75)
 
 [node name="S35" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
 position = Vector2(95.8, 1499)
 scale = Vector2(0.10908, 0.0375)
 modulate = Color(1, 1, 1, 0.95)
 
 [node name="S36" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+texture = ExtResource("60")
+position = Vector2(1628, 1343)
+scale = Vector2(0.27033, 0.19031)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S37" type="Sprite2D" parent="Contato"]
+texture = ExtResource("60")
+position = Vector2(1628, 1344)
+scale = Vector2(0.21086, 0.060554)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S38" type="Sprite2D" parent="Contato"]
+texture = ExtResource("60")
+position = Vector2(1625, 903)
+scale = Vector2(0.27033, 0.19031)
+modulate = Color(1, 1, 1, 0.75)
+
+[node name="S39" type="Sprite2D" parent="Contato"]
+texture = ExtResource("60")
+position = Vector2(1625, 904)
+scale = Vector2(0.21086, 0.060554)
+modulate = Color(1, 1, 1, 0.95)
+
+[node name="S40" type="Sprite2D" parent="Contato"]
+texture = ExtResource("60")
 position = Vector2(739.81, 713)
 scale = Vector2(0.17969, 0.175)
 modulate = Color(1, 1, 1, 1.0)
 
-[node name="S37" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+[node name="S41" type="Sprite2D" parent="Contato"]
+texture = ExtResource("60")
 position = Vector2(1689.7, 715)
 scale = Vector2(0.17969, 0.175)
 modulate = Color(1, 1, 1, 1.0)
 
-[node name="S38" type="Sprite2D" parent="Contato"]
-texture = ExtResource("59")
+[node name="S42" type="Sprite2D" parent="Contato"]
+texture = ExtResource("60")
 position = Vector2(2234.9, 1956)
 scale = Vector2(0.17969, 0.175)
 modulate = Color(1, 1, 1, 1.0)
@@ -1627,20 +1680,28 @@ position = Vector2(95.8, 1489)
 shape = SubResource("s19")
 
 [node name="C20" type="CollisionShape2D" parent="Paredes"]
-position = Vector2(1200, -25)
+position = Vector2(1628, 1336)
 shape = SubResource("s20")
 
 [node name="C21" type="CollisionShape2D" parent="Paredes"]
-position = Vector2(1200, 2025)
+position = Vector2(1625, 896)
 shape = SubResource("s21")
 
 [node name="C22" type="CollisionShape2D" parent="Paredes"]
-position = Vector2(-25, 1000)
+position = Vector2(1200, -25)
 shape = SubResource("s22")
 
 [node name="C23" type="CollisionShape2D" parent="Paredes"]
-position = Vector2(2425, 1000)
+position = Vector2(1200, 2025)
 shape = SubResource("s23")
+
+[node name="C24" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(-25, 1000)
+shape = SubResource("s24")
+
+[node name="C25" type="CollisionShape2D" parent="Paredes"]
+position = Vector2(2425, 1000)
+shape = SubResource("s25")
 
 [node name="AguaFunda" type="StaticBody2D" parent="."]
 collision_layer = 2
@@ -1648,15 +1709,15 @@ collision_mask = 0
 
 [node name="C0" type="CollisionShape2D" parent="AguaFunda"]
 position = Vector2(250, 1103.5)
-shape = SubResource("s24")
+shape = SubResource("s26")
 
 [node name="C1" type="CollisionShape2D" parent="AguaFunda"]
 position = Vector2(1170.9, 1103.5)
-shape = SubResource("s25")
+shape = SubResource("s27")
 
 [node name="C2" type="CollisionShape2D" parent="AguaFunda"]
 position = Vector2(2120.9, 1103.5)
-shape = SubResource("s26")
+shape = SubResource("s28")
 
 [node name="BordaNevoa" type="Node2D" parent="."]
 z_index = 20
@@ -1676,58 +1737,64 @@ vertex_colors = PackedColorArray(0.05, 0.055, 0.11, 0.0, 0.05, 0.055, 0.11, 0.0,
 [node name="SombrasProjetadas" type="Node2D" parent="."]
 
 [node name="O0" type="LightOccluder2D" parent="SombrasProjetadas"]
-occluder = SubResource("s27")
-
-[node name="O1" type="LightOccluder2D" parent="SombrasProjetadas"]
-occluder = SubResource("s28")
-
-[node name="O2" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s29")
 
-[node name="O3" type="LightOccluder2D" parent="SombrasProjetadas"]
+[node name="O1" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s30")
 
-[node name="O4" type="LightOccluder2D" parent="SombrasProjetadas"]
+[node name="O2" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s31")
 
-[node name="O5" type="LightOccluder2D" parent="SombrasProjetadas"]
+[node name="O3" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s32")
 
-[node name="O6" type="LightOccluder2D" parent="SombrasProjetadas"]
+[node name="O4" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s33")
 
-[node name="O7" type="LightOccluder2D" parent="SombrasProjetadas"]
+[node name="O5" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s34")
 
-[node name="O8" type="LightOccluder2D" parent="SombrasProjetadas"]
+[node name="O6" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s35")
 
-[node name="O9" type="LightOccluder2D" parent="SombrasProjetadas"]
+[node name="O7" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s36")
 
-[node name="O10" type="LightOccluder2D" parent="SombrasProjetadas"]
+[node name="O8" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s37")
 
-[node name="O11" type="LightOccluder2D" parent="SombrasProjetadas"]
+[node name="O9" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s38")
 
-[node name="O12" type="LightOccluder2D" parent="SombrasProjetadas"]
+[node name="O10" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s39")
 
-[node name="O13" type="LightOccluder2D" parent="SombrasProjetadas"]
+[node name="O11" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s40")
 
-[node name="O14" type="LightOccluder2D" parent="SombrasProjetadas"]
+[node name="O12" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s41")
 
-[node name="O15" type="LightOccluder2D" parent="SombrasProjetadas"]
+[node name="O13" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s42")
 
-[node name="O16" type="LightOccluder2D" parent="SombrasProjetadas"]
+[node name="O14" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s43")
 
-[node name="O17" type="LightOccluder2D" parent="SombrasProjetadas"]
+[node name="O15" type="LightOccluder2D" parent="SombrasProjetadas"]
 occluder = SubResource("s44")
+
+[node name="O16" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s45")
+
+[node name="O17" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s46")
+
+[node name="O18" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s47")
+
+[node name="O19" type="LightOccluder2D" parent="SombrasProjetadas"]
+occluder = SubResource("s48")
 
 [node name="Pocas" type="Node2D" parent="."]
 
@@ -1752,6 +1819,27 @@ position = Vector2(1200, 1545.8)
 
 [node name="LanternaBiblioteca" type="Marker2D" parent="."]
 position = Vector2(825.98, 552.42)
+
+[node name="Fogao" type="Marker2D" parent="."]
+position = Vector2(1574.8, 724)
+
+[node name="Calcada" type="Marker2D" parent="."]
+position = Vector2(0, 770)
+
+[node name="Abrigo0" type="Marker2D" parent="."]
+position = Vector2(1628, 1337)
+
+[node name="Abrigo1" type="Marker2D" parent="."]
+position = Vector2(1625, 897)
+
+[node name="Erva0" type="Marker2D" parent="."]
+position = Vector2(2280, 1640)
+
+[node name="Erva1" type="Marker2D" parent="."]
+position = Vector2(130, 1440)
+
+[node name="Erva2" type="Marker2D" parent="."]
+position = Vector2(330, 1870)
 
 [node name="LuzesFixas" type="Node2D" parent="."]
 script = ExtResource("6")

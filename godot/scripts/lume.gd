@@ -58,6 +58,8 @@ var _inv := 0.0
 var _frio := 0.0
 var mira_forcada := Vector2.ZERO   # usada pelo modo de demonstração
 var facho_ativo := false
+var chama := false               # capítulo 2: leva a chama quente da fonte; sem facho e gasta o dobro
+var calor := 1.0                 # quanto a chama aguenta na chuva (o capítulo controla)
 var facho_dir := Vector2.DOWN
 
 @onready var sprite: Sprite2D = $Sprite
@@ -246,7 +248,7 @@ func _gancho_perto() -> Node2D:
 func _atualizar_facho() -> void:
 	var pad := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 	var quer := Input.is_action_pressed("facho") or pad.length() > 0.45 or mira_forcada != Vector2.ZERO
-	facho_ativo = quer and lampiao_na_mao and oleo > 0.0
+	facho_ativo = quer and lampiao_na_mao and oleo > 0.0 and not chama
 	if facho_ativo:
 		if mira_forcada != Vector2.ZERO:
 			facho_dir = mira_forcada.normalized()
@@ -282,10 +284,19 @@ func _atualizar_oleo(dt: float) -> void:
 		if oleo < 25.0 and not _avisou_pouco:
 			_avisou_pouco = true
 			aviso.emit("O óleo está no fim. Volte à fonte da praça para encher o lampião.")
-		oleo = maxf(0.0, oleo - (3.0 if facho_ativo else 1.0) * dt)
+		oleo = maxf(0.0, oleo - (3.0 if facho_ativo else 1.0) * (2.0 if chama else 1.0) * dt)
 	var raio := 70.0 + oleo * 1.3 if oleo > 0.0 else 30.0
 	Luz.ajustar(_halo[0], _halo[1], raio * (1.0 + sin(Time.get_ticks_msec() / 110.0) * 0.03))
 	oleo_mudou.emit(oleo)
+
+
+## A chama quente deixa o lampião mais alaranjado e um pouco mais forte.
+func definir_chama(sim: bool) -> void:
+	chama = sim
+	calor = 1.0
+	for l in _halo:
+		l.color = Color(1.0, 0.62, 0.3) if sim else Luz.COR_LAMPIAO
+	lampiao.modulate = Color(1.25, 1.0, 0.8) if sim else Color.WHITE
 
 
 func _gastar(q: float) -> void:

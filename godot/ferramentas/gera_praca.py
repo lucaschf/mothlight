@@ -323,6 +323,14 @@ for i, (p, x, base) in enumerate([("mato-1", 380, 1320), ("mato-2", 2000, 1290),
                                    ("mato-2", 1330, 850), ("mato-1", 860, 1250), ("mato-3", 2120, 760), ("mato-4", 20, 1240)]):
     em_pe(f"Mato{i}", p, x, base, 0.18, contato=False)
 
+# capítulo 2: barracas com toldo, abrigos da chama quente no caminho da fonte até a botica
+E_BARRACA = 138 / M["barraca"]["h"]
+ABRIGOS = []
+for i, (cx, base) in enumerate([(1628, 1345), (1625, 905)]):   # cabeceiras da ponte da direita
+    wb, _ = em_pe(f"Barraca{i}", "barraca", cx - tamanho("barraca", E_BARRACA)[0] / 2, base, E_BARRACA,
+                  colisao=(0.12, 0.88, 18), sombra=(0.1, 0.9, 22))
+    ABRIGOS.append((cx, base - 8))
+
 MORADORAS = [("espiral", BIB_X + BIB_W * 0.62, RUA_BASE + 12, "Dona Espiral"),
              ("bergamota", BOT_X + BOT_W * 0.8, RUA_BASE + 14, "Bergamota"),
              ("tique", 2040 + wt / 2 + 70, 1955, "Tique")]
@@ -403,7 +411,14 @@ no("Pocas", "Node2D", ".")
 for i, (x, y, r) in enumerate(POCAS):
     no(f"Poca{i}", "Marker2D", "Pocas", position=v2(x, y), metadata__raio=str(float(r)))
 no("Fonte", "Marker2D", ".", position=v2(FONTE_X, 1650 - SUBIR_FONTE))   # centro da bacia: recarga em volta toda
-no("LanternaBiblioteca", "Marker2D", ".", position=v2(*LANTERNA_BIB))   # o capítulo acende no fim com a Brasa
+no("LanternaBiblioteca", "Marker2D", ".", position=v2(*LANTERNA_BIB))
+# capítulo 2: fogão da botica, calçada coberta pelos beirais, abrigos e as sombras das ervas
+no("Fogao", "Marker2D", ".", position=v2(BOT_X + BOT_W * 0.56, RUA_BASE + 24))
+no("Calcada", "Marker2D", ".", position=v2(0, RUA_BASE + 70))
+for i, (x, y) in enumerate(ABRIGOS):
+    no(f"Abrigo{i}", "Marker2D", ".", position=v2(x, y))
+for i, (x, y) in enumerate([(2280, 1640), (130, 1440), (330, 1870)]):
+    no(f"Erva{i}", "Marker2D", ".", position=v2(x, y))   # o capítulo acende no fim com a Brasa
 no("LuzesFixas", "Node2D", ".", script=f'ExtResource("{script_luzes}")')
 for i, (x, y, r, e) in enumerate(luzes):
     no(f"Luz{i}", "Marker2D", "LuzesFixas", position=v2(x, y), metadata__raio=str(float(r)), metadata__energia=str(e))

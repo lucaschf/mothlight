@@ -163,11 +163,14 @@ func _falar(quem: String) -> void:
 	if escolha == "acendeu":
 		hud.mostrar(tr("Lume esqueceu o cheiro da primeira chama que viu. Restam %d Brasas.") % brasas, 4.5)
 	etapa = 4
+	Progresso.brasas = brasas
+	Progresso.escolhas["biblioteca"] = escolha
+	Progresso.capitulo = 2          # o painel do fim recarrega a praça já no capítulo da Bergamota
 	await get_tree().create_timer(4.2).timeout
 	hud.fim("A biblioteca", [
 		"A janela voltou a brilhar. Lume esqueceu uma lembrança." if escolha == "acendeu" else "A janela ficou escura, com uma luzinha só para a mesa.",
 		tr("Mariposas acolhidas: %d   ·   Brasas: %d de 5") % [mariposas, brasas],
-		"Fim do capítulo de teste."])
+		"Na botica, alguém deixou o fogão esfriar."], "E ou Espaço para continuar")
 
 
 func _acender_janela(forte: bool) -> void:

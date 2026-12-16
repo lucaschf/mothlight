@@ -1,14 +1,15 @@
 extends CharacterBody2D
 ## Sombras. A miúda vagueia, foge do facho e persegue a Lume no escuro ou sem óleo.
-## A grudenta fica na porta da biblioteca; a leitora espera sentada.
+## A grudenta fica na porta da biblioteca; a leitora espera sentada; a da erva (capítulo 2) guarda
+## um ingrediente do chá num canto escuro e só se deixa acolher com a Lume parada.
 ## Ficar perto com o lampião aceso e sem o facho acolhe a sombra: ela vira mariposa.
 
 @export var textura: Texture2D
 @export var altura := 62.0
-@export_enum("miuda", "grudenta", "leitora") var tipo: String = "miuda"
+@export_enum("miuda", "grudenta", "leitora", "erva") var tipo: String = "miuda"
 @export var frag := -1            # fragmento de lembrança que a miúda guarda
 
-const TEMPO := {"miuda": 2.0, "grudenta": 3.0, "leitora": 4.0}
+const TEMPO := {"miuda": 2.0, "grudenta": 3.0, "leitora": 4.0, "erva": 2.5}
 var abraco := 0.0
 var cresce := 1.0                 # o facho assusta a miúda e ela incha: fica mais difícil de acolher
 var _atingida := 0.0
@@ -72,7 +73,7 @@ func _physics_process(dt: float) -> void:
 		else:
 			_atingida -= dt
 			var parada: bool = lume.velocity.length() < 25.0
-			if lume.halo_aceso() and dist < 75.0 and (tipo != "miuda" or parada):
+			if lume.halo_aceso() and dist < 75.0 and (tipo not in ["miuda", "erva"] or parada):
 				abraco += dt
 				lume.erguer(0.25)       # ergue o lampião enquanto acolhe
 				if tipo == "miuda" and cap:
