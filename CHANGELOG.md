@@ -1,6 +1,6 @@
 # Changelog
 
-## [Não lançado]
+## [0.8.1]
 
 - Iluminação, segunda passada: poças de luz mais quentes e sem borda de disco, halos âmbar com miolo claro, reflexo na água mais quente e quebrado, chuva que brilha perto das luzes e some longe delas, vinheta mais leve e uma manhã clara de verdade no epílogo.
 
