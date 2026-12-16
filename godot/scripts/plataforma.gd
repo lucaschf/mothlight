@@ -255,9 +255,12 @@ func canal(x0: float, x1: float, nivel := 95.0) -> void:
 		aresta.default_color = Color(0.08, 0.08, 0.11)
 		cenario.add_child(aresta)
 	var nevoa := Polygon2D.new()                         # o fundo do canal some na noite
-	nevoa.polygon = PackedVector2Array([Vector2(x0, -34.0), Vector2(x1, -34.0), Vector2(x1, fundo_y + 60.0), Vector2(x0, fundo_y + 60.0)])
+	# mais escuro onde o canal some e transparente nas duas pontas: sem borda reta em cima nem embaixo
+	nevoa.polygon = PackedVector2Array([Vector2(x0, -34.0), Vector2(x1, -34.0), Vector2(x1, fundo_y),
+		Vector2(x1, fundo_y + 60.0), Vector2(x0, fundo_y + 60.0), Vector2(x0, fundo_y)])
 	var escuro := Color(0.03, 0.04, 0.07, 0.75)
-	nevoa.vertex_colors = PackedColorArray([escuro, escuro, Color(escuro, 0.0), Color(escuro, 0.0)])
+	var nada := Color(escuro, 0.0)
+	nevoa.vertex_colors = PackedColorArray([nada, nada, escuro, nada, nada, escuro])
 	cenario.add_child(nevoa)
 	quina(x0, -1.0, nivel)
 	quina(x1, 1.0, nivel)
@@ -286,7 +289,8 @@ func quina(x: float, lado: float, ate: float) -> void:
 	s.scale = Vector2(e, e)
 	s.centered = false
 	var w := s.texture.get_width() * e
-	s.position = Vector2(x if lado > 0.0 else x - w, -3.0)   # a coluna fecha o chão por dentro, rente à beira
+	s.position = Vector2(x if lado > 0.0 else x - w, 0.0)    # a coluna fecha o chão por dentro, rente à beira
+	s.modulate = Color(0.74, 0.8, 0.98)                      # o desenho é mais quente que as pedras da rua
 	frente.add_child(s)
 
 

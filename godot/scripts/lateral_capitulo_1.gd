@@ -35,7 +35,7 @@ var _respingos := 0
 var _ponte: StaticBody2D
 var _ponte_ate := -1.0
 var _ponte_desde := -1.0
-var _janela: Polygon2D
+var _janela: Sprite2D
 var _luz_janela: Array[PointLight2D] = []
 var _lanterna: Node2D
 var _espiral: Sprite2D
@@ -157,10 +157,24 @@ func _ajuda() -> void:
 
 ## A janela da biblioteca e a lanterna de parede, apagadas até a escolha.
 func _montar_janela() -> void:
-	var r := Rect2(porta_x - 120, -250, 70, 70)
-	_janela = Polygon2D.new()
-	_janela.polygon = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
-	_janela.color = Color(1.0, 0.68, 0.3, 0.0)
+	# a janela saliente dos livros, embaixo à esquerda da porta (medida no desenho da fachada)
+	var r := Rect2(porta_x - 99, -165, 88, 76)
+	_janela = Sprite2D.new()
+	var brilho := GradientTexture2D.new()
+	brilho.fill = GradientTexture2D.FILL_RADIAL
+	brilho.fill_from = Vector2(0.5, 0.5)
+	brilho.fill_to = Vector2(1.0, 0.5)
+	brilho.width = 128
+	brilho.height = 128
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.55, Color(1, 1, 1, 0.55))
+	brilho.gradient = g
+	_janela.texture = brilho
+	_janela.position = r.get_center()
+	_janela.scale = r.size * 1.5 / 128.0                # passa um pouco da moldura e some suave
+	_janela.modulate = Color(1.0, 0.68, 0.3, 0.0)
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -170,8 +184,10 @@ func _montar_janela() -> void:
 	centro.position = r.get_center()
 	plataforma.cenario.add_child(centro)
 	_luz_janela = Luz.par(centro, 240.0, 0.0)
+	for l in _luz_janela:
+		l.shadow_enabled = false          # a sombra recortava a luz em quinas retas na fachada
 	_lanterna = Node2D.new()
-	_lanterna.position = Vector2(porta_x + 80, -150)
+	_lanterna.position = Vector2(porta_x + 100, -158)       # a lanterna de parede à direita da porta
 	plataforma.cenario.add_child(_lanterna)
 
 
@@ -273,7 +289,7 @@ func _falar(quem: String) -> void:
 
 func _acender_janela(forte: bool) -> void:
 	var t := create_tween().set_parallel()
-	t.tween_property(_janela, "color:a", 0.5 if forte else 0.14, 1.2)
+	t.tween_property(_janela, "modulate:a", 0.55 if forte else 0.16, 1.2)
 	if forte:
 		var par := Luz.par(_lanterna, 150.0, 0.0)
 		Luz.halo(par[0], 80.0, 0.6)
@@ -281,7 +297,7 @@ func _acender_janela(forte: bool) -> void:
 			l.shadow_enabled = false
 			t.tween_property(l, "energy", 0.55 if l.name == "LuzChao" else 0.41, 1.2)
 	for l in _luz_janela:
-		t.tween_property(l, "energy", (1.1 if forte else 0.4) * (1.0 if l.shadow_enabled else 0.75), 1.2)
+		t.tween_property(l, "energy", (1.1 if forte else 0.4) * (1.0 if l.name == "LuzChao" else 0.75), 1.2)
 	if not forte:
 		Luz.ajustar(_luz_janela[0], _luz_janela[1], 90.0)
 
