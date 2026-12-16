@@ -12,7 +12,7 @@ const ARQUIVO := "user://progresso.cfg"
 const ULTIMO := 4
 const NOMES := ["A biblioteca", "A botica", "A torre", "Epílogo"]
 const CENAS := {"praca": "res://scenes/praca.tscn", "plataforma": "res://scenes/plataforma.tscn"}
-const PRONTOS := {"praca": 4, "plataforma": 3}    # capítulos que cada modo já tem
+const PRONTOS := {"praca": 4, "plataforma": 4}    # capítulos que cada modo já tem
 
 var modo := "praca"
 

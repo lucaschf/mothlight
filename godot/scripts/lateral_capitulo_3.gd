@@ -182,7 +182,7 @@ func _escolha() -> void:
 		"O relógio de bolso voltou a andar, e a Tique o guardou em silêncio." if escolha == "brasa"
 			else "A Tique levou o relógio parado até a biblioteca, e o sino tocou meia-noite para a cidade inteira.",
 		tr("Mariposas acolhidas: %d   ·   Brasas: %d de 5") % [mariposas, brasas],
-		"O epílogo, de lado, ainda está sendo construído."], "E ou Espaço para jogar de novo")
+		"Falta pouco para amanhecer. A Dona Espiral chamou todo mundo."], "E ou Espaço para continuar")
 
 
 func acolher(s: Node2D) -> void:

@@ -8,7 +8,7 @@ const CENA_LUME := preload("res://scenes/lume.tscn")
 const CENA_GANCHO := preload("res://scenes/gancho.tscn")
 const CENA_SOMBRA := preload("res://scenes/sombra.tscn")
 const ROTEIROS := {1: preload("res://scripts/lateral_capitulo_1.gd"), 2: preload("res://scripts/lateral_capitulo_2.gd"),
-	3: preload("res://scripts/lateral_capitulo_3.gd")}
+	3: preload("res://scripts/lateral_capitulo_3.gd"), 4: preload("res://scripts/lateral_capitulo_4.gd")}
 const PECAS := "res://assets/pecas/"
 const COR_POSTE := Color(1.0, 0.68, 0.38)
 const MURO := preload("res://assets/pecas/beira-canal.png")
@@ -72,6 +72,8 @@ func _ready() -> void:
 			_demo_capitulo_2()
 		elif Progresso.capitulo == 3:
 			_demo_capitulo_3()
+		elif Progresso.capitulo == 4:
+			_demo_epilogo()
 		else:
 			_demo_capitulo_1()
 
@@ -79,6 +81,21 @@ func _ready() -> void:
 func _process(dt: float) -> void:
 	for a in _agua:
 		a.texture_offset.x -= dt * 30.0
+
+
+## Epílogo: a noite clareia e a chuva afina. forca 0 = como está, 1 = parou de chover e amanheceu.
+func amanhecer(forca: float, tempo := 6.0) -> void:
+	var noite := Color(0.15, 0.18, 0.31)
+	var manha := Color(0.839, 0.863, 0.886)          # o mesmo #D6DCE2 da praça
+	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	t.tween_property($Noite, "color", noite.lerp(manha, forca), tempo)
+	_clima.clarear(t, forca, tempo)
+	for m in $LuzesFixas.get_children():
+		for l in m.get_children():
+			if l is PointLight2D:
+				if not l.has_meta("energia_noite"):
+					l.set_meta("energia_noite", l.energy)
+				t.tween_property(l, "energy", lerpf(l.get_meta("energia_noite"), l.get_meta("energia_noite") * 0.22, forca), tempo)
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -133,6 +150,11 @@ func calcada(x0: float, x1: float) -> void:
 ## Canal entre x0 e x1: o paredão do outro lado, mais escuro, e a água correndo a `nivel` abaixo da rua.
 func canal(x0: float, x1: float, nivel := 95.0) -> void:
 	var muro := Polygon2D.new()
+	# entre a rua do outro lado e o paredão: sombra, para o céu não aparecer pela fresta
+	var vao := Polygon2D.new()
+	vao.polygon = PackedVector2Array([Vector2(x0, -40), Vector2(x1, -40), Vector2(x1, 40), Vector2(x0, 40)])
+	vao.color = Color(0.1, 0.11, 0.16)
+	cenario.add_child(vao)
 	# o topo do paredão do outro lado fica abaixo da rua, para o vão ler como vão (e não como chão)
 	muro.polygon = PackedVector2Array([Vector2(x0, 34), Vector2(x1, 34), Vector2(x1, 700), Vector2(x0, 700)])
 	muro.texture = MURO
@@ -253,6 +275,14 @@ func sombra(tipo: String, pe: Vector2, altura := 62.0, frag := -1, textura: Text
 
 ## Fundo em paralaxe: telhados e casas longe, mais escuros, andando mais devagar que a câmera.
 func horizonte() -> void:
+	# o céu: um painel no mundo (e não a cor de fundo da janela), para a noite escurecer e a manhã clarear junto
+	var ceu := Polygon2D.new()
+	ceu.polygon = PackedVector2Array([Vector2(-2000, -2400), Vector2(largura + 2000, -2400), Vector2(largura + 2000, 300), Vector2(-2000, 300)])
+	ceu.vertex_colors = PackedColorArray([Color(0.46, 0.53, 0.7), Color(0.46, 0.53, 0.7), Color(0.78, 0.74, 0.72), Color(0.78, 0.74, 0.72)])
+	var fixo := Parallax2D.new()
+	fixo.scroll_scale = Vector2(0.0, 0.3)          # quase parado: está muito longe
+	fixo.add_child(ceu)
+	fundo.add_child(fixo)
 	var longe := Parallax2D.new()
 	longe.scroll_scale = Vector2(0.35, 1.0)
 	longe.repeat_size = Vector2(1800, 0)
@@ -557,4 +587,50 @@ func _demo_capitulo_3() -> void:
 	_foto("lado3-fim")
 	print("etapa ", cap.etapa, " escolha ", cap.escolha, " brasas ", cap.brasas)
 	await espera.call(1.5)
+	get_tree().quit()
+
+
+## Joga o epílogo de lado (rode com `-- --plataforma --cap4 --capitulo`; `--brasas` ou `--misto` mudam as escolhas).
+func _demo_epilogo() -> void:
+	var hud := $HUD/Painel
+	var espera := func(s: float): await get_tree().create_timer(s).timeout
+	var ler_tudo := func(foto: String):
+		await espera.call(0.9)
+		if foto != "":
+			_foto(foto)
+		while hud.em_dialogo() and not hud.tem_opcoes():
+			hud.avancar()
+			await espera.call(0.25)
+	var args := OS.get_cmdline_user_args()
+	var sufixo := "-brasas" if "--brasas" in args else ("-misto" if "--misto" in args else "")
+	var espiral: Node2D = mundo.get_node("espiral")
+	await espera.call(1.0)
+	_foto("lado4-inicio" + sufixo)
+	# atravessa a rua e o canal até a biblioteca
+	await _andar_ate(2860.0, 25.0)
+	lume.mira_forcada = Vector2(1, 0.45)
+	await _andar_ate(3480.0)
+	lume.mira_forcada = Vector2.ZERO
+	await _andar_ate(espiral.position.x - 40.0)
+	lume.interagir()
+	await ler_tudo.call("lado4-espiral" + sufixo)
+	print("etapa ", cap.etapa, " juntos ", cap.juntos, " tempo ", cap._sombra.tempo_proprio)
+	await _andar_ate(cap.SOMBRA_X + 70.0)
+	await espera.call(2.5)
+	_foto("lado4-sombra" + sufixo)
+	var t := 0.0
+	while cap.etapa < 2 and t < 15.0:
+		await espera.call(0.25)
+		t += 0.25
+		if hud.em_dialogo():
+			await ler_tudo.call("")
+	print("acolheu em ", t, " s, etapa ", cap.etapa)
+	await espera.call(6.5)
+	_foto("lado4-manha" + sufixo)
+	await _andar_ate(espiral.position.x - 40.0)
+	lume.interagir()
+	await ler_tudo.call("lado4-final" + sufixo)
+	await espera.call(3.5)
+	_foto("lado4-fim" + sufixo)
+	print("etapa ", cap.etapa, " brasas ", cap.brasas)
 	get_tree().quit()

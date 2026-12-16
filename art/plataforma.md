@@ -26,8 +26,8 @@ A mesma rua; a botica fica perto do canal, longe da fonte. As sombras das ervas 
 ## Capítulo 3 (pronto): a torre
 Lá de baixo o facho não alcança o mostrador: a Lume sobe pelo toldo da barraca, por um beiral na torre e chega à varanda. De lá o facho faz o tempo andar. A cada hora o sino espanta uma sombra para um canto da rua: embaixo da torre, a praça da fonte e o cais da biblioteca (do outro lado do canal, pela ponte de reflexo). Os ponteiros como plataformas que giram ficaram para depois.
 
-## Próximos capítulos (plano)
-- **Epílogo:** a beira do canal, com a sombra da enchente ocupando a tela. Quem veio aparece no cais, e a manhã clareia o fundo.
+## Epílogo (pronto)
+A Lume começa na rua, atravessa o canal pela ponte de reflexo e encontra na porta da biblioteca a Dona Espiral e quem ela acompanhou (quem recebeu a Brasa ficou em casa). A sombra da enchente aparece na beira do canal, do lado da biblioteca, com 230 px de altura. Quando a Lume chega perto, as que vieram ficam em volta, viradas para ela, e cada escolha "junto" tira 2,5 s do abraço (10 s sozinha). Depois a noite clareia: o céu atrás das casas é um painel no mundo, então clareia junto com a rua, e a chuva afina ou para conforme as escolhas. As falas e os quatro finais são os da praça.
 
 ## Arte
 Tudo é reaproveitado: as fachadas e os objetos já são vistos de frente, e a Lume já tem a caminhada e as asas de perfil. Falta, quando fizer diferença:

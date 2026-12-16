@@ -27,6 +27,7 @@ A história de lado, no mesmo jogo (`art/plataforma.md`). A linha **Jogo** do me
 - `scripts/lateral_capitulo_1.gd`: o roteiro do capítulo 1 de lado. Reaproveita as falas de `capitulo.gd`. `_montar_rua()` põe a rua, que é a mesma em todos os capítulos, e `_montar_capitulo()` põe o que é só do capítulo.
 - `scripts/lateral_capitulo_2.gd`: a botica de lado. Estende o capítulo 1 como `capitulo_2.gd` estende `capitulo.gd`. Os abrigos são trechos de x (`ABRIGOS`); `-- --plataforma --cap2 --capitulo` joga sozinho.
 - `scripts/lateral_capitulo_3.gd`: a torre de lado. A varanda e o beiral são blocos finos (`VARANDA`, `DEGRAU`); o facho só move o relógio a até `ALCANCE` do mostrador. `-- --plataforma --cap3 --capitulo` joga sozinho e faz a subida de verdade.
+- `scripts/lateral_capitulo_4.gd`: o epílogo de lado. As falas, as contas e os finais vêm de `epilogo.gd`; `plataforma.amanhecer()` clareia a noite, o céu e a chuva e baixa os postes. `-- --plataforma --cap4 --capitulo` joga sozinho (`--brasas` e `--misto` mudam as escolhas).
 - `scripts/lume_lateral.gd`: estende `lume.gd` e troca só o movimento (pulo com folga antes e depois, asas como segundo pulo, planar).
 - `scripts/clima.gd`: a chuva, o som dela e a vinheta, usados pelos dois modos.
 - `-- --plataforma` abre de lado; `-- --plataforma --capitulo` joga o capítulo sozinho e salva `lado-*.png`.
