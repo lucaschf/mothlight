@@ -98,7 +98,7 @@ func objetivo() -> String:
 func _process(dt: float) -> void:
 	var p := lume.global_position
 	if absf(p.x - reflexo.get_center().x) < 80.0 and (absf(p.y - reflexo.position.y) < 40.0 or absf(p.y - reflexo.end.y - 20.0) < 40.0):
-		dica("ponte", "A água brilha aqui. Ilumine com o facho para ver a ponte de reflexo.", 4.5)
+		dica("ponte", "A água brilha aqui. Mire o facho na água: enquanto a luz estiver nela, a ponte de reflexo aparece.", 4.5)
 	if lume.chama:
 		_cuidar_chama(dt)
 	queue_redraw()
@@ -226,7 +226,7 @@ func _escolha() -> void:
 	etapa = 5
 	Progresso.brasas = brasas
 	Progresso.escolhas["botica"] = escolha
-	Progresso.capitulo = 3          # o painel do fim recarrega a praça já no capítulo da Tique
+	Progresso.concluir(3)           # salva; o painel do fim recarrega a praça já no capítulo da Tique
 	await get_tree().create_timer(4.2).timeout
 	hud.fim("A botica", [
 		"As mãos da Bergamota pararam de tremer, e o segredo ficou guardado." if escolha == "brasa"

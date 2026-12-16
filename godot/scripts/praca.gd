@@ -7,6 +7,7 @@ var _demo_rodando := false
 
 ## Antes dos filhos ficarem prontos: nos capítulos 2 e 3 o nó Capitulo troca de roteiro.
 func _enter_tree() -> void:
+	Progresso.preparar()
 	if Progresso.capitulo == 2:
 		$Capitulo.set_script(preload("res://scripts/capitulo_2.gd"))
 	elif Progresso.capitulo == 3:
@@ -125,7 +126,22 @@ func _demo() -> void:
 	menu.abrir()
 	await espera.call(0.3)
 	_foto("godot-menu")
-	menu.fechar()
+	# navegação pelo teclado: desce até o volume geral, abaixa e devolve (não muda o que está salvo)
+	var apertar := func(acao: String):
+		var ev := InputEventAction.new()
+		ev.action = acao
+		ev.pressed = true
+		Input.parse_input_event(ev)
+		await espera.call(0.12)
+	var antes: float = Opcoes.volumes["geral"]
+	for i in 3:
+		await apertar.call("ui_down")
+	await apertar.call("ui_left")
+	print("menu: linha ", menu._sel, " volume ", antes, " -> ", Opcoes.volumes["geral"])
+	_foto("godot-menu-nav")
+	await apertar.call("ui_right")
+	await apertar.call("ui_cancel")
+	print("menu: fechou ", not menu.visible, " volume ", Opcoes.volumes["geral"])
 	lume.global_position = Vector2(1100, 1820)
 	Input.action_press("direita")
 	await espera.call(0.8)
@@ -219,8 +235,16 @@ func _demo_capitulo() -> void:
 	_foto("cap-reflexo")
 	await espera.call(1.2)
 	Input.action_release("baixo")
-	lume.mira_forcada = Vector2.ZERO
 	print("depois da ponte: ", lume.global_position.round())
+	# e de volta para o norte, mirando para a frente (era aqui que a Lume caía)
+	lume.mira_forcada = Vector2(0, -1)
+	Input.action_press("cima")
+	await espera.call(0.8)
+	_foto("cap-reflexo-norte")
+	await espera.call(1.3)
+	Input.action_release("cima")
+	print("ponte para o norte: ", lume.global_position.round(), " respingos ", cap._respingos)
+	lume.mira_forcada = Vector2.ZERO
 	# 4. pendurar no gancho da praça e seguir as pegadas até a leitora
 	ir.call(Vector2(1025, 1890))
 	await espera.call(0.3)

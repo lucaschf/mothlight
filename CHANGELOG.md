@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1]
+
+- O progresso fica salvo: fechar e abrir o jogo volta ao capítulo em que você parou, com as Brasas e escolhas de lá.
+- No menu de pausa dá para escolher qualquer capítulo já liberado.
+- Menu de pausa novo: um painel pintado com lanterna, uma lista só que se usa com teclado, controle, mouse ou toque.
+- Ponte de reflexo: com o facho na água ela aparece inteira, com tábuas e corrimão, e dá para atravessar nos dois sentidos. Antes os pés da Lume ficavam fora da luz ao andar para a frente e ela caía.
+
 ## [0.6.0]
 
 - Capítulo 3: a torre da Tique. O relógio parou na noite da enchente; o facho no mostrador faz o tempo andar, e a cada hora o sino espanta uma lembrança.

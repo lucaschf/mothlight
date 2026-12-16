@@ -54,8 +54,8 @@ const EN := {
 	"Volte com o lampião e acolha a sombra da leitora.": "Come back with the lantern and welcome the reader's shadow.",
 	"Volte à porta da biblioteca.": "Go back to the library door.",
 	# avisos e dicas
-	"A água brilha aqui. Ilumine com o facho para ver a ponte de reflexo.":
-		"The water shines here. Light it with the beam to see the reflection bridge.",
+	"A água brilha aqui. Mire o facho na água: enquanto a luz estiver nela, a ponte de reflexo aparece.":
+		"The water shines here. Aim the beam at the water: while the light is on it, the reflection bridge appears.",
 	"Splash! A ponte de reflexo some quando a luz sai de cima.":
 		"Splash! The reflection bridge vanishes when the light moves off it.",
 	"Lume esqueceu o cheiro da primeira chama que viu. Restam %d Brasas.":
@@ -208,6 +208,12 @@ const EN := {
 	"A Tique levou o relógio parado até a biblioteca, e o sino tocou meia-noite para a cidade inteira.":
 		"Tique took the stopped watch to the library, and the bell rang midnight for the whole town.",
 	"Fim do capítulo 3.": "End of chapter 3.",
+	"Capítulo": "Chapter",
+	"ligada": "on",
+	"desligada": "off",
+	"Tela cheia": "Fullscreen",
+	"Enter para ir": "Enter to go",
+	"↑ ↓ escolhe  ·  ← → ajusta  ·  Enter confirma  ·  Esc volta": "↑ ↓ choose  ·  ← → adjust  ·  Enter confirm  ·  Esc back",
 	"Meia-noite. Volte à Tique.": "Midnight. Go back to Tique.",
 	"Ilumine o relógio de novo para a próxima hora.": "Light the clock again for the next hour.",
 	"A Tique trouxe o relógio dela. Parado nas nove e sete. Do jeitinho que ela deixou.":

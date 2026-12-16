@@ -118,7 +118,7 @@ func _physics_process(dt: float) -> void:
 	_asas_cd -= dt
 	var cap := _cap()
 	# perto da ponte de reflexo com o facho aceso, a água deixa de ser parede: quem decide é o facho
-	var no_reflexo: bool = cap != null and facho_ativo and cap.perto_do_reflexo(global_position)
+	var no_reflexo: bool = cap != null and cap.perto_do_reflexo(global_position) and cap.ponte_acesa()
 	if Input.is_action_just_pressed("asas"):
 		bater_asas()
 	if _asas_t > 0.0:

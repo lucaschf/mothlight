@@ -120,3 +120,22 @@ Esc (ou Start no controle) abre a pausa: volume geral, chuva e ambiente, passos 
 - O facho mirado no mostrador (`facho_no_relogio()`: ângulo de até 0,2 rad e até 760 px, porque a torre é alta) faz os ponteiros andarem 9 minutos do relógio por segundo. A cada hora o sino toca e uma sombra tipo `erva` aparece num dos marcadores `Erva0-2`; o relógio só volta a andar depois de acolhê-la.
 - Os ponteiros são um Node2D filho da torre, no espaço da textura (centro 483,1433): herdam escala e luz. Uma luz no mostrador e a câmera subindo (`Camera.offset`) acompanham o facho.
 - Idioma: `internationalization/locale/fallback="pt"`. Antes, com o jogo em português, o Godot caía na tradução inglesa (o padrão de reserva é `en`) e mostrava em inglês tudo o que já tinha tradução.
+
+## Progresso salvo e escolha de capítulo
+
+- `scripts/progresso.gd` (autoload `Progresso`) salva em `user://progresso.cfg`: o capítulo atual, até onde já foi liberado e, para cada capítulo, as Brasas e escolhas com que ele começa (`inicios`). No fim de um capítulo, `Progresso.concluir(n)` guarda o ponto de partida do próximo; o capítulo 3 guarda `inicios[4]`, como a história terminou.
+- A praça chama `Progresso.preparar()` ao carregar: todo capítulo começa do seu ponto de partida, então recomeçar ou jogar de novo não leva junto uma Brasa gasta na tentativa anterior.
+- Fechar e abrir o jogo volta ao capítulo em que parou. No menu de pausa, "Capítulo" lista os liberados; escolher um recarrega a praça nele.
+- Nos modos de teste (`--demo`, `--capitulo`, `--cap2`, `--cap3` etc.) nada é lido nem salvo, para não mexer no save de quem joga.
+
+## Menu de pausa
+
+- `scripts/menu.gd` desenha o menu à mão (sem botões do Godot), no espírito do Favo Fundo: uma lista só, a linha escolhida com faixa âmbar, valores que se ajustam na própria linha (capítulo, volumes, tela cheia, idioma) e a ajuda no rodapé.
+- Teclado e controle: ↑ ↓ (ou direcional) escolhe, ← → ajusta, Enter/E/A confirma, Esc/B/Start volta. Mouse e toque: passar por cima escolhe, clicar confirma, clicar na barra do volume ajusta.
+- Painel pintado pelo Gemini (`art/assets/orig/painel-menu.png`); `art/pecas.py` (`painel_menu`) separa a moldura (nine-patch, `painel-menu.png`) da lanterna do topo (`painel-menu-lanterna.png`), que é desenhada por cima sem esticar.
+- No navegador não há "Sair do jogo".
+
+## Ponte de reflexo
+
+- `capitulo.gd` → `ponte_acesa()`: a ponte existe inteira enquanto o facho cobre algum ponto dela (amostras no meio e dos lados), e por mais 0,35 s depois que a luz sai (`PONTE_FOLGA`), piscando antes de sumir. A Lume só cai se estiver na água com a ponte apagada.
+- Antes só valia o pedaço dentro do cone. O cone sai do lampião, na ponta da vara; mirando para a frente, os pés da Lume ficavam atrás dele e ela caía mesmo vendo a ponte. A demonstração (`-- --capitulo`) agora atravessa nos dois sentidos (`cap-reflexo`, `cap-reflexo-norte`).

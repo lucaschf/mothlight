@@ -100,7 +100,7 @@ func _montar_janela() -> void:
 func _process(_dt: float) -> void:
 	var p := lume.global_position
 	if absf(p.x - reflexo.get_center().x) < 80.0 and (absf(p.y - reflexo.position.y) < 40.0 or absf(p.y - reflexo.end.y - 20.0) < 40.0):
-		dica("ponte", "A água brilha aqui. Ilumine com o facho para ver a ponte de reflexo.", 4.5)
+		dica("ponte", "A água brilha aqui. Mire o facho na água: enquanto a luz estiver nela, a ponte de reflexo aparece.", 4.5)
 	if etapa == 1 and lume.no_escuro() and p.distance_to(leitora_pos) < 90.0:
 		_surgir_leitora()
 	queue_redraw()
@@ -122,9 +122,29 @@ func dica(chave: String, texto: String, tempo := 4.0) -> void:
 	hud.mostrar(texto, tempo)
 
 
-## A ponte de reflexo só existe onde o facho bate.
+## A ponte de reflexo aparece inteira enquanto o facho bate nela, em qualquer ponto, e some um
+## instante depois que a luz sai. (Antes só existia o pedaço dentro do cone: como o cone sai do
+## lampião, na ponta da vara, os pés da Lume ficavam atrás dele e ela caía mesmo com a ponte acesa.)
+const PONTE_FOLGA := 0.35
+var _ponte_ate := -1.0
+var _ponte_desde := -1.0
+
+
+func ponte_acesa() -> bool:
+	var agora := Time.get_ticks_msec() / 1000.0
+	if lume.facho_ativo:
+		for i in 12:
+			var q := Vector2(reflexo.get_center().x, reflexo.position.y + reflexo.size.y * (i + 0.5) / 12.0)
+			if lume.facho_cobre(q) or lume.facho_cobre(q + Vector2(-35, 0)) or lume.facho_cobre(q + Vector2(35, 0)):
+				if agora > _ponte_ate:
+					_ponte_desde = agora
+				_ponte_ate = agora + PONTE_FOLGA
+				break
+	return agora < _ponte_ate
+
+
 func sobre_reflexo(p: Vector2) -> bool:
-	return reflexo.has_point(p) and lume.facho_cobre(p)
+	return reflexo.has_point(p) and ponte_acesa()
 
 
 func perto_do_reflexo(p: Vector2) -> bool:
@@ -165,7 +185,7 @@ func _falar(quem: String) -> void:
 	etapa = 4
 	Progresso.brasas = brasas
 	Progresso.escolhas["biblioteca"] = escolha
-	Progresso.capitulo = 2          # o painel do fim recarrega a praça já no capítulo da Bergamota
+	Progresso.concluir(2)           # salva; o painel do fim recarrega a praça já no capítulo da Bergamota
 	await get_tree().create_timer(4.2).timeout
 	hud.fim("A biblioteca", [
 		"A janela voltou a brilhar. Lume esqueceu uma lembrança." if escolha == "acendeu" else "A janela ficou escura, com uma luzinha só para a mesa.",
@@ -230,6 +250,33 @@ func _surgir_leitora() -> void:
 
 
 # ---------- o que brilha por cima do escuro: pegadas, ponte de reflexo, sombras ----------
+## A ponte de reflexo: tábuas de luz azulada com corrimão, que se desenham de uma ponta à outra
+## quando a luz chega e piscam quando ela está para sumir.
+func _desenhar_ponte(t: float) -> void:
+	var agora := Time.get_ticks_msec() / 1000.0
+	var nasce := clampf((agora - _ponte_desde) / 0.35, 0.0, 1.0)      # se estende em 0,35 s
+	var some := clampf((_ponte_ate - agora) / PONTE_FOLGA, 0.0, 1.0)  # esmaece quando a luz sai
+	var a := (0.55 + 0.45 * some) * (1.0 if some > 0.99 else 0.6 + 0.4 * sin(t * 40.0))
+	var r := reflexo.grow_individual(-12.0, 0.0, -12.0, 0.0)
+	var fim_y := r.position.y + r.size.y * nasce
+	draw_rect(Rect2(r.position, Vector2(r.size.x, fim_y - r.position.y)), Color(0.55, 0.7, 1.0, 0.12 * a))
+	var y := r.position.y + 4.0
+	var k := 0
+	while y + 9.0 < fim_y:
+		var torto := sin(k * 1.7) * 2.0                                # tábuas levemente desalinhadas
+		var brilho := 0.5 + 0.15 * sin(t * 3.0 + k * 0.8)
+		draw_rect(Rect2(r.position.x + 4.0 + torto, y, r.size.x - 8.0, 9.0), Color(0.82, 0.9, 1.0, brilho * a))
+		draw_rect(Rect2(r.position.x + 4.0 + torto, y + 9.0, r.size.x - 8.0, 2.0), Color(0.3, 0.42, 0.7, 0.35 * a))
+		y += 14.0
+		k += 1
+	for lado in [r.position.x, r.end.x]:
+		draw_line(Vector2(lado, r.position.y), Vector2(lado, fim_y), Color(0.95, 0.98, 1.0, 0.85 * a), 3.0)
+		var py := r.position.y
+		while py < fim_y:                                              # pilares do corrimão
+			draw_circle(Vector2(lado, py), 3.5, Color(0.95, 0.98, 1.0, 0.9 * a))
+			py += 42.0
+
+
 func _draw() -> void:
 	var p := lume.global_position
 	var t := Time.get_ticks_msec() / 1000.0
@@ -247,19 +294,8 @@ func _draw() -> void:
 	if escuro:
 		for s in get_tree().get_nodes_in_group("sombras"):
 			draw_circle(s.global_position + Vector2(0, -30), 28.0, Color(0.63, 0.7, 1.0, 0.08))
-	if lume.facho_ativo:
-		var c := 5.0
-		var y := reflexo.position.y
-		while y < reflexo.end.y:
-			var x := reflexo.position.x
-			while x < reflexo.end.x:
-				if lume.facho_cobre(Vector2(x + c / 2, y + c / 2)):
-					var borda := x < reflexo.position.x + c or x >= reflexo.end.x - c
-					var tabua := fmod(y - reflexo.position.y, 15.0) < 2.5
-					var cor := Color(0.95, 0.97, 1.0, 0.75) if borda else (Color(0.92, 0.96, 1.0, 0.5) if tabua else Color(0.72, 0.82, 1.0, 0.3))
-					draw_rect(Rect2(x, y, c, c), cor)
-				x += c
-			y += c
+	if ponte_acesa():
+		_desenhar_ponte(t)
 	else:
 		for i in 4:
 			var sy := reflexo.position.y + 50.0 + fmod(t * 30.0 + i * 47.0, 140.0)

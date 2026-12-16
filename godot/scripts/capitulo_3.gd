@@ -82,7 +82,7 @@ func objetivo() -> String:
 func _process(dt: float) -> void:
 	var p := lume.global_position
 	if absf(p.x - reflexo.get_center().x) < 80.0 and (absf(p.y - reflexo.position.y) < 40.0 or absf(p.y - reflexo.end.y - 20.0) < 40.0):
-		dica("ponte", "A água brilha aqui. Ilumine com o facho para ver a ponte de reflexo.", 4.5)
+		dica("ponte", "A água brilha aqui. Mire o facho na água: enquanto a luz estiver nela, a ponte de reflexo aparece.", 4.5)
 	var no_relogio := facho_no_relogio()
 	_aceso = move_toward(_aceso, 1.0 if no_relogio else 0.0, dt * 3.0)
 	for l in _luzes:
@@ -194,6 +194,7 @@ func _escolha() -> void:
 	etapa = 3
 	Progresso.brasas = brasas
 	Progresso.escolhas["torre"] = escolha
+	Progresso.concluir(4)           # guarda como a história terminou (para um epílogo)
 	await get_tree().create_timer(4.2).timeout
 	hud.fim("A torre", [
 		"O relógio de bolso voltou a andar, e a Tique o guardou em silêncio." if escolha == "brasa"

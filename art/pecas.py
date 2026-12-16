@@ -410,3 +410,33 @@ def apagar_ponteiros():
     print("torre: ponteiros apagados")
 
 apagar_ponteiros()
+
+
+def painel_menu():
+    """Painel do menu de pausa (Gemini, art/assets/orig/painel-menu.png, fundo magenta).
+    A moldura vira nine-patch sem o enfeite do topo; a lanterna pendurada sai numa peça própria,
+    desenhada por cima sem esticar."""
+    im = np.asarray(Image.open(RAIZ / "art/assets/orig/painel-menu.png").convert("RGB")).astype(np.float32)
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]
+    alfa = np.clip(1 - (np.minimum(r, b) - g - 40) / 60, 0, 1)
+    rgba = np.dstack([im, alfa * 255]).astype(np.uint8)
+    lanterna = rgba[150:520, 720:1030].copy()
+    yy, xx = np.mgrid[0:lanterna.shape[0], 0:lanterna.shape[1]]
+    # embaixo do friso, o fundo escuro some (só fica a lanterna e o brilho dela); as bordas esmaecem
+    fundo = np.array([21, 18, 28], np.float32)
+    dif = np.abs(lanterna[..., :3].astype(np.float32) - fundo).max(axis=2)
+    corpo = np.where(yy < 142, 1.0, np.clip((dif - 16.0) / 30.0, 0, 1))
+    raio = np.hypot(xx - 155.0, (yy - 255.0) * 0.8)
+    corpo = np.where(yy < 142, corpo, corpo * np.clip((150.0 - raio) / 70.0, 0, 1))   # o brilho some em roda
+    borda = np.minimum.reduce([xx / 50.0, (lanterna.shape[1] - 1 - xx) / 50.0, (lanterna.shape[0] - 1 - yy) / 50.0, np.ones_like(xx, float)])
+    lanterna[..., 3] = (lanterna[..., 3] * corpo * np.clip(borda, 0, 1)).astype(np.uint8)
+    moldura = rgba.copy()
+    moldura[140:292, 720:1030] = rgba[140:292, 410:720]          # topo liso no lugar do enfeite
+    moldura[292:560, 720:1030] = rgba[1000:1268, 720:1030]       # fundo sem o brilho da lanterna
+    moldura = moldura[156:2171, 163:1589]
+    Image.fromarray(moldura).resize((428, 605), Image.LANCZOS).save(SAIDA / "painel-menu.png")
+    Image.fromarray(lanterna).resize((93, 111), Image.LANCZOS).save(SAIDA / "painel-menu-lanterna.png")
+    print("painel do menu: ok")
+
+
+painel_menu()
