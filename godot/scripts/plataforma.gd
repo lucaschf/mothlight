@@ -7,7 +7,8 @@ extends Node2D
 const CENA_LUME := preload("res://scenes/lume.tscn")
 const CENA_GANCHO := preload("res://scenes/gancho.tscn")
 const CENA_SOMBRA := preload("res://scenes/sombra.tscn")
-const ROTEIROS := {1: preload("res://scripts/lateral_capitulo_1.gd"), 2: preload("res://scripts/lateral_capitulo_2.gd")}
+const ROTEIROS := {1: preload("res://scripts/lateral_capitulo_1.gd"), 2: preload("res://scripts/lateral_capitulo_2.gd"),
+	3: preload("res://scripts/lateral_capitulo_3.gd")}
 const PECAS := "res://assets/pecas/"
 const COR_POSTE := Color(1.0, 0.68, 0.38)
 const MURO := preload("res://assets/pecas/beira-canal.png")
@@ -69,6 +70,8 @@ func _ready() -> void:
 	if "--capitulo" in args:
 		if Progresso.capitulo == 2:
 			_demo_capitulo_2()
+		elif Progresso.capitulo == 3:
+			_demo_capitulo_3()
 		else:
 			_demo_capitulo_1()
 
@@ -474,6 +477,84 @@ func _demo_capitulo_2() -> void:
 	await ler_tudo.call("")
 	await espera.call(4.8)
 	_foto("lado2-fim")
+	print("etapa ", cap.etapa, " escolha ", cap.escolha, " brasas ", cap.brasas)
+	await espera.call(1.5)
+	get_tree().quit()
+
+
+## Joga o capítulo da torre de lado (rode com `-- --plataforma --cap3 --capitulo`).
+func _demo_capitulo_3() -> void:
+	var hud := $HUD/Painel
+	var espera := func(s: float): await get_tree().create_timer(s).timeout
+	var ler_tudo := func(foto: String):
+		await espera.call(0.9)
+		if foto != "":
+			_foto(foto)
+		while hud.em_dialogo() and not hud.tem_opcoes():
+			hud.avancar()
+			await espera.call(0.25)
+	await espera.call(1.0)
+	await _andar_ate(2300.0, 20.0)
+	lume.interagir()
+	await ler_tudo.call("lado3-tique")
+	print("etapa ", cap.etapa)
+	# a subida de verdade: do toldo da barraca ao beiral da torre, e do beiral à varanda
+	lume.global_position = Vector2(2400, -152)
+	lume.velocity = Vector2.ZERO
+	await espera.call(0.5)
+	for alvo in [cap.DEGRAU, cap.VARANDA]:
+		lume.entrada_forcada = -1.0
+		lume.pulo_forcado = true
+		lume.segura_forcado = true
+		var t := 0.0
+		while t < 1.2:
+			await get_tree().physics_frame
+			t += get_physics_process_delta_time()
+			if t > 0.15 and lume.velocity.y > -60.0 and lume._asa_disponivel:
+				lume.bater_asas()
+			if lume.is_on_floor() and t > 0.2:
+				break
+			if lume.global_position.x < alvo.get_center().x:
+				lume.entrada_forcada = 0.0
+		lume.entrada_forcada = 0.0
+		lume.segura_forcado = false
+		await espera.call(0.4)
+		print("subiu até ", lume.global_position.round(), " (", "ok" if absf(lume.global_position.y - alvo.position.y) < 4.0 else "não chegou", ")")
+	_foto("lado3-varanda")
+	if absf(lume.global_position.y - cap.VARANDA.position.y) > 4.0:
+		lume.global_position = Vector2(2200, cap.VARANDA.position.y)
+	var fotografou := false
+	for i in 3:
+		lume.oleo = 100.0
+		while not cap._pendente:
+			lume.mira_forcada = cap._centro - lume.facho.global_position
+			await get_tree().physics_frame
+			if i == 0 and not fotografou and cap._aceso > 0.99 and cap.minutos > cap.C3.INICIO + 20.0:
+				fotografou = true
+				_foto("lado3-relogio")
+		lume.mira_forcada = Vector2.ZERO
+		await espera.call(0.6)
+		_foto("lado3-sino-%d" % i)
+		lume.global_position = cap.SOMBRAS_HORA[i] + Vector2(45, 14)
+		lume.velocity = Vector2.ZERO
+		await espera.call(3.5)
+		while not hud.em_dialogo():
+			await espera.call(0.2)
+		await ler_tudo.call("lado3-lembranca-%d" % i)
+		print("horas ", cap.horas, " etapa ", cap.etapa)
+		if i < 2:
+			lume.global_position = Vector2(2200, cap.VARANDA.position.y)
+			await espera.call(0.5)
+	lume.global_position = Vector2(2300, 0)
+	await espera.call(0.6)
+	lume.interagir()
+	await ler_tudo.call("lado3-segredo")
+	await espera.call(1.0)
+	_foto("lado3-escolha")
+	hud.avancar()
+	await ler_tudo.call("")
+	await espera.call(4.8)
+	_foto("lado3-fim")
 	print("etapa ", cap.etapa, " escolha ", cap.escolha, " brasas ", cap.brasas)
 	await espera.call(1.5)
 	get_tree().quit()

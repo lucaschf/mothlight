@@ -17,6 +17,7 @@ const OBJETIVOS := ["Vá até a biblioteca, à direita, do outro lado do canal."
 const CANAL := Vector2(2900, 3420)       # de onde a onde vai a água
 const PONTE_FOLGA := 0.35
 const BERGAMOTA_X := 2700.0
+const TORRE_X := 2210.0
 
 var plataforma: Node                     # a cena, com as funções que montam a rua
 var inicio := Vector2(1180, 0)
@@ -38,6 +39,7 @@ var _janela: Polygon2D
 var _luz_janela: Array[PointLight2D] = []
 var _lanterna: Node2D
 var _espiral: Sprite2D
+var _torre: Sprite2D
 var _som_acolher: AudioStreamPlayer
 var lume: CharacterBody2D
 var hud: Control
@@ -59,7 +61,7 @@ func _montar_rua() -> void:
 	p.peca("casa-enxaimel", Vector2(610, -26), 400.0)
 	p.peca("casa-pedra", Vector2(1560, -26), 330.0, "cenario", true)
 	p.peca("casa-azul", Vector2(1900, -26), 420.0)
-	p.peca("torre", Vector2(2210, -26), 720.0)
+	_torre = p.peca("torre", Vector2(TORRE_X, -26), 720.0)
 	p.peca("botica", Vector2(2600, -26), 430.0)     # perto do canal: a chama quente tem um caminho de verdade
 	p.peca("casa-azul", Vector2(3610, -26), 420.0, "cenario", true)
 	p.peca("biblioteca", Vector2(3980, -26), 440.0)

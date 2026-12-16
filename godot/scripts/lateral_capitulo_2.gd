@@ -193,7 +193,7 @@ func _escolha() -> void:
 		"As mãos da Bergamota pararam de tremer, e o segredo ficou guardado." if escolha == "brasa"
 			else "As mãos ainda tremem, mas agora ela não serve o chá sozinha.",
 		tr("Mariposas acolhidas: %d   ·   Brasas: %d de 5") % [mariposas, brasas],
-		"O capítulo da torre, de lado, ainda está sendo construído."], "E ou Espaço para jogar de novo")
+		"Na torre, o relógio parou às nove e sete."], "E ou Espaço para continuar")
 
 
 func acolher(s: Node2D) -> void:

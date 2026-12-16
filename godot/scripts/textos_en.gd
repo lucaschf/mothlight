@@ -14,7 +14,13 @@ const EN := {
 	"Espaço: pular.  Shift ou pular no ar: asas.  Segure para planar.  Mouse ou Q: facho.  E: interagir.":
 		"Space: jump.  Shift or jump in the air: wings.  Hold to glide.  Mouse or Q: beam.  E: interact.",
 	"O capítulo da botica, de lado, ainda está sendo construído.": "The apothecary chapter, side view, is still being built.",
-	"O capítulo da torre, de lado, ainda está sendo construído.": "The tower chapter, side view, is still being built.",
+	"O epílogo, de lado, ainda está sendo construído.": "The epilogue, side view, is still being built.",
+	"embaixo da torre": "under the tower",
+	"na praça da fonte": "in the fountain square",
+	"no cais da biblioteca, do outro lado do canal": "on the library quay, across the canal",
+	"Daqui o facho não chega. Suba pela barraca e pelo beiral até a varanda da torre.":
+		"The beam can't reach from here. Climb the stall and the ledge to the tower balcony.",
+	"Mire o facho no mostrador, logo acima.": "Aim the beam at the clock face, just above.",
 	# capítulo da Dona Espiral: falas
 	"Não adianta bater, querida. Sem a voz dela, os livros não falam.":
 		"No use knocking, dear. Without her voice, the books won't speak.",

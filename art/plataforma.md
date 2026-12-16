@@ -23,8 +23,10 @@ Uma rua só, da esquerda para a direita: beco escuro (a leitora), praça da font
 ## Capítulo 2 (pronto): a botica
 A mesma rua; a botica fica perto do canal, longe da fonte. As sombras das ervas estão no beco escuro, em cima do toldo da barraca e em cima dos caixotes do cais (pedem pulo e asas). A chama quente aguenta 3,2 s na chuva e se recupera debaixo dos abrigos: a fonte, o beiral da casa azul, o beiral da torre e a barraca. Enquanto a Lume leva a chama, o chão seco debaixo de cada abrigo brilha. O trecho mais difícil é subir o barril e os caixotes na chuva.
 
+## Capítulo 3 (pronto): a torre
+Lá de baixo o facho não alcança o mostrador: a Lume sobe pelo toldo da barraca, por um beiral na torre e chega à varanda. De lá o facho faz o tempo andar. A cada hora o sino espanta uma sombra para um canto da rua: embaixo da torre, a praça da fonte e o cais da biblioteca (do outro lado do canal, pela ponte de reflexo). Os ponteiros como plataformas que giram ficaram para depois.
+
 ## Próximos capítulos (plano)
-- **3, a torre:** subida vertical por dentro e por fora da torre. O facho no mostrador faz o tempo andar, e os ponteiros viram plataformas que giram.
 - **Epílogo:** a beira do canal, com a sombra da enchente ocupando a tela. Quem veio aparece no cais, e a manhã clareia o fundo.
 
 ## Arte
