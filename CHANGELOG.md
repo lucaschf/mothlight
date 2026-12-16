@@ -1,12 +1,14 @@
 # Changelog
 
-## [Não lançado]
+## [0.9.0]
 
 - Modo plataforma: a história de lado, escolhido no menu (linha "Jogo"). O capítulo da biblioteca já está completo, com pulo, asas que planam e a ponte de reflexo como travessia do canal. Cada modo tem o seu progresso salvo.
 - Modo plataforma: o capítulo da botica, com as ervas em cantos altos e a chama quente levada de abrigo em abrigo, debaixo de beirais.
 - Modo plataforma: o capítulo da torre, com a subida até a varanda do relógio e as sombras das horas espalhadas pela rua.
 - Modo plataforma: o epílogo. A sombra da enchente fica na beira do canal, do lado da biblioteca; quem a Lume acompanhou espera na porta e fica em volta dela, e a manhã clareia o céu atrás das casas. Com isso a história inteira dá para jogar de lado.
 - Modo plataforma: arte nova vista de lado (a fonte, os beirais, as pedras da beira do canal, o paredão com o túnel e o muro atrás das casas) e quadros de pulo, queda e pouso da Lume. O fundo em paralaxe ficou mais escuro e sem céu entre as casas.
+- Modo plataforma: o lampião do cais, do lado da biblioteca, também enche o óleo, para quem atravessa o canal com pouco óleo conseguir voltar. O canal ficou sem chão por cima, a beira da rua acompanha as pedras e a janela da biblioteca acende com uma luz suave.
+- Inglês: uma frase repetida no dicionário impedia o jogo de carregar os textos em inglês.
 
 ## [0.8.1]
 
