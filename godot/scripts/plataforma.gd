@@ -32,7 +32,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
-	_demo_rodando = "--capitulo" in args or "--demo" in args
+	_demo_rodando = "--capitulo" in args or "--demo" in args or "--mapa" in args
 	if _demo_rodando:
 		for acao in InputMap.get_actions():
 			if not str(acao).begins_with("ui_"):
@@ -67,7 +67,9 @@ func _ready() -> void:
 	_clima = Clima.new()
 	add_child(_clima)
 	add_child(preload("res://scripts/menu.gd").new())
-	if "--capitulo" in args:
+	if "--mapa" in args:
+		_demo_mapa()
+	elif "--capitulo" in args:
 		if Progresso.capitulo == 2:
 			_demo_capitulo_2()
 		elif Progresso.capitulo == 3:
@@ -150,23 +152,26 @@ func calcada(x0: float, x1: float) -> void:
 ## Canal entre x0 e x1: o paredão do outro lado, mais escuro, e a água correndo a `nivel` abaixo da rua.
 func canal(x0: float, x1: float, nivel := 95.0) -> void:
 	var muro := Polygon2D.new()
-	# entre a rua do outro lado e o paredão: sombra, para o céu não aparecer pela fresta
-	var vao := Polygon2D.new()
-	vao.polygon = PackedVector2Array([Vector2(x0, -40), Vector2(x1, -40), Vector2(x1, 40), Vector2(x0, 40)])
-	vao.color = Color(0.1, 0.11, 0.16)
-	cenario.add_child(vao)
-	# o topo do paredão do outro lado fica abaixo da rua, para o vão ler como vão (e não como chão)
-	muro.polygon = PackedVector2Array([Vector2(x0, 34), Vector2(x1, 34), Vector2(x1, 700), Vector2(x0, 700)])
+	# o paredão do outro lado sobe até atrás das fachadas (o céu não aparece pelo vão) e some numa sombra
+	# no alto, sem borda de cima: assim o vão não lê como chão
+	muro.polygon = PackedVector2Array([Vector2(x0, -40), Vector2(x1, -40), Vector2(x1, 700), Vector2(x0, 700)])
 	muro.texture = MURO
 	muro.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	var esc := MURO.get_height() / (MURO_ALTURA * 0.8)
 	muro.texture_scale = Vector2(esc, esc)
-	muro.texture_offset = Vector2(0, 34)
+	muro.texture_offset = Vector2(0, 60)
 	# o fundo do canal fica longe das luzes da rua: sem luz ele some no preto, então ignora as luzes
 	# (a noite do CanvasModulate ainda escurece: a cor aqui é a de antes da noite)
 	muro.color = Color(0.42, 0.47, 0.62)
 	muro.material = _sem_luz()
 	cenario.add_child(muro)
+	var sombra_vao := Polygon2D.new()
+	sombra_vao.polygon = PackedVector2Array([Vector2(x0, -40), Vector2(x1, -40), Vector2(x1, 80), Vector2(x0, 80)])
+	var escuro := Color(0.03, 0.04, 0.07, 1.0)
+	sombra_vao.vertex_colors = PackedColorArray([escuro, escuro, Color(escuro, 0.0), Color(escuro, 0.0)])
+	cenario.add_child(sombra_vao)
+	quina(x0, -1.0, nivel)
+	quina(x1, 1.0, nivel)
 	var agua := Polygon2D.new()
 	agua.polygon = PackedVector2Array([Vector2(x0, nivel), Vector2(x1, nivel), Vector2(x1, 700), Vector2(x0, 700)])
 	agua.texture = _tex("chao-agua")
@@ -181,6 +186,50 @@ func canal(x0: float, x1: float, nivel := 95.0) -> void:
 	borda.width = 2.0
 	borda.default_color = Color(0.75, 0.85, 1.0, 0.35)
 	frente.add_child(borda)
+
+
+## A beira de pedra onde o chão acaba (no canal): uma coluna de blocos com cantos arredondados, para o
+## paredão não terminar num corte reto no meio das pedras. `lado` = 1 se o chão fica à direita de x.
+func quina(x: float, lado: float, ate: float) -> void:
+	var alturas := [30.0, 38.0, 26.0, 34.0, 40.0, 28.0]
+	var y := 0.0
+	var i := 0
+	while y < ate + 30.0:
+		var h: float = 22.0 if i == 0 else alturas[i % alturas.size()]
+		var w: float = 38.0 if i == 0 else (30.0 if i % 2 == 0 else 24.0)
+		var sai: float = 5.0 if i == 0 else 0.0          # a pedra de cima sobra um pouco sobre o canal
+		var x_fora := x - lado * sai
+		var r := Rect2(minf(x_fora, x_fora + lado * w), y, w, h)
+		var pedra := Polygon2D.new()
+		pedra.polygon = _retangulo_redondo(r, 7.0 if i == 0 else 4.0)
+		var tom := 0.4 if i == 0 else (0.32 if i % 2 == 0 else 0.28)
+		pedra.color = Color(tom, tom + 0.03, tom + 0.09)
+		frente.add_child(pedra)
+		var contorno := Line2D.new()
+		contorno.points = pedra.polygon
+		contorno.closed = true
+		contorno.width = 2.0
+		contorno.default_color = Color(0.13, 0.13, 0.17)
+		frente.add_child(contorno)
+		if i == 0:                                     # luz da chuva no alto da pedra
+			var brilho := Line2D.new()
+			brilho.points = PackedVector2Array([Vector2(r.position.x + 7, r.position.y + 2.5), Vector2(r.end.x - 7, r.position.y + 2.5)])
+			brilho.width = 2.0
+			brilho.default_color = Color(0.7, 0.76, 0.88, 0.35)
+			frente.add_child(brilho)
+		y += h
+		i += 1
+
+
+func _retangulo_redondo(r: Rect2, raio: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var cantos := [[r.position + Vector2(raio, raio), PI], [Vector2(r.end.x - raio, r.position.y + raio), PI * 1.5],
+		[r.end - Vector2(raio, raio), 0.0], [Vector2(r.position.x + raio, r.end.y - raio), PI * 0.5]]
+	for c in cantos:
+		for k in 5:
+			var a: float = c[1] + k * PI / 8.0
+			pts.append(c[0] + Vector2(cos(a), sin(a)) * raio)
+	return pts
 
 
 func _sem_luz() -> CanvasItemMaterial:
@@ -283,35 +332,42 @@ func horizonte() -> void:
 	fixo.scroll_scale = Vector2(0.0, 0.3)          # quase parado: está muito longe
 	fixo.add_child(ceu)
 	fundo.add_child(fixo)
+	# telhados longe: escuros e azulados, com a base escondida atrás das casas de perto
 	var longe := Parallax2D.new()
-	longe.scroll_scale = Vector2(0.35, 1.0)
-	longe.repeat_size = Vector2(1800, 0)
+	longe.scroll_scale = Vector2(0.3, 1.0)
+	longe.repeat_size = Vector2(2100, 0)
 	longe.repeat_times = 4
 	fundo.add_child(longe)
 	var n := ["telhado-1", "telhado-2", "telhado-3", "telhado-4", "telhado-5", "telhado-6"]
-	for i in 9:
+	for i in 14:
 		var s := Sprite2D.new()
 		s.texture = _tex(n[i % n.size()])
-		var e := (150.0 + (i * 37) % 70) / s.texture.get_height()
-		s.scale = Vector2(e, e)
+		var e := (180.0 + (i * 37) % 80) / s.texture.get_height()
+		s.scale = Vector2(e * (-1.0 if i % 2 else 1.0), e)
 		s.offset = Vector2(0, -s.texture.get_height() / 2.0)
-		s.position = Vector2(i * 200.0, -250.0 - (i * 53) % 40)
-		s.modulate = Color(0.42, 0.46, 0.6)
+		s.position = Vector2(i * 150.0, -150.0 - (i * 53) % 50)
+		s.modulate = Color(0.26, 0.3, 0.43)
 		longe.add_child(s)
+	# casas de perto: mais escuras que a rua e encostadas umas nas outras, sobre uma faixa de sombra,
+	# para o céu não descer até o chão entre elas
 	var perto := Parallax2D.new()
 	perto.scroll_scale = Vector2(0.6, 1.0)
-	perto.repeat_size = Vector2(2240, 0)
+	perto.repeat_size = Vector2(2070, 0)
 	perto.repeat_times = 4
 	fundo.add_child(perto)
-	var casas := ["casa-pedra", "casa-enxaimel", "casa-azul", "casa-pedra", "casa-enxaimel", "casa-azul", "casa-pedra", "casa-enxaimel"]
+	var base := Polygon2D.new()
+	base.polygon = PackedVector2Array([Vector2(-150, -170), Vector2(2220, -170), Vector2(2220, 40), Vector2(-150, 40)])
+	base.color = Color(0.12, 0.13, 0.2)
+	perto.add_child(base)
+	var casas := ["casa-pedra", "casa-enxaimel", "casa-azul", "casa-pedra", "casa-enxaimel", "casa-azul", "casa-enxaimel", "casa-pedra", "casa-azul"]
 	for i in casas.size():
 		var s := Sprite2D.new()
 		s.texture = _tex(casas[i])
-		var e := (330.0 + (i * 41) % 60) / s.texture.get_height()
+		var e := (290.0 + (i * 41) % 70) / s.texture.get_height()
 		s.scale = Vector2(e * (-1.0 if i % 3 == 1 else 1.0), e)
 		s.offset = Vector2(0, -s.texture.get_height() / 2.0)
-		s.position = Vector2(i * 280.0, -20.0)        # a base fica atrás da calçada: sem faixa escura entre as casas
-		s.modulate = Color(0.55, 0.58, 0.7)
+		s.position = Vector2(i * 230.0, -10.0)
+		s.modulate = Color(0.36, 0.4, 0.55)
 		perto.add_child(s)
 
 
@@ -633,4 +689,21 @@ func _demo_epilogo() -> void:
 	await espera.call(3.5)
 	_foto("lado4-fim" + sufixo)
 	print("etapa ", cap.etapa, " brasas ", cap.brasas)
+	get_tree().quit()
+
+
+## A rua de ponta a ponta, em fotos (rode com `-- --plataforma --mapa`): mapa-lado-*.png
+func _demo_mapa() -> void:
+	var espera := func(t: float): await get_tree().create_timer(t).timeout
+	$HUD.visible = false
+	lume.set_physics_process(false)          # a Lume só segura a câmera: não cai no canal
+	lume.visible = false
+	await espera.call(0.5)
+	var i := 0
+	for x in range(300, int(largura), 600):
+		lume.global_position = Vector2(x, -2)
+		lume.velocity = Vector2.ZERO
+		await espera.call(1.2)
+		_foto("mapa-lado-%02d" % i)
+		i += 1
 	get_tree().quit()

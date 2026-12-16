@@ -31,6 +31,7 @@ A história de lado, no mesmo jogo (`art/plataforma.md`). A linha **Jogo** do me
 - `scripts/lume_lateral.gd`: estende `lume.gd` e troca só o movimento (pulo com folga antes e depois, asas como segundo pulo, planar).
 - `scripts/clima.gd`: a chuva, o som dela e a vinheta, usados pelos dois modos.
 - `-- --plataforma` abre de lado; `-- --plataforma --capitulo` joga o capítulo sozinho e salva `lado-*.png`.
+- `-- --plataforma --mapa` passa a câmera pela rua de ponta a ponta e salva `mapa-lado-*.png` (para achar emendas no cenário).
 
 ## Capítulo da Dona Espiral
 
